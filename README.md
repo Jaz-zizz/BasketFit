@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-# BasketFit
-Budget-based ingredient shopping assistant for students
-=======
 # BasketFit 🏀🥗
 
 เว็บแอปที่ตอบคำถาม **"อยากกินเมนูนี้ ภายใต้งบเท่านี้ ต้องไปซื้อของที่ไหน"** — ผู้ใช้เลือกเมนูเอง ใส่งบ ระบบแนะนำวัตถุดิบที่เหมาะกับงบ ร้านที่ถูกที่สุด และยอดรวมแบบแพ็กจริง
@@ -44,12 +40,6 @@ Budget-based ingredient shopping assistant for students
 
 | บทบาท | ชื่อ | GitHub |
 |---|---|---|
-<<<<<<< HEAD
-| QA | มิว | @Nangfah04 |
-| (เพิ่มเพื่อน ๆ ที่นี่) | | |
->>>>>>> 19b6a7a (fix: ย้าย README กลับไป root)
-=======
 | QA | นางฟ้า (เจ้าของ repo) | @Nangfah04 |
 | PO | ฟาร่า | (เพิ่ม username) |
 | Dev | จัสมิน | (เพิ่ม username) |
->>>>>>> ef804c5 (fix: จัดโครงสร้าง data ถูกต้อง + เพิ่ม progress-log + README อัปเดตสถานะล่าสุด 16 ธ.ค. (3 ร้าน/โจทย์ใหม่))
