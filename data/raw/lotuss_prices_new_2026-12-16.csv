@@ -15,20 +15,23 @@ ingredient_name,product_name,brand,pack_size,price,product_url,collected_date,no
 กุ้งแห้ง,โลตัส กุ้งขาวแห้ง 40 กรัม,LOTUSS,40 ก.,59.00,https://www.lotuss.com/th/product/52594173,2026-12-16,
 กะปิ,HAPPYCHOICE SWEET SHRIMP PASTE 205 G,HAPPY CHOICE,205 ก.,60.00,https://www.lotuss.com/en/product/75578825,2026-12-16,เป็นกะปิหวาน
 มะละกอดิบ,มะละกอดิบ กก.ละ,,ชั่งน้ำหนัก (กก.),59.00/Kg,https://www.lotuss.com/th/product/young-papaya-493,2026-12-16,ราคาตามน้ำหนักจริง
-ปูม้า,,,,,,2026-12-16,ไม่พบบนเว็บ
+ปูม้า,ขจร ปูม้าตัดแต่งแช่แข็ง 500 ก.,ขจร,500 ก.,145.00,https://www.lotuss.com/th/product/75603632,2026-12-21,แช่แข็ง
 ถั่วลิสง,NUTWALKER ROASTED UNSALTED PEANUTS 454 G,NUT WALKER,454 ก.,98.00,https://www.lotuss.com/en/product/51658590,2026-12-16,ราคาโปรโมชั่น ปกติ ฿109.00 (ถั่วลิสงอบไม่ใส่เกลือ)
 ข้าวเหนียว,โลตัสข้าวเหนียวขาว10% 2กก.,LOTUSS,2 กก.,113.00,https://shopping.lotuss.com/th/product/lotuss-glutinous-rice-2kg-11951400,2026-12-16,
 มะม่วงสุก,มะม่วงแก้วสุก กก.ละ,,ชั่งน้ำหนัก (กก.),59.00/Kg,https://www.lotuss.com/th/product/51920164,2026-12-16,ราคาตามน้ำหนักจริง
-ใบเตย,,,,,,2026-12-16,ไม่พบบนเว็บ (มีแต่เครื่องดื่ม/กลิ่นใบเตย ไม่ใช่ใบเตยสด)
+ใบเตย,เบสท์โอเดอร์ ใบเตย 30 มล.,เบสท์โอเดอร์,30 มล.,20.00,https://www.lotuss.com/th/product/best-odour-pandan-flavour-artificial-flavouring-agent-30ml-1459007,2026-12-21,PO ยืนยัน 21 ธ.ค.: ใช้กลิ่นใบเตยสังเคราะห์ได้
 น้ำตาลปี๊บ,มิตรผล น้ำตาลปี๊บอ้อยผสมน้ำตาลมะพร้าว 1 กก,MITR PHOL,1 กก.,43.00,https://www.lotuss.com/th/product/mitrphol-cane-mi-ed-coconut-sugar-1kg-51559125,2026-12-16,น้ำตาลปี๊บอ้อยผสมน้ำตาลมะพร้าว
 ข้าวคั่วป่น,โลตัสข้าวคั่วป่นขวด 90 กรัม,LOTUSS,90 ก.,43.00,https://shopping.lotuss.com/th/product/lotuss-roasted-rice-90g-70105901,2026-12-16,
 หอมแด็ก,หอมแดงจุก กก.ละ,,ชั่งน้ำหนัก (กก.),95.00/Kg,https://www.lotuss.com/th/product/lotuss-red-shallot-head-kg-17909570,2026-12-16,ราคาตามน้ำหนักจริง
 ตะไคร้,LEMON GRASS KG,,ชั่งน้ำหนัก (กก.),60.00/Kg,https://www.lotuss.com/en/product/lotuss-lemon-grass-kg-20685513,2026-12-16,ราคาตามน้ำหนักจริง
-ใบมะกรูด,,,,,,2026-12-16,ไม่พบบนเว็บ
-ข่า,,,,,,2026-12-16,ไม่พบบนเว็บ
+ใบมะกรูด,โลตัส ใบมะกรูด 20 ก.,โลตัส,20 ก.,15.00,https://www.lotuss.com/th/product/lotuss-kefir-lime-leaves-pack-21701474,2026-12-19,ราคาต่อแพ็ค
+ข่า,โลตัส ข่า 200 ก.,โลตัส,200 ก.,15.00,https://www.lotuss.com/th/product/75781266,2026-12-19,ราคาต่อแพ็ค
 น้ำพริกเผา,ฉั่วฮะเส็งน้ำพริกเผาสูตร1 900 กรัม,CHUA HAH SENG,900 ก.,112.00,https://www.lotuss.com/th/product/triangle-chua-hah-seng-chillies-paste-900g-51281775,2026-12-16,ราคาโปรโมชั่น ปกติ ฿121.00
 พริกแกงแดง (ซอง),SAMPAOTHONG RED CURRY PASTE 100G.,SAMPAOTHONG,100 ก.,30.00,https://www.lotuss.com/en/product/sam-phao-tong-red-curry-paste-100g-51279583,2026-12-16,
-ซอสผัดฉ่า,,,,,,2026-12-16,ไม่พบบนเว็บ (มีแต่ SAMYANG gochujang pad cha ของเกาหลี ไม่ใช่ซอสผัดฉ่าไทย)
-แผ่นแป้งเกี๊ยว,,,,,,2026-12-16,ไม่พบบนเว็บ (พบ นำชัย แผ่นเกี๊ยวพิเศษ 150ก. ในผลค้นหา แต่หน้าสินค้าไม่แสดงราคา/สินค้าไม่พร้อมจำหน่าย)
+ซอสผัดฉ่า,กนกวรรณ ซอสผัดฉ่า 50 ก.,กนกวรรณ,50 ก.,20.00,https://www.lotuss.com/th/product/75607300,2026-12-19,
+แผ่นแป้งเกี๊ยว,เอิร์ธอี แผ่นเกี๊ยวซ่า 100 ก.,เอิร์ธอี,100 ก.,20.00,https://www.lotuss.com/th/product/75577821,2026-12-21,
 เนยสด,อลาวรี่ พรีเมี่ยม เนยแท้ รสจืด 1 กก.,ALLOWRIE,1 กก.,530.00,https://www.lotuss.com/th/product/51742188,2026-12-16,
 ขนมปังแซนด์วิช,ฟาร์มเฮ้าส์ขนมปังแซนวิช 480 กรัม (DB),FARMHOUSE,480 ก.,40.00,https://shopping.lotuss.com/th/product/farmhouse-sliced-bread-480g-744921,2026-12-16,
+ปลาแช่แข็ง,ปลากะพงขาวทะเลหั่นชิ้น,NO BRAND (โลตัส),ขายตามน้ำหนัก (ต่อ กก.),559.00,https://www.lotuss.com/th/product/52475412,2026-12-21,ราคา/กก. — สด/แช่เย็น ไม่ใช่แช่แข็ง (แทนแซลมอน BigC)
+เส้นหมี่,ไวไฟ เส้นหมี่ 180 ก.,ไวไฟ,180 ก.,13.00,https://www.lotuss.com/th/product/wai-wai-rice-vermicelli-180g-240435,2026-12-21,
+เส้นลาซานญ่า,แอคเนซี ลาซานญ่า 500 ก.,AGNESI,500 ก.,145.00,https://www.lotuss.com/th/product/50725564,2026-12-21,
