@@ -1,0 +1,1022 @@
+{
+  "project": "BasketFit",
+  "version": "2.0",
+  "date": "2026-12-21",
+  "settings": {
+    "sprint_length_weeks": 2,
+    "sprint_count": 4,
+    "velocity": 20
+  },
+  "epics": [
+    {
+      "id": "EP-01",
+      "name": "ข้อมูลเมนูและวัตถุดิบ",
+      "goal": "40 เมนูที่ทำในหอได้ พร้อมวัตถุดิบ แพ็ก และแท็กของที่ไม่กิน",
+      "metric": "40 เมนู ทุกเมนูมีสูตรและราคาครบ"
+    },
+    {
+      "id": "EP-02",
+      "name": "ฐานข้อมูลและ API",
+      "goal": "API คำนวณลิสต์ซื้อของจากเมนูที่เลือก",
+      "metric": "ยอดรวมตรงกับผลรวมรายการ 100%"
+    },
+    {
+      "id": "EP-03",
+      "name": "เลือกเมนูและตั้งงบ",
+      "goal": "เริ่มใช้ได้ใน 3 ขั้น: ตัวกรองไม่กิน → เลือกเมนู → ใส่งบ",
+      "metric": "ผู้ทดสอบเริ่มใช้ได้เองภายใน 1 นาที"
+    },
+    {
+      "id": "EP-04",
+      "name": "แนะนำและ Shuffle เมนู",
+      "goal": "ผู้ใช้ที่ยังไม่รู้จะกินอะไร กดสุ่มเมนูที่อยู่ในงบได้เรื่อยๆ",
+      "metric": "สุ่มแล้วไม่ได้เมนูที่ถูกกรองออก 100%"
+    },
+    {
+      "id": "EP-05",
+      "name": "ลิสต์ซื้อของแยกร้าน",
+      "goal": "บอกว่าซื้ออะไร กี่แพ็ก ที่ร้านไหน ราคาเท่าไหร่ และของที่เหลือ",
+      "metric": "ราคาในลิสต์ตรงกับเว็บร้าน ≥ 9/10 ในการสุ่มตรวจ"
+    },
+    {
+      "id": "EP-06",
+      "name": "รายละเอียดเมนู",
+      "goal": "แต่ละเมนูบอกวัตถุดิบ แหล่งซื้อ ราคา และวิธีทำ",
+      "metric": "ทุกเมนูมีครบ 4 ส่วน"
+    },
+    {
+      "id": "EP-07",
+      "name": "แหล่งราคาหลายร้าน",
+      "goal": "Lotus's เป็นร้านหลัก เสริม Big C / Makro / 7-Eleven / Rimping เฉพาะของที่จำเป็น",
+      "metric": "ทุกวัตถุดิบมีร้านอย่างน้อย 1 ร้านพร้อมวันที่ราคา"
+    },
+    {
+      "id": "EP-08",
+      "name": "UI มินิมอล (Figma)",
+      "goal": "หน้าตาเรียบ ใช้งานง่าย ไม่ดูเป็นแอป AI",
+      "metric": "wireframe ผ่านการรีวิวของทีมและอาจารย์"
+    },
+    {
+      "id": "EP-09",
+      "name": "อนาคต (Phase 2+)",
+      "goal": "AI ผู้ช่วย, หลังบ้านเพิ่มเมนู, affiliate",
+      "metric": "-"
+    }
+  ],
+  "items": [
+    {
+      "id": "SP-01",
+      "epic": "EP-02",
+      "type": "Spike",
+      "title": "ตั้งค่า repo และ Cloudflare Pages + Workers",
+      "user_story": "ในฐานะทีมพัฒนา ฉันต้องการ repo ที่มี branch main/dev และ deploy อัตโนมัติบน Cloudflare free plan เพื่อให้ทุกคนทดสอบงานบน URL เดียวกันได้",
+      "acceptance_criteria": [
+        "Given push เข้า dev When build ผ่าน Then มี preview URL บน pages.dev",
+        "Given merge เข้า main When ผ่าน review แล้ว Then deploy ขึ้น production อัตโนมัติ",
+        "Given ใช้ free plan Then ไม่ต้องผูกบัตร"
+      ],
+      "moscow": "Must",
+      "business_value": 6,
+      "story_points": 2,
+      "tech_risk": "Low",
+      "dependencies": [],
+      "sprint": 1,
+      "status": "In Progress",
+      "source": "README / ทีม",
+      "notes": "repo Jaz-zizz/BasketFit มีโครงสร้างโฟลเดอร์แล้ว"
+    },
+    {
+      "id": "US-001",
+      "epic": "EP-01",
+      "type": "Story",
+      "title": "รวบรวม 40 เมนูที่ทำในหอได้",
+      "user_story": "ในฐานะนักศึกษาหอพัก ฉันต้องการเมนูที่ทำได้ด้วยไมโครเวฟ หม้อไฟฟ้า หรือกระทะไฟฟ้า เพื่อทำกินเองในห้องได้จริง",
+      "acceptance_criteria": [
+        "Given รายการเมนู Then มี 40 เมนู (30 เมนูเดิม + เพิ่ม 10 เมนู)",
+        "Given แต่ละเมนู Then ใช้วัตถุดิบไม่เกิน 6 อย่าง และทำได้ด้วยเครื่องครัวในหอ",
+        "Given แต่ละเมนู Then มีแท็กวัตถุดิบหลัก (หมู ไก่ เนื้อ กุ้ง/ทะเล ไข่ นม ถั่ว) สำหรับตัวกรองไม่กิน"
+      ],
+      "moscow": "Must",
+      "business_value": 9,
+      "story_points": 3,
+      "tech_risk": "Low",
+      "dependencies": [],
+      "sprint": 1,
+      "status": "In Progress",
+      "source": "ขอบเขตจากอาจารย์ / README",
+      "notes": "v2 แก้: อาจารย์ล็อกจำนวนเมนูที่ ~40 เมนู (เดิม 30) · เสร็จแล้ว: 30 เมนู + วัตถุดิบ 66 รายการ + สูตร 33 variants (อยู่บน branch QA)"
+    },
+    {
+      "id": "US-002",
+      "epic": "EP-01",
+      "type": "Story",
+      "title": "ตรวจราคาและขนาดแพ็กวัตถุดิบที่ Lotus's",
+      "user_story": "ในฐานะผู้ใช้ที่มีงบจำกัด ฉันต้องการราคาที่ใกล้เคียงของจริง เพื่อเชื่อได้ว่าแผนจะไม่เกินงบเมื่อไปซื้อจริง",
+      "acceptance_criteria": [
+        "Given วัตถุดิบแต่ละรายการ Then มีชื่อสินค้า ขนาดแพ็กที่ขายจริง ราคา ลิงก์ และวันที่ตรวจ",
+        "Given สุ่มตรวจ 10 รายการ When เทียบกับ lotuss.com Then ราคาตรงอย่างน้อย 9 รายการ",
+        "Given สินค้าที่ Lotus's ไม่มี Then ระบุว่าต้องซื้อร้านอื่น (ส่งต่อ US-022)"
+      ],
+      "moscow": "Must",
+      "business_value": 9,
+      "story_points": 3,
+      "tech_risk": "Medium",
+      "dependencies": [
+        "US-001"
+      ],
+      "sprint": 1,
+      "status": "In Progress",
+      "source": "README / RISK-01",
+      "notes": "v2 แก้: ราคาต้องตรงกับแพ็กที่ขายจริง และเพิ่มวัตถุดิบของ 10 เมนูใหม่ · เหลือ 5 รายการที่ยังไม่ได้เช็กที่ร้าน (issue #3) + review ข้อมูลผ่าน PR (issue #4)",
+      "github_issue": "#3"
+    },
+    {
+      "id": "US-003",
+      "epic": "EP-02",
+      "type": "Story",
+      "title": "ออกแบบ schema ฐานข้อมูล",
+      "user_story": "ในฐานะทีมพัฒนา ฉันต้องการโครงสร้างตาราง menus, ingredients, menu_ingredients และ products เพื่อเก็บสูตรแยกจากสินค้าที่ขายจริง",
+      "acceptance_criteria": [
+        "Given schema Then มีตาราง stores, products (store, pack_size, unit, price, price_date, url) และ ingredient_tags",
+        "Given วัตถุดิบ 1 รายการ Then ผูกได้หลายร้าน",
+        "Given QA ตรวจ ERD Then ไม่มีข้อมูลซ้ำซ้อน"
+      ],
+      "moscow": "Must",
+      "business_value": 8,
+      "story_points": 3,
+      "tech_risk": "Medium",
+      "dependencies": [
+        "US-001"
+      ],
+      "sprint": 1,
+      "status": "To Do",
+      "source": "คำแนะนำอาจารย์: ทำ database ให้เสร็จก่อนทำแอป",
+      "notes": "v2 แก้: เพิ่มตารางร้านค้า ราคาต่อร้าน และแท็กของที่ไม่กิน"
+    },
+    {
+      "id": "US-006",
+      "epic": "EP-03",
+      "type": "Story",
+      "title": "ตั้งงบอย่างเดียว",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการใส่แค่งบ เพื่อเริ่มใช้ได้ทันทีโดยไม่ต้องกรอกหลายช่อง",
+      "acceptance_criteria": [
+        "Given หน้าแรก Then มีช่องงบ 1 ช่อง พร้อมปุ่มลัด 150 / 300 / 500 บาท",
+        "Given งบติดลบหรือไม่ใช่ตัวเลข Then แสดงข้อความเตือนภาษาไทย",
+        "Given เปลี่ยนงบ Then ยอดคงเหลือคำนวณใหม่ทันที"
+      ],
+      "moscow": "Must",
+      "business_value": 8,
+      "story_points": 2,
+      "tech_risk": "Low",
+      "dependencies": [],
+      "sprint": 1,
+      "status": "To Do",
+      "source": "NeatEat flow: Pick store → Set budget",
+      "notes": "v2 แก้: ลดขั้นตอนเริ่มต้น: เหลือแค่ใส่งบ ไม่ต้องกรอกวัน มื้อ คน · ต้นแบบทำแล้วใน artifact"
+    },
+    {
+      "id": "US-025",
+      "epic": "EP-08",
+      "type": "Story",
+      "title": "Wireframe และ UI kit มินิมอลใน Figma",
+      "user_story": "ในฐานะทีม ฉันต้องการ wireframe และฟอนต์/สีที่ล็อกไว้ เพื่อให้ทุกหน้าดูเป็นแบบเดียวกันและไม่ดูเป็นแอป AI",
+      "acceptance_criteria": [
+        "Given Figma Then มี wireframe ครบ 5 หน้า: ตัวกรอง, เลือกเมนู, รายละเอียดเมนู, ลิสต์ซื้อของ, Shuffle",
+        "Given UI kit Then ล็อกฟอนต์ 1 ตระกูล สีหลัก 1 สี + สีเตือน 1 สี และขนาดตัวอักษร 4 ระดับ",
+        "Given หน้าจอ Then ไม่มีโลโก้/ไอคอน/ข้อความที่สื่อว่าเป็น AI และไม่มีช่องกรอกที่ยังใช้ไม่ได้"
+      ],
+      "moscow": "Must",
+      "business_value": 8,
+      "story_points": 3,
+      "tech_risk": "Low",
+      "dependencies": [],
+      "sprint": 1,
+      "status": "To Do",
+      "source": "ฟีดแบ็กอาจารย์ 21 ธ.ค.",
+      "notes": "v2 เพิ่ม: อาจารย์ขอให้ทำ wireframe ใน Figma และหน้าตามินิมอล"
+    },
+    {
+      "id": "SP-03",
+      "epic": "EP-07",
+      "type": "Spike",
+      "title": "Spike: ดึงราคาจาก Lotus's และ Big C ได้ไหม (Go/No-Go)",
+      "user_story": "ในฐานะทีม ฉันต้องการรู้ว่าดึงราคาจากเว็บร้านได้ถูกต้องและถูกกติกาไหม เพื่อเลือกระหว่างดึงอัตโนมัติกับเก็บด้วยมือ",
+      "acceptance_criteria": [
+        "Given robots.txt และเงื่อนไขการใช้ของแต่ละร้าน Then บันทึกว่าหน้าไหนอ่านได้ (docs/spike-price-sources.md)",
+        "Given ทดลองร้านละ 10 สินค้า ผ่าน HTML ไม่ใช้แคปหน้าจอ Then ราคาถูก ≥ 9/10 = Go",
+        "Given ผล No-Go Then ใช้การเก็บด้วยมือลง CSV พร้อมวันที่"
+      ],
+      "moscow": "Must",
+      "business_value": 7,
+      "story_points": 3,
+      "tech_risk": "High",
+      "dependencies": [],
+      "sprint": 1,
+      "status": "To Do",
+      "source": "ฟีดแบ็กอาจารย์ 21 ธ.ค.",
+      "notes": "v2 เพิ่ม: อาจารย์แนะนำให้อ้างอิงเว็บร้านออนไลน์ และระวังวิธี scrape ที่เปลือง token"
+    },
+    {
+      "id": "US-004",
+      "epic": "EP-02",
+      "type": "Story",
+      "title": "นำเข้าข้อมูลเมนูและราคาเข้าฐานข้อมูล",
+      "user_story": "ในฐานะทีมข้อมูล ฉันต้องการสคริปต์นำเข้าจากไฟล์ csv/json ในโฟลเดอร์ data เพื่ออัปเดตราคาได้โดยไม่แก้โค้ด",
+      "acceptance_criteria": [
+        "Given ไฟล์ใน data/ When รันสคริปต์ Then ข้อมูลเข้าฐานข้อมูลครบทุกแถว",
+        "Given แถวที่ข้อมูลไม่ครบ Then สคริปต์แจ้งแถวที่ผิดและไม่นำเข้า"
+      ],
+      "moscow": "Must",
+      "business_value": 7,
+      "story_points": 3,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-002",
+        "US-003"
+      ],
+      "sprint": 2,
+      "status": "To Do",
+      "source": "US-003",
+      "notes": "v2 แก้: นำเข้าข้อมูลหลายร้าน"
+    },
+    {
+      "id": "US-005",
+      "epic": "EP-02",
+      "type": "Story",
+      "title": "API คำนวณลิสต์ซื้อของจากเมนูที่เลือก",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการส่งรายการเมนูและจำนวนจาน แล้วได้วัตถุดิบรวม จำนวนแพ็ก ราคา และของที่เหลือ เพื่อรู้ว่าต้องซื้ออะไรบ้าง",
+      "acceptance_criteria": [
+        "Given เมนู 3 เมนูที่ใช้ไข่ร่วมกัน When คำนวณ Then ไข่รวมเป็นรายการเดียวและคิดจำนวนแพ็กจากปริมาณรวม",
+        "Given จำนวนจาน 2 When คำนวณ Then ปริมาณวัตถุดิบเป็น 2 เท่า",
+        "Given ผลลัพธ์ Then ยอดรวมเท่ากับผลรวมราคาแพ็กทุกรายการ และแสดงปริมาณที่เหลือ"
+      ],
+      "moscow": "Must",
+      "business_value": 8,
+      "story_points": 5,
+      "tech_risk": "Medium",
+      "dependencies": [
+        "US-004",
+        "SP-01"
+      ],
+      "sprint": 2,
+      "status": "To Do",
+      "source": "การตัดสินใจทีม: phase 1 ใช้ select กรองจากฐานข้อมูล",
+      "notes": "v2 แก้: เปลี่ยนจากจัดแผนรายวัน เป็นคำนวณลิสต์จากเมนูที่ผู้ใช้เลือก"
+    },
+    {
+      "id": "US-023",
+      "epic": "EP-03",
+      "type": "Story",
+      "title": "หน้าเลือกเมนู: ค้นหา + การ์ดเมนู + จำนวนจาน",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการค้นหาและกดเลือกเมนูที่อยากกิน พร้อมปรับจำนวนจาน เพื่อได้ลิสต์ซื้อของตรงกับที่จะทำจริง",
+      "acceptance_criteria": [
+        "Given พิมพ์ 'ไข่' Then แสดงเฉพาะเมนูที่ชื่อหรือวัตถุดิบมีคำว่าไข่",
+        "Given การ์ดเมนู Then แสดงชื่อ ราคาต่อจาน และปุ่ม +/- จำนวนจาน (เริ่ม 1)",
+        "Given เลือกเมนู Then แถบล่างแสดงยอดรวมเทียบงบทันที"
+      ],
+      "moscow": "Must",
+      "business_value": 9,
+      "story_points": 5,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-005"
+      ],
+      "sprint": 2,
+      "status": "To Do",
+      "source": "ฟีดแบ็กอาจารย์ 21 ธ.ค.",
+      "notes": "v2 เพิ่ม: แนวทางใหม่: ผู้ใช้เลือกเมนูเอง ขั้นตอนสั้นกว่าการกรอกงบ วัน มื้อ คน"
+    },
+    {
+      "id": "US-007",
+      "epic": "EP-03",
+      "type": "Story",
+      "title": "ตัวกรองของที่ไม่กินหรือแพ้",
+      "user_story": "ในฐานะผู้ใช้ที่ไม่กินหมูหรือแพ้กุ้ง ฉันต้องการติ๊กของที่ไม่กิน เพื่อไม่เห็นเมนูที่มีของนั้นเลย",
+      "acceptance_criteria": [
+        "Given ติ๊ก 'ไม่กินหมู' Then ไม่มีเมนูที่มีหมูในรายการและในการ shuffle",
+        "Given ตัวเลือก Then มี หมู เนื้อ ไก่ กุ้ง/ทะเล ไข่ นม ถั่ว",
+        "Given ไม่ติ๊กอะไร Then แสดงครบ 40 เมนู"
+      ],
+      "moscow": "Must",
+      "business_value": 7,
+      "story_points": 3,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-005"
+      ],
+      "sprint": 2,
+      "status": "To Do",
+      "source": "ขอบเขต / NeatEat: diet & allergy",
+      "notes": "v2 แก้: อาจารย์ขอตัวเลือกพื้นฐาน ไม่กิน/แพ้ (เดิมรวมรสชาติและเครื่องครัว ตัดออกให้เหลือเรื่องเดียว) · ออกแบบ filter ประเทศ/งบ/อุปกรณ์ (issue #7)",
+      "github_issue": "#7"
+    },
+    {
+      "id": "US-024",
+      "epic": "EP-05",
+      "type": "Story",
+      "title": "เตือนเกินงบเป็นตัวเลข",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการรู้ว่าเกินงบกี่บาท เพื่อเลือกลบเมนูออกเองได้ตรงจุด",
+      "acceptance_criteria": [
+        "Given ยอดรวม 340 งบ 300 Then แสดง 'เกินงบ 40 บาท'",
+        "Given ลบเมนูออก Then ยอดรวมและข้อความอัปเดตทันที"
+      ],
+      "moscow": "Must",
+      "business_value": 7,
+      "story_points": 2,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-023"
+      ],
+      "sprint": 2,
+      "status": "To Do",
+      "source": "ฟีดแบ็กอาจารย์ 21 ธ.ค.",
+      "notes": "v2 เพิ่ม: แทนการให้ระบบตัดเมนูเอง ผู้ใช้ควบคุมได้"
+    },
+    {
+      "id": "US-022",
+      "epic": "EP-07",
+      "type": "Story",
+      "title": "ข้อมูลหลายร้าน: Lotus's หลัก + ร้านเสริม",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการรู้ว่าของที่ Lotus's ไม่มีหรือแพงเกิน ไปซื้อที่ไหนได้ เพื่อทำเมนูได้ครบจริง",
+      "acceptance_criteria": [
+        "Given วัตถุดิบที่ Lotus's ไม่มี Then มีราคาจากร้านอื่น (Big C / Makro / 7-Eleven / Rimping) พร้อมวันที่",
+        "Given ราคาร้านอื่นที่เก็บด้วยมือ Then มี URL หรือรูปหลักฐาน",
+        "Given ลิสต์ซื้อของ Then ร้านเสริมแสดงเฉพาะเมื่อจำเป็น"
+      ],
+      "moscow": "Must",
+      "business_value": 8,
+      "story_points": 5,
+      "tech_risk": "High",
+      "dependencies": [
+        "SP-03",
+        "US-003"
+      ],
+      "sprint": 3,
+      "status": "To Do",
+      "source": "NeatEat: Pick your store / Compare",
+      "notes": "v2 แก้: อาจารย์บอกว่าบางเมนูไม่จบที่ Lotus's (ของพรีเมียมที่ Rimping, บางอย่างที่ Big C / 7-Eleven) จึงย้ายจาก Won't เป็น Must · ขอบเขตเทอมนี้คือ Lotus's ร้านเดียว"
+    },
+    {
+      "id": "US-012",
+      "epic": "EP-05",
+      "type": "Story",
+      "title": "ลิสต์ซื้อของแยกตามร้าน พร้อมของที่เหลือ",
+      "user_story": "ในฐานะผู้ใช้ที่ไป Lotus's ฉันต้องการลิสต์ที่แยกหมวดและบอกจำนวนแพ็คที่ต้องซื้อ เพื่อเดินซื้อได้เร็วและไม่ซื้อเกิน",
+      "acceptance_criteria": [
+        "Given ลิสต์ Then จัดกลุ่มตามร้าน แต่ละรายการมีจำนวนแพ็ก ราคา และวันที่ราคา",
+        "Given ซื้อแพ็ก 1 กก. แต่ใช้ 300 ก. Then แสดง 'เหลือ ~700 ก.'",
+        "Given ยอดรวม Then เทียบกับงบและบอกว่าเหลือหรือเกินกี่บาท"
+      ],
+      "moscow": "Must",
+      "business_value": 9,
+      "story_points": 5,
+      "tech_risk": "Medium",
+      "dependencies": [
+        "US-005",
+        "US-022"
+      ],
+      "sprint": 3,
+      "status": "To Do",
+      "source": "NeatEat: One list, built for you",
+      "notes": "v2 แก้: แยกตามร้าน คิดตามแพ็กที่ขายจริง และบอกของที่จะเหลือ"
+    },
+    {
+      "id": "US-014",
+      "epic": "EP-06",
+      "type": "Story",
+      "title": "หน้ารายละเอียดเมนู: วัตถุดิบ แหล่งซื้อ ราคา วิธีทำ",
+      "user_story": "ในฐานะคนที่ทำอาหารไม่เก่ง ฉันต้องการดูปริมาณวัตถุดิบและวิธีทำทีละขั้น เพื่อทำตามได้ในห้องหอ",
+      "acceptance_criteria": [
+        "Given เปิดเมนู Then เห็นวัตถุดิบพร้อมปริมาณที่ใช้ ร้านที่ซื้อ ขนาดแพ็ก และราคา",
+        "Given ราคาต่อจาน Then คำนวณจากสัดส่วนที่ใช้จริง และบอกราคาแพ็กเต็มแยก",
+        "Given วิธีทำ Then มีขั้นตอนเป็นข้อ และเครื่องครัวที่ใช้"
+      ],
+      "moscow": "Must",
+      "business_value": 8,
+      "story_points": 3,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-004"
+      ],
+      "sprint": 3,
+      "status": "To Do",
+      "source": "NeatEat: recipe library",
+      "notes": "v2 แก้: อาจารย์ขอให้บอกชัดว่าหาวัตถุดิบยังไง ซื้อที่ไหน ราคาเท่าไหร่ · วิธีทำในต้นแบบเป็นร่าง ยังไม่ผ่านการทดลองทำจริง"
+    },
+    {
+      "id": "US-010",
+      "epic": "EP-04",
+      "type": "Story",
+      "title": "Shuffle เมนูที่อยู่ในงบ",
+      "user_story": "ในฐานะผู้ใช้ที่ยังไม่รู้จะกินอะไร ฉันต้องการกดสุ่มชุดเมนูที่พอดีงบได้เรื่อยๆ เพื่อได้ไอเดียโดยไม่ต้องเลื่อนดูทั้งหมด",
+      "acceptance_criteria": [
+        "Given งบ 300 และกด Shuffle Then ได้ชุดเมนูที่ยอดรวมไม่เกินงบ",
+        "Given กด Shuffle ซ้ำ Then ได้ชุดที่ต่างจากครั้งก่อน",
+        "Given ตัวกรองไม่กินหมู Then ไม่สุ่มได้เมนูที่มีหมู",
+        "Given ชุดที่สุ่มได้ Then แก้ได้: ลบ/เพิ่มเมนูเอง"
+      ],
+      "moscow": "Must",
+      "business_value": 8,
+      "story_points": 3,
+      "tech_risk": "Medium",
+      "dependencies": [
+        "US-023",
+        "US-007"
+      ],
+      "sprint": 3,
+      "status": "To Do",
+      "source": "NeatEat: suggested meals for slots",
+      "notes": "v2 แก้: อาจารย์ขอ shuffle ได้เรื่อยๆ เผื่อผู้ใช้ไม่ชอบที่แนะนำ"
+    },
+    {
+      "id": "US-013",
+      "epic": "EP-05",
+      "type": "Story",
+      "title": "ติ๊กว่าซื้อแล้ว และลิงก์ไปหน้าสินค้าของร้าน",
+      "user_story": "ในฐานะผู้ใช้ที่กำลังซื้อของ ฉันต้องการติ๊กรายการที่หยิบแล้วและเปิดดูสินค้าบนเว็บ Lotus's เพื่อไม่ลืมของและเช็กราคาล่าสุด",
+      "acceptance_criteria": [
+        "Given ติ๊กรายการ Then ขีดฆ่าและนับในตัวนับ ซื้อแล้ว x/y",
+        "Given กดลิงก์ Then เปิดหน้าค้นหาสินค้านั้นบน lotuss.com ในแท็บใหม่"
+      ],
+      "moscow": "Should",
+      "business_value": 5,
+      "story_points": 2,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-012"
+      ],
+      "sprint": 3,
+      "status": "To Do",
+      "source": "US-012",
+      "notes": "v2 แก้: ลิงก์ไปหน้าสินค้าของแต่ละร้าน"
+    },
+    {
+      "id": "US-011",
+      "epic": "EP-04",
+      "type": "Story",
+      "title": "คำนวณยอดใหม่อัตโนมัติเมื่อเปลี่ยนเมนู จำนวนจาน หรืองบ",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการให้แผนและยอดอัปเดตทันทีเมื่อเปลี่ยนงบหรือจำนวนคน เพื่อไม่เห็นยอดที่ไม่ตรงกับค่าที่ตั้ง",
+      "acceptance_criteria": [
+        "Given เปลี่ยนงบ วัน มื้อ คน หรือความชอบ Then สร้างแผนใหม่และคิดราคาใหม่ทันที",
+        "Given คิดใหม่แล้ว Then มีข้อความแจ้งผู้ใช้"
+      ],
+      "moscow": "Should",
+      "business_value": 6,
+      "story_points": 2,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-023"
+      ],
+      "sprint": 3,
+      "status": "Done",
+      "source": "Feedback QA 15 ธ.ค. 2569",
+      "notes": "แก้ในต้นแบบแล้ว"
+    },
+    {
+      "id": "US-015",
+      "epic": "EP-04",
+      "type": "Task",
+      "title": "เขียนและรัน test cases ทั้งระบบ",
+      "user_story": "ในฐานะ QA ฉันต้องการ test case ครอบคลุมการจัดแผน งบ และตัวกรอง เพื่อยืนยันว่าแอปทำงานถูกก่อนพรีเซนต์",
+      "acceptance_criteria": [
+        "Given test case ใน test-cases/ Then ครอบคลุมทุก Acceptance Criteria ของ Must",
+        "Given รันทดสอบ Then ผ่านทั้งหมดหรือบันทึกบั๊กพร้อมขั้นตอนทำซ้ำ"
+      ],
+      "moscow": "Must",
+      "business_value": 8,
+      "story_points": 5,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-012"
+      ],
+      "sprint": 4,
+      "status": "To Do",
+      "source": "บทบาท QA / RISK-05",
+      "notes": "test case ชุดแรกอยู่ใน issue #6",
+      "github_issue": "#6"
+    },
+    {
+      "id": "US-016",
+      "epic": "EP-03",
+      "type": "Story",
+      "title": "ใช้งานบนมือถือได้ดีและเข้าถึงได้",
+      "user_story": "ในฐานะผู้ใช้ที่เปิดแอปในซูเปอร์ ฉันต้องการหน้าจอที่ใช้มือเดียวได้บนมือถือ เพื่อดูลิสต์ขณะเดินซื้อของ",
+      "acceptance_criteria": [
+        "Given จอกว้าง 360 px Then ไม่มีเนื้อหาล้นจอ",
+        "Given ใช้คีย์บอร์ด Then ทุกปุ่มกดได้และมีกรอบโฟกัส"
+      ],
+      "moscow": "Must",
+      "business_value": 5,
+      "story_points": 3,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-012"
+      ],
+      "sprint": 4,
+      "status": "To Do",
+      "source": "บริบทการใช้งาน",
+      "notes": "v2 แก้: เน้นมินิมอล ปุ่มใหญ่ ข้อความน้อย"
+    },
+    {
+      "id": "US-027",
+      "epic": "EP-05",
+      "type": "Story",
+      "title": "แสดงวันที่ราคาและเตือนเมื่อราคาเก่า",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการรู้ว่าราคาเก็บเมื่อไหร่ เพื่อเผื่องบได้ถ้าราคาเก่า",
+      "acceptance_criteria": [
+        "Given ทุกรายการ Then แสดงวันที่เก็บราคา",
+        "Given ราคาเก่ากว่าเกณฑ์ (รอ PO ตัดสิน) Then แสดงป้ายเตือน"
+      ],
+      "moscow": "Should",
+      "business_value": 5,
+      "story_points": 2,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-012"
+      ],
+      "sprint": 4,
+      "status": "To Do",
+      "source": "ฟีดแบ็กอาจารย์ 21 ธ.ค.",
+      "notes": "v2 เพิ่ม: ความสมจริงของราคาตามที่อาจารย์เน้น"
+    },
+    {
+      "id": "US-028",
+      "epic": "EP-03",
+      "type": "Story",
+      "title": "UAT กับนักศึกษาหอจริง",
+      "user_story": "ในฐานะ PO ฉันต้องการให้นักศึกษาหอทดลองใช้ เพื่อยืนยันว่าเริ่มใช้ได้ง่ายและราคาน่าเชื่อถือ",
+      "acceptance_criteria": [
+        "Given ผู้ทดสอบ (จำนวนรอ PO ตัดสิน) Then ทำงาน 'เลือก 3 เมนู ใส่งบ ได้ลิสต์' สำเร็จเอง",
+        "Given ผลทดสอบ Then บันทึกปัญหาเป็น issue"
+      ],
+      "moscow": "Should",
+      "business_value": 6,
+      "story_points": 3,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-012",
+        "US-023"
+      ],
+      "sprint": 4,
+      "status": "To Do",
+      "source": "ฟีดแบ็กอาจารย์ 21 ธ.ค.",
+      "notes": "v2 เพิ่ม: ตอบคำถามอาจารย์ว่าทำไมแนวทางนี้ดีกว่า ด้วยหลักฐานจากผู้ใช้จริง"
+    },
+    {
+      "id": "US-018",
+      "epic": "EP-04",
+      "type": "Story",
+      "title": "บันทึกแผนล่าสุดไว้ในเครื่อง",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการให้แผนและรายการที่ติ๊กยังอยู่เมื่อเปิดแอปใหม่ เพื่อใช้ลิสต์ระหว่างซื้อของได้ต่อเนื่อง",
+      "acceptance_criteria": [
+        "Given ปิดแล้วเปิดแอปใหม่ Then แผนและรายการที่ติ๊กยังอยู่",
+        "Given สร้างแผนใหม่ Then ข้อมูลเก่าถูกแทนที่"
+      ],
+      "moscow": "Could",
+      "business_value": 4,
+      "story_points": 2,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-012"
+      ],
+      "sprint": 4,
+      "status": "To Do",
+      "source": "NeatEat: plans sync",
+      "notes": ""
+    },
+    {
+      "id": "US-026",
+      "epic": "EP-07",
+      "type": "Story",
+      "title": "สคริปต์อัปเดตราคาตามรอบ (ทำเมื่อ Spike = Go)",
+      "user_story": "ในฐานะทีมข้อมูล ฉันต้องการสคริปต์อัปเดตราคาอัตโนมัติ เพื่อไม่ต้องเช็กราคาด้วยมือทุกสัปดาห์",
+      "acceptance_criteria": [
+        "Given รันสคริปต์ Then อัปเดตราคาและวันที่ใน CSV โดยไม่เกิน 1 request/วินาที",
+        "Given สินค้าหาไม่เจอ Then เก็บราคาเดิมไว้และติดธง WARNING"
+      ],
+      "moscow": "Could",
+      "business_value": 5,
+      "story_points": 5,
+      "tech_risk": "High",
+      "dependencies": [
+        "SP-03"
+      ],
+      "sprint": 4,
+      "status": "To Do",
+      "source": "ฟีดแบ็กอาจารย์ 21 ธ.ค.",
+      "notes": "v2 เพิ่ม: ต่อยอดจาก Spike"
+    },
+    {
+      "id": "US-008",
+      "epic": "EP-04",
+      "type": "Story",
+      "title": "อัลกอริทึมจัดแผนให้อยู่ในงบ",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการให้ระบบเลือกเมนูที่ใช้วัตถุดิบร่วมกันและคิดตามขนาดแพ็คจริง เพื่อให้ยอดซื้อไม่เกินงบ",
+      "acceptance_criteria": [
+        "Given งบพอ When สร้างแผน Then ยอดรวมไม่เกินงบ",
+        "Given งบไม่พอ Then แสดงยอดที่เกินและบอกว่างบพอสำหรับกี่วัน",
+        "Given เมนูเดียวกัน Then ไม่ซ้ำติดกันสองมื้อ"
+      ],
+      "moscow": "Won't",
+      "business_value": 10,
+      "story_points": 8,
+      "tech_risk": "High",
+      "dependencies": [
+        "US-005",
+        "US-006"
+      ],
+      "sprint": null,
+      "status": "Cut",
+      "source": "Value Proposition หลัก",
+      "notes": "v2 ตัด: ผู้ใช้เลือกเมนูเองแล้ว จึงไม่ต้องมีอัลกอริทึมจัดแผนรายวัน ลดความเสี่ยงบั๊ก (แทนด้วย Shuffle US-010) · ต้องมีต้นทุนต่อจานทั้ง 33 variants ก่อน (issue #5)"
+    },
+    {
+      "id": "US-009",
+      "epic": "EP-04",
+      "type": "Story",
+      "title": "ตารางแผนรายวันพร้อมสรุปยอดเทียบงบ",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการเห็นเมนูทุกมื้อของทุกวันในตารางเดียว พร้อมยอดเทียบงบ เพื่อรู้ทันทีว่าแผนนี้ใช้ได้ไหม",
+      "acceptance_criteria": [
+        "Given แผนถูกสร้าง Then แสดงวันที่ มื้อ ชื่อเมนู เครื่องครัว และราคาต่อที่",
+        "Given ยอดเกินงบ Then แถบสรุปเปลี่ยนเป็นสีแดงพร้อมจำนวนที่เกิน"
+      ],
+      "moscow": "Won't",
+      "business_value": 9,
+      "story_points": 3,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-008"
+      ],
+      "sprint": null,
+      "status": "Cut",
+      "source": "NeatEat: weekly meal grid",
+      "notes": "v2 ตัด: ไม่มีแผนรายวันแล้ว แทนด้วยหน้าเลือกเมนู US-023"
+    },
+    {
+      "id": "US-017",
+      "epic": "EP-09",
+      "type": "Story",
+      "title": "ตัวนับคลิก affiliate (ต้นแบบ)",
+      "user_story": "ในฐานะทีม ฉันต้องการนับคลิกลิงก์สินค้าและมูลค่าตะกร้า เพื่อใช้อธิบายโมเดลรายได้ตอนพรีเซนต์",
+      "acceptance_criteria": [
+        "Given กดลิงก์สินค้า Then ตัวนับคลิกและมูลค่าเพิ่มขึ้น",
+        "Given เปลี่ยนอัตราคอมมิชชั่น Then คอมมิชชั่นโดยประมาณคำนวณใหม่"
+      ],
+      "moscow": "Won't",
+      "business_value": 3,
+      "story_points": 2,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-013"
+      ],
+      "sprint": null,
+      "status": "Cut",
+      "source": "Revenue Streams (BMC)",
+      "notes": "v2 ตัด: เอากล่อง affiliate ออกจาก UI เพื่อลดความรกตามที่อาจารย์แนะนำ (เก็บไว้ทำ phase 2) · มีในต้นแบบแล้ว เป็นข้อมูลจำลอง"
+    },
+    {
+      "id": "SP-02",
+      "epic": "EP-09",
+      "type": "Spike",
+      "title": "ออกแบบ RAG สำหรับ AI ผู้ช่วยวางแผน",
+      "user_story": "ในฐานะทีม ฉันต้องการเอกสารออกแบบ RAG ที่ใช้ฐานข้อมูลเมนูและราคาเป็นความรู้ และใช้ LLM ผ่าน API (ไม่ host เอง) เพื่อพร้อมทำ phase 2",
+      "acceptance_criteria": [
+        "Given เอกสาร Then ระบุแหล่งข้อมูล วิธีค้นคืน prompt และ LLM API ที่ใช้",
+        "Given ประเมินค่าใช้จ่าย Then มีวิธีคำนวณต่อข้อความ"
+      ],
+      "moscow": "Won't",
+      "business_value": 6,
+      "story_points": 3,
+      "tech_risk": "High",
+      "dependencies": [
+        "US-004"
+      ],
+      "sprint": null,
+      "status": "Cut",
+      "source": "คำแนะนำอาจารย์: ทำ RAG, ห้าม host LLM เอง",
+      "notes": "v2 ตัด: เลื่อน RAG ไป phase 2 เพื่อโฟกัสข้อมูลวัตถุดิบและราคาที่อาจารย์เน้น"
+    },
+    {
+      "id": "US-019",
+      "epic": "EP-09",
+      "type": "Story",
+      "title": "แชท AI ช่วยวางแผน (Phase 2)",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการพิมพ์คุยกับ AI เพื่อปรับแผนด้วยภาษาพูด",
+      "acceptance_criteria": [
+        "Given ถามเรื่องเมนู Then AI ตอบจากฐานข้อมูลเมนูและราคาเท่านั้น",
+        "Given คำถามนอกขอบเขต Then AI แจ้งว่าตอบไม่ได้"
+      ],
+      "moscow": "Won't",
+      "business_value": 7,
+      "story_points": 8,
+      "tech_risk": "High",
+      "dependencies": [
+        "SP-02"
+      ],
+      "sprint": "",
+      "status": "To Do",
+      "source": "การตัดสินใจทีม: phase 1 ไม่มีแชท AI",
+      "notes": "ช่องพิมพ์คำขอในต้นแบบเป็นตัวอ่านคำในเครื่อง ไม่ใช่ AI"
+    },
+    {
+      "id": "US-020",
+      "epic": "EP-06",
+      "type": "Story",
+      "title": "ของว่าง ของหวาน และเครื่องดื่ม",
+      "user_story": "ในฐานะผู้ใช้ ฉันต้องการของว่างวันละ 1 อย่างในแผน",
+      "acceptance_criteria": [
+        "Given เปิดของว่าง Then เพิ่มของว่างวันละ 1 อย่างในแผนและลิสต์",
+        "Given ปิดของว่าง Then ไม่มีของว่างในแผน"
+      ],
+      "moscow": "Won't",
+      "business_value": 3,
+      "story_points": 3,
+      "tech_risk": "Low",
+      "dependencies": [
+        "US-008"
+      ],
+      "sprint": "",
+      "status": "To Do",
+      "source": "ขอบเขต: ไม่รวมของหวาน/เครื่องดื่ม",
+      "notes": "ต้นแบบมีอยู่แล้ว ต้องตัดสินใจว่าจะเก็บไว้หรือตัดออกให้ตรงขอบเขต"
+    },
+    {
+      "id": "US-021",
+      "epic": "EP-09",
+      "type": "Story",
+      "title": "ลิงก์ affiliate จริงกับ Lotus's",
+      "user_story": "ในฐานะทีม ฉันต้องการรายได้จริงจากคำสั่งซื้อที่มาจากแอป",
+      "acceptance_criteria": [
+        "Given มีสัญญาพาร์ทเนอร์ Then ลิงก์ติดรหัสอ้างอิงที่ Lotus's ยอมรับ",
+        "Given คำสั่งซื้อสำเร็จ Then ดูยอดคอมมิชชั่นได้"
+      ],
+      "moscow": "Won't",
+      "business_value": 5,
+      "story_points": 5,
+      "tech_risk": "High",
+      "dependencies": [
+        "US-017"
+      ],
+      "sprint": "",
+      "status": "To Do",
+      "source": "Revenue Streams (BMC)",
+      "notes": "ต้องมีพาร์ทเนอร์ก่อน อยู่นอกขอบเขตเทอมนี้"
+    },
+    {
+      "id": "US-029",
+      "epic": "EP-09",
+      "type": "Story",
+      "title": "หลังบ้านเพิ่มเมนู",
+      "user_story": "ในฐานะทีมข้อมูล ฉันต้องการหน้าเพิ่มเมนูโดยไม่ต้องแก้ CSV เพื่อขยายเกิน 40 เมนูในอนาคต",
+      "acceptance_criteria": [
+        "Given ฟอร์มเพิ่มเมนู Then ตรวจข้อมูลแบบเดียวกับ check-data",
+        "Given บันทึก Then เมนูใหม่ขึ้นในแอป"
+      ],
+      "moscow": "Won't",
+      "business_value": 4,
+      "story_points": 8,
+      "tech_risk": "Medium",
+      "dependencies": [],
+      "sprint": null,
+      "status": "To Do",
+      "source": "ฟีดแบ็กอาจารย์ 21 ธ.ค.",
+      "notes": "v2 เพิ่ม: อาจารย์ให้เผื่อช่องทางเพิ่มเมนูในอนาคต ไม่ทำเทอมนี้"
+    }
+  ],
+  "costs": [
+    {
+      "item": "Cloudflare Pages (โฮสต์หน้าเว็บ)",
+      "prototype": 0,
+      "pilot": 0,
+      "scale": 0,
+      "basis": "free plan ไม่ผูกบัตร ใช้โดเมน *.pages.dev [ต้องตรวจราคาล่าสุด] ตรวจเมื่อ: ยังไม่ได้ตรวจ"
+    },
+    {
+      "item": "Cloudflare Workers (API)",
+      "prototype": 0,
+      "pilot": 0,
+      "scale": 0,
+      "basis": "free plan มีโควตาคำขอต่อวัน ระดับ Scale อาจเกินโควตา [ต้องตรวจราคาล่าสุด]"
+    },
+    {
+      "item": "ฐานข้อมูล (เช่น Cloudflare D1)",
+      "prototype": 0,
+      "pilot": 0,
+      "scale": 0,
+      "basis": "ข้อมูล 30 เมนู + 63 วัตถุดิบมีขนาดเล็ก คาดว่าอยู่ใน free plan [ต้องตรวจราคาล่าสุด]"
+    },
+    {
+      "item": "โดเมน",
+      "prototype": 0,
+      "pilot": 0,
+      "scale": 0,
+      "basis": "ใช้ *.pages.dev ฟรี ถ้าซื้อโดเมนเองต้องเพิ่มค่าใช้จ่ายรายปี [ต้องตรวจราคาล่าสุด]"
+    },
+    {
+      "item": "LLM API (Phase 2 / RAG)",
+      "prototype": 0,
+      "pilot": 0,
+      "scale": 0,
+      "basis": "phase 1 ไม่มี AI จึงเป็น 0 ค่าใช้จ่าย phase 2 = ข้อความ × token × ราคา จะประเมินใน SP-02 [ต้องตรวจราคาล่าสุด]"
+    },
+    {
+      "item": "เวลาทีมอัปเดตราคา",
+      "prototype": 0,
+      "pilot": 0,
+      "scale": 0,
+      "basis": "ทำมือ 63 รายการต่อรอบ ไม่ใช่ค่าใช้จ่ายเงินสด แต่เป็นภาระงาน (ดู RISK-01)"
+    },
+    {
+      "item": "ดึงราคา (GitHub Actions)",
+      "prototype": 0,
+      "pilot": 0,
+      "scale": 0,
+      "basis": "repo public ใช้ฟรี ถ้าเป็น private ได้ 2,000 นาที/เดือน ทำเมื่อ Spike = Go เท่านั้น [ต้องตรวจราคาล่าสุด]"
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-01",
+      "risk": "ราคาบน lotuss.com เปลี่ยนบ่อย ทำให้แผนที่บอกว่าไม่เกินงบ เกินงบจริงตอนซื้อ",
+      "likelihood": "High",
+      "impact": "High",
+      "mitigation": "แสดงวันที่ของราคา ตรวจราคาทุกรอบ Sprint และเผื่องบ",
+      "linked_items": [
+        "US-002",
+        "US-013"
+      ]
+    },
+    {
+      "id": "RISK-02",
+      "risk": "สินค้าบางรายการไม่มีบนเว็บหรือหมดสต็อก (เช่น เห็ดฟาง หมูกรอบ ใบเตยสด)",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "mitigation": "บันทึกสินค้าทดแทนพร้อมเหตุผลในข้อมูล",
+      "linked_items": [
+        "US-002"
+      ]
+    },
+    {
+      "id": "RISK-03",
+      "risk": "การดึงข้อมูลจากเว็บ Lotus's อาจขัดเงื่อนไขการใช้งานเว็บ",
+      "likelihood": "Medium",
+      "impact": "High",
+      "mitigation": "Spike SP-03 ตรวจ robots.txt + เงื่อนไขเว็บก่อน · Lotus's ห้าม bot เข้าหน้า /search/ ให้ใช้หน้าสินค้าจาก sitemap · ถ้าไม่ชัดเก็บด้วยมือ",
+      "linked_items": [
+        "SP-03",
+        "US-026"
+      ]
+    },
+    {
+      "id": "RISK-04",
+      "risk": "เมนูที่ผู้ใช้เลือกรวมกันเกินงบ หรือ shuffle ได้ชุดที่ไม่ถูกใจซ้ำๆ",
+      "likelihood": "High",
+      "impact": "Medium",
+      "mitigation": "บอกว่าเกินกี่บาทให้ลบเมนูเอง และ shuffle ได้ไม่จำกัด",
+      "linked_items": [
+        "US-010",
+        "US-024"
+      ]
+    },
+    {
+      "id": "RISK-05",
+      "risk": "สูตรและปริมาณวัตถุดิบไม่ถูกต้อง ทำให้ซื้อไม่พอหรือทำไม่สำเร็จ",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "mitigation": "ทีมทดลองทำจริงและ QA ตรวจสูตรทุกเมนู",
+      "linked_items": [
+        "US-014",
+        "US-015"
+      ]
+    },
+    {
+      "id": "RISK-06",
+      "risk": "อาจารย์ถามเรื่อง AI แต่ phase 1 ไม่มี AI",
+      "likelihood": "Medium",
+      "impact": "High",
+      "mitigation": "อธิบายว่าตัดออกเพื่อให้ข้อมูลราคาและวัตถุดิบแม่นก่อน ตามที่อาจารย์เน้น · วางแผน phase 2",
+      "linked_items": [
+        "US-019",
+        "SP-02"
+      ]
+    },
+    {
+      "id": "RISK-07",
+      "risk": "ราคาหลายร้านเก็บยากและเก่าเร็ว ทำให้ข้อมูลไม่ครบ",
+      "likelihood": "High",
+      "impact": "High",
+      "mitigation": "Lotus's เป็นร้านหลัก ใช้ร้านอื่นเฉพาะของที่จำเป็น · แสดงวันที่ราคา",
+      "linked_items": [
+        "US-022",
+        "SP-03",
+        "US-027"
+      ]
+    },
+    {
+      "id": "RISK-08",
+      "risk": "UI ดูรก/ดูเป็นแอป AI ทำให้ผู้ใช้ไม่เชื่อถือ",
+      "likelihood": "Medium",
+      "impact": "Medium",
+      "mitigation": "ทำ wireframe ใน Figma ล็อกฟอนต์และสี ตัดข้อความอธิบายและช่องที่ยังใช้ไม่ได้",
+      "linked_items": [
+        "US-025",
+        "US-016"
+      ]
+    },
+    {
+      "id": "RISK-09",
+      "risk": "แท็กวัตถุดิบไม่ครบ ทำให้ตัวกรองไม่กินพลาด (เช่น น้ำมันหอยมีหอย)",
+      "likelihood": "Medium",
+      "impact": "High",
+      "mitigation": "QA ตรวจแท็กทุกเมนู รวมเครื่องปรุงที่มีส่วนผสมของสัตว์",
+      "linked_items": [
+        "US-001",
+        "US-007"
+      ]
+    }
+  ],
+  "bmc": {
+    "customer_segments": "นักศึกษาหอพักที่มีงบจำกัด มีแค่ไมโครเวฟ หม้อไฟฟ้า หรือกระทะไฟฟ้า",
+    "value_propositions": "เลือกเมนูที่อยากกิน ใส่งบ แล้วรู้ทันทีว่าต้องซื้ออะไร กี่แพ็ก ที่ร้านไหน ราคาเท่าไหร่ และจะเหลืออะไร",
+    "channels": "เว็บแอปบนมือถือ (Cloudflare Pages) แชร์ลิงก์ในกลุ่มนักศึกษา",
+    "customer_relationships": "ใช้งานเองได้ทันที ไม่ต้องสมัครสมาชิก",
+    "revenue_streams": "Affiliate จากการสั่งซื้อออนไลน์ (ต้องมีพาร์ทเนอร์ก่อน ปัจจุบันเป็นต้นแบบจำลอง)",
+    "key_resources": "ฐานข้อมูล 40 เมนู วัตถุดิบ แพ็ก และราคาหลายร้านพร้อมวันที่",
+    "key_activities": "เก็บและอัปเดตราคาหลายร้าน · ดูแลสูตรและแท็กวัตถุดิบ · ออกแบบ UI ที่ใช้ง่าย",
+    "key_partners": "Lotus's (ร้านหลัก) · Big C / Makro / 7-Eleven / Rimping (ร้านเสริม) · affiliate ในอนาคต",
+    "cost_structure": "โฮสต์บน free plan + เวลาทีมในการอัปเดตราคา + ค่า LLM API ใน phase 2"
+  },
+  "feasibility": {
+    "market": 4,
+    "technical": 4,
+    "financial": 2,
+    "operational": 3,
+    "verdict": "GO with conditions"
+  },
+  "assumptions": [
+    "ทีม 3 ฝ่าย: PO, QA, Dev · Sprint ละ 2 สัปดาห์ · 4 Sprint · Velocity 20 points/Sprint [สมมติฐาน]",
+    "คะแนน Feasibility เป็นการประเมินเบื้องต้นของ PO ยังไม่ได้ผ่าน IVA [สมมติฐาน]",
+    "ผู้ใช้มีของติดครัวพื้นฐาน (ข้าว น้ำมัน น้ำปลา ซีอิ๊ว น้ำตาล) อยู่แล้ว [สมมติฐาน]",
+    "Story Points ประเมินโดย PO ยังไม่ผ่าน SACA [สมมติฐาน]",
+    "ราคาร้านเสริม (Big C, Makro, 7-Eleven, Rimping) เก็บด้วยมือจนกว่า Spike SP-03 จะได้ผล Go [สมมติฐาน]",
+    "ราคา Lotus's ใน prototype อ้างอิง lotuss.com วันที่ 15 ธ.ค. 2569 (ราคาออนไลน์ อาจต่างจากหน้าร้าน)"
+  ],
+  "decisions": [
+    {
+      "topic": "AI ใน phase 1",
+      "decision": "phase 1 ไม่มีแชท AI ใช้ตัวเลือก (select) กรองเมนูจากฐานข้อมูล",
+      "reason": "ตัดสินใจร่วมกันในทีม เพื่อให้ทำฐานข้อมูลและแอปหลักเสร็จก่อน",
+      "by": "ทีม"
+    },
+    {
+      "topic": "ของว่าง/ของหวาน",
+      "decision": "จัดเป็น Won't ใน backlog",
+      "reason": "ขอบเขตที่ตกลงไม่รวมของหวานและเครื่องดื่ม แม้ต้นแบบจะมีอยู่แล้ว",
+      "by": "PO"
+    },
+    {
+      "topic": "แนวทางแอป",
+      "decision": "ผู้ใช้เลือกเมนูเอง → ใส่งบ → ได้ลิสต์แยกร้าน (แทนการกรอกงบ วัน มื้อ คน แล้วระบบจัดแผน)",
+      "reason": "ขั้นตอนสั้นกว่า ผู้ใช้เริ่มจากสิ่งที่อยากกินจริง ตัดอัลกอริทึมจัดแผนที่เสี่ยงบั๊ก และเน้นข้อมูลวัตถุดิบ/ราคาที่อาจารย์บอกว่ามีประโยชน์จริง",
+      "by": "ทีม (หลังฟีดแบ็กอาจารย์)"
+    },
+    {
+      "topic": "Shuffle และตัวกรองไม่กิน",
+      "decision": "ใส่ทั้งสองอย่าง: shuffle ชุดเมนูที่พอดีงบ + ตัวกรอง หมู เนื้อ ไก่ กุ้ง/ทะเล ไข่ นม ถั่ว",
+      "reason": "อาจารย์ขอ และช่วยผู้ใช้ที่ยังไม่รู้จะกินอะไร (โฟลว์ 16 ธ.ค. เคยตัดออก)",
+      "by": "PO"
+    },
+    {
+      "topic": "ร้านค้า",
+      "decision": "Lotus's เป็นร้านหลัก ร้านเสริมใช้เฉพาะของที่ Lotus's ไม่มี (เดิม Lotus's ร้านเดียว)",
+      "reason": "อาจารย์ชี้ว่าบางเมนูไม่จบที่ Lotus's",
+      "by": "PO"
+    },
+    {
+      "topic": "จำนวนเมนู",
+      "decision": "ล็อก 40 เมนู เผื่อหลังบ้านเพิ่มเมนูในอนาคต (US-029)",
+      "reason": "อาจารย์กำหนด",
+      "by": "อาจารย์"
+    },
+    {
+      "topic": "หน้าตาแอป",
+      "decision": "มินิมอล ล็อกฟอนต์และสีใน Figma ตัดข้อความอธิบายยาว กล่อง affiliate และช่องที่ยังใช้ไม่ได้",
+      "reason": "อาจารย์บอกว่าหน้าตาเดิมดูเป็นแอป AI และรก",
+      "by": "อาจารย์"
+    }
+  ],
+  "open_issues": [
+    "ต้องเพิ่ม 10 เมนู (จาก 30 เป็น 40) พร้อมแท็กวัตถุดิบ — ฝ่าย QA/ทีมข้อมูล",
+    "ค่าที่ยังรอ PO ตัดสิน: เกณฑ์ราคาเก่า, จำนวนผู้ทดสอบ UAT, จำนวนจานสูงสุดต่อเมนู",
+    "ข้อมูลบน branch QA ยังเป็น draft_ai ยังไม่ผ่านรีวิว (issue #4)",
+    "Story Points ของ v2 ยังไม่ผ่าน SACA และความเสี่ยงยังไม่ผ่าน IVA (ขั้น 6 ใน AGENTS.md)",
+    "เทียบกับ Sprint Plan v3 ของทีม (21 รายการ) ว่าตรงกันหรือไม่"
+  ],
+  "definition_of_done": [
+    "ผ่าน Acceptance Criteria ทุกข้อ",
+    "มี test case ในโฟลเดอร์ test-cases และผ่านทั้งหมด",
+    "ผ่าน code review ก่อน merge เข้า main",
+    "deploy บน Cloudflare Pages แล้วเปิดใช้งานได้บนมือถือ",
+    "อัปเดตตารางสถานะใน README"
+  ]
+}
