@@ -84,6 +84,10 @@ npm run db:prod / npm run deploy	production	ห้ามบอทรัน ใ�
 
 ถ้าชื่อคำสั่งใน package.json เปลี่ยน ให้แก้ตารางนี้ใน PR เดียวกัน
 
+Web checks (รันใน web/)
+คำสั่ง	ใช้เมื่อ
+npm test	ทดสอบ validation ของช่องงบ (Node built-ins เท่านั้น)
+
 7. Git workflow
 main = production · dev = รวมงาน · ทั้งสองมี ruleset: ต้องเปิด PR, ห้าม force push, ห้ามลบ
 แตกจาก dev เสมอ: feature/<เรื่อง>, fix/<เรื่อง>, data/<เรื่อง>, spike/<เรื่อง>, docs/<เรื่อง>

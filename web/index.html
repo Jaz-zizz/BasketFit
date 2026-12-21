@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="กำหนดงบประมาณสำหรับรายการซื้อ BasketFit">
+  <title>ตั้งงบประมาณ | BasketFit</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./budget-page.mjs"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="BasketFit หน้าแรก">BasketFit</a>
+    </header>
+
+    <section class="budget-card" aria-labelledby="page-title">
+      <p class="eyebrow">เมนูที่อยากกิน · งบที่มี</p>
+      <h1 id="page-title">ตั้งงบประมาณ</h1>
+      <p class="intro">ใส่งบที่ต้องการใช้ ระบบจะนำค่านี้ไปคำนวณรายการซื้อเมื่อข้อมูลเมนูและสินค้าเชื่อมแล้ว</p>
+
+      <div class="field-group">
+        <label for="budget-input">งบของคุณ (บาท)</label>
+        <div class="input-wrap">
+          <input
+            id="budget-input"
+            name="budget"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="budget-help budget-error"
+            aria-invalid="false"
+            placeholder="เช่น 120.50"
+          >
+          <span class="currency" aria-hidden="true">บาท</span>
+        </div>
+        <p id="budget-help" class="help-text">กรอกจำนวนมากกว่า 0 และใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง</p>
+        <p id="budget-error" class="error-text" role="alert" aria-live="polite" hidden></p>
+      </div>
+
+      <div class="budget-summary" aria-live="polite" aria-atomic="true">
+        <span class="summary-label">งบที่ระบบใช้</span>
+        <output id="budget-summary" for="budget-input">ยังไม่ได้ตั้งงบ</output>
+      </div>
+
+      <p class="result-note" id="result-note">เมื่อมีเมนูและข้อมูลสินค้าแล้ว การแก้งบจะทำให้รายการซื้อคำนวณใหม่ทันที</p>
+    </section>
+  </main>
+</body>
+</html>
