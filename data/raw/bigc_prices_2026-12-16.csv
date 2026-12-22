@@ -1,4 +1,4 @@
-﻿ingredient_name,product_name,brand,pack_size,price,product_url,collected_date,note
+ingredient_name,product_name,brand,pack_size,price,product_url,collected_date,note
 ข้าวหอมมะลิ,มาบุญครอง ข้าวหอมมะลิ 100% ถุงแดง 5 กก.,มาบุญครอง ข้าวหอมมะลิ,5 กก.,219.00,https://www.bigc.co.th/product/mahboonkrong-jasmine-rice-100-size-5-kg.680,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 เส้นใหญ่,เส้นสด ก๋วยเตี๋ยวเส้นใหญ่ 1 กก.,เส้นสด ก๋วยเตี๋ยวเส้นใหญ่,1 กก.,46,https://www.bigc.co.th/product/wide-rice-noodles-1-kg.85441,2026-12-16,จากหน้าสินค้า Big C (web_extract)
 เส้นจันท์,เหรียญทอง เส้นจันท์เส้นเล็กอบแห้ง 500 ก.,เหรียญทอง เส้นจันท์เส้นเล็กอบแห้ง,500 ก.,29,https://www.bigc.co.th/product/riean-thong-thin-chan-noodles-500-g.3754807,2026-12-16,จากหน้าสินค้า Big C (web_extract)
@@ -7,7 +7,7 @@
 รามยอนเกาหลี,บิบิโก รามยอนแบบแห้ง รสไก่สไตล์เกาหลี 122 ก.,บิบิโก รามยอนแบบแห้ง,122 ก.,39,https://www.bigc.co.th/product/bibigo-k-chicken-flavor-stir-fried-ramyun-122-g.8856514,2026-12-16,จากหน้าสินค้า Big C (web_extract)
 สปาเก็ตตี้,บัลดุชี่ เส้นสปาเก็ตตี้เบอร์ 4 500 ก.,บัลดุชี่ เส้นสปาเก็ตตี้เบอร์,500 ก.,65,https://www.bigc.co.th/product/balducci-spaghetti-500-g.8139,2026-12-16,จากหน้าสินค้า Big C (web_extract)
 อุด้ง,ซากุระ บะหมี่อุด้งพร้อมผงปรุงรส 180 ก.,ซากุระ,180 ก.,47,https://www.bigc.co.th/shop/we-are-fresh,2026-12-16,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
-ต๊อก,,,,,,2026-12-16,ไม่พบบนเว็บ
+ต๊อก,เอ้าโฮม แป้งต๊อกป๊อกกิ แบบแท่ง 500 ก.,เอ้าโฮม,500 ก.,96.00,https://www.bigc.co.th/product/ourhome-topokki-500g.93034,2026-12-19,"ราคาโชว์แต่สถานะ ""สินค้าจะมีเร็วๆนี้"""
 ไข่ไก่,วี อาร์ เฟร็ช ไข่ไก่คละขนาด เบอร์ 2+3 แพ็ค 10,วี อาร์,,55.00,https://www.bigc.co.th/product/we-are-fresh-eggs-assorted-sizes-no-2-3-pack-10.3702659,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 หมูสับ,ก.แสนไทย หมูสับเกาลูน 1 กก.,ก.แสนไทย หมูสับเกาลูน,1 กก.,151,https://www.bigc.co.th/product/k-santhai-kaploon-minced-pork-1-kg.27134,2026-12-16,จากหน้าสินค้า Big C (web_extract)
 หมูสไลซ์,สันคอหมูสไลซ์แช่แข็ง 1000 ก.,สันคอหมูสไลซ์แช่แข็ง 1000,1000 ก.,182,https://www.bigc.co.th/product/frozen-pork-collar-slice-1000-g.56028,2026-12-16,จากหน้าสินค้า Big C (web_extract)
@@ -31,7 +31,7 @@
 ผักชี,ผักชีไทย,,,200.00,https://www.bigc.co.th/product/coriander-0251612.80751,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 ใบกะเพรา,ใบกะเพรา,,,110.00,https://www.bigc.co.th/product/holy-basil-0251611.80749,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 พริกขี้หนู,ศาลาแม่บ้าน พริกขี้หนู หม่าล่าเจียว 40 ก.,ศาลาแม่บ้าน พริกขี้หนู,40 ก.,41.00,https://www.bigc.co.th/product/sala-maeban-mala-jiao-chili-40-g.83032,2026-12-16,สินค้าใกล้เคียง: พริกขี้หนูหม่าล่าเจียว 40 ก.
-กระเทียม,,,,,,2026-12-16,ไม่พบบนเว็บ
+กระเทียม,ต้นตะวัน กระเทียมไทยแกะกลีบ 150 ก.,ต้นตะวัน,150 ก.,29.00,https://www.bigc.co.th/product/tontawan-garlic-clove-150-g.43690,2026-12-19,
 ขิง,ตราบ้านสมุนไพร ขิงผงสำเร็จรูป 224 ก.,ตราบ้านสมุนไพร ขิงผงสำเร็จรูป,224 ก.,83,https://www.bigc.co.th/product/herbal-house-brand-ginger-powder-224-g-bag.2172,2026-12-16,สินค้าใกล้เคียง: ขิงผงสำเร็จรูป
 แตงกวา,แตงกวา แพ็คละ,แตงกวา,,19.00,https://www.bigc.co.th/product/cucumber-per-pack-2000004838928.26524,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 มะเขือเทศ,มะเขือเทศท้อ,,,120.00,https://www.bigc.co.th/product/beef-tomato.26480,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
@@ -65,19 +65,19 @@
 ต๊อกโปกิสำเร็จรูป,ต๊อกโบกีสำเร็จรูป โยโปกิ รสเผ็ด,ต๊อกโบกีสำเร็จรูป โยโปกิ,,80,https://www.bigc.co.th/product/spicy-topokki.12250,2026-12-16,จากหน้าสินค้า Big C (web_extract)
 แกงกะหรี่สำเร็จรูป,เคอร์รี่ ยะ แกงกะหรี่รสไก่พร้อมปรุง 180 ก.,เคอร์รี่ ยะ,180 ก.,68,https://www.bigc.co.th/product/curry-ya-curry-chicken-in-retort-pouch-180-g.4105533,2026-12-16,จากหน้าสินค้า Big C (web_extract)
 น้ำแกงเขียวหวานสำเร็จรูป,โลโบน้ำพริกแกงเขียวหวาน 50 ก.,โลโบน้ำพริกแกงเขียวหวาน 50,50 ก.,20.00,https://www.bigc.co.th/product/lobo-green-curry-paste-50g-m.4476,2026-12-16,สินค้าใกล้เคียง: น้ำพริกแกงเขียวหวานสำเร็จรูป (โลโบ)
-ปลาหมึกแช่แข็ง,,,,,,2026-12-16,ไม่พบบนเว็บ
+ปลาหมึกแช่แข็ง,ปลาหมึกกล้วยลอก (40-50 ตัว/กก.),บิ๊กซี,ขายตามน้ำหนัก,215.00,https://www.bigc.co.th/product/squid-size-40-50-pc-kg.43668,2026-12-19,ราคา/กก. สด ไม่ใช่แช่แข็ง
 ปลาแช่แข็ง,บิ๊กซี แฮปปี้ ไพรซ์ โปร แซลมอนแอตแลนติกหั่นแช่แข็ง 120 ก.,บิ๊กซี แฮปปี้,120 ก.,99.00,https://www.bigc.co.th/product/big-c-happy-price-pro-frozen-norwegian-salmon-fillet-120-g.61090,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 เนื้อสไลซ์,วี อาร์ เฟร็ช เนื้อน่องสไลซ์โคขุน 150 ก.,วี อาร์ เฟร็ช,150 ก.,105,https://www.bigc.co.th/product/we-are-fresh-sliced-beef-shank-150-g.9129700,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 ซอสโชยูญี่ปุ่น,ทาคูมิ อายิ โชยุญี่ปุ่น 100 มล.,ทาคูมิ อายิ,100 มล.,20,https://www.bigc.co.th/product/tukumi-japanese-soyu-100-ml.1783,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
-มิริน,,,,,,2026-12-16,ไม่พบบนเว็บ
-ซอสคัตสึ,,,,,,2026-12-16,ไม่พบบนเว็บ
+มิริน,คิคโคแมน อะยิ-มิริน 500 มล.,คิคโคแมน,500 มล.,228.00,https://www.bigc.co.th/product/kikkoman-aji-mirin-sweet-cooking-rice-seasoning-500-ml.8017776,2026-12-19,วัตถุดิบถูกตัดออกจากสูตรแล้ว (ใช้น้ำตาลแทน) — เก็บราคาไว้อ้างอิง
+ซอสคัตสึ,คิคโคแมน ซอสคัตสึและยากิโซบะ 150 มล.,คิคโคแมน,150 มล.,38.00,https://www.bigc.co.th/product/kikkoman-katsu-yakisoba-sauce-150-ml.7956586,2026-12-19,โปร (ปกติ 45)
 แป้งเท็มปุระ,ครัววังทิพย์ แป้งทอดกรอบ 80 ก.,ครัววังทิพย์,80 ก.,12,https://www.bigc.co.th/product/kruawangthip-tempura-batter-80g.90685,2026-12-16,สินค้าใกล้เคียง: แป้งทอดกรอบ (เท็มปุระ)
 เกล็ดขนมปัง,ฟาร์มเฮ้าส์ เกล็ดขนมปังสูตรพิเศษ 200 ก.,ฟาร์มเฮ้าส์ เกล็ดขนมปังสูตรพิเศษ,200 ก.,35.00,https://www.bigc.co.th/product/farmhouse-bread-crumbs-200-g.58935,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 แป้งอเนกประสงค์,แป้งอเนกประสงค์ 500 ก.,,500 ก.,79,https://www.bigc.co.th/category/flour,2026-12-16,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
 ยีสต์,เพอร์เฟค ยีสต์สำเร็จ 34 ก.,เพอร์เฟค ยีสต์สำเร็จ,34 ก.,55.00,https://www.bigc.co.th/product/perfect-instant-yeast-34g.84932,2026-12-16,จากหน้าสินค้า Big C (web_extract)
 ชีสโมซาเรลลา,อิมพีเรียล มอสซาเรลล่าเชรดเดดชีส 150 ก.,อิมพีเรียล,150 ก.,135,https://www.bigc.co.th/product/imperial-shredded-mozzerella-cheese-150-g.25412,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 แฮม,ซีพี แฮมหมู 200 ก.,ซีพี,200 ก.,139,https://www.bigc.co.th/category/ham-salami,2026-12-16,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
-สาหร่ายแห้ง,,,,,,2026-12-16,ไม่พบบนเว็บ
+สาหร่ายแห้ง,ต้นตะวัน สาหร่ายอบแห้ง 10 ก.,ต้นตะวัน,10 ก.,35.00,https://www.bigc.co.th/product/tontawan-dried-seaweed-no-112-15-g.33008,2026-12-19,
 กุ้งแห้ง,เจดราย ซีฟู๊ดส์ กุ้งแห้งแก้ว 70 ก.,เจดราย ซีฟู๊ดส์,70 ก.,149.00,https://www.bigc.co.th/product/dried-shrimps-70-g.83740,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 กะปิ,บิ๊กซี กะปิแห้ง กระปุก 150 ก.,บิ๊กซี กะปิแห้ง,150 ก.,49,https://www.bigc.co.th/product/dried-sweet-shrimp-paste-150-g.96563,2026-12-16,จากหน้าสินค้า Big C (web_extract)
 มะละกอดิบ,มะละกอดิบ,,,45.00,https://www.bigc.co.th/product/raw-papaya.26484,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
@@ -85,16 +85,16 @@
 ถั่วลิสง,บิ๊กซี แฮปปี้ ไพรซ์ โปร ถั่วลิสงดิบเลาะเปลือก 500 ก.,บิ๊กซี แฮปปี้,500 ก.,33,https://www.bigc.co.th/product/big-c-happy-price-pro-peeled-peanuts-500-g.95530,2026-12-16,จากหน้าสินค้า Big C (web_extract)
 ข้าวเหนียว,ข้าวเหนียวเขี้ยวงู 1 กก.,,1 กก.,45,https://www.bigc.co.th/category/sticky-rice-glutinous-rice,2026-12-16,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
 มะม่วงสุก,มะม่วงเขียวเสวย,,,85,https://www.bigc.co.th/product/keow-savoy-mango-0210975.26142,2026-12-16,สินค้าใกล้เคียง: มะม่วงเขียวเสวย (ไม่ระบุสุก)
-ใบเตย,,,,,,2026-12-16,ไม่พบบนเว็บ
+ใบเตย,เบสท์ โอเดอร์ กลิ่นใบเตย 30 มล.,เบสท์ โอเดอร์,30 มล.,19.00,https://www.bigc.co.th/product/best-odour-pandan-flavor-30-ml.70313,2026-12-19,กลิ่นสังเคราะห์ — PO ยืนยันใช้ได้
 น้ำตาลปี๊บ,มิตรผล น้ำตาลปี๊บ 1 กก.,มิตรผล น้ำตาลปี๊บ,1 กก.,17,https://www.bigc.co.th/product/mitrphol-cane-sugar-mixed-with-coconut-sugar-1-kg.1333635,2026-12-16,จากหน้าสินค้า Big C (web_extract)
 ข้าวคั่วป่น,ตรามือที่ 1 ข้าวคั่วป่น 70 ก.,ตรามือที่ 1,70 ก.,45,https://www.bigc.co.th/product/hand-brand-no-1-roasted-rice-90-g.11480,2026-12-16,จากหน้าสินค้า Big C (web_extract)
-หอมแด็ก,,,,,,2026-12-16,ไม่พบบนเว็บ
+หอมแดง,บิ๊กซี หอมแขก 200 ก.,บิ๊กซี,200 ก.,37.00,https://www.bigc.co.th/product/big-c-california-red-onion-200-g.26907,2026-12-19,
 ตะไคร้,ตะไคร้,,,70.00,https://www.bigc.co.th/product/lemongrass-0251616.80740,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 ใบมะกรูด,ใบมะกรูด 30 ก.,ใบมะกรูด 30,30 ก.,17.00,https://www.bigc.co.th/product/kaffir-lime-leaf-30-g.83738,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
-ข่า,,,,,,2026-12-16,ไม่พบบนเว็บ
+ข่า,บิ๊กซี ข่า 200 ก.,บิ๊กซี,200 ก.,35.00,https://www.bigc.co.th/product/big-c-galangal-200-g.13952935,2026-12-19,ราคาต่อชิ้น
 น้ำพริกเผา,ฉั่วฮะเส็ง น้ำพริกเผา 228 ก.,ฉั่วฮะเส็ง น้ำพริกเผา,228 ก.,65.00,https://www.bigc.co.th/product/chua-hah-seng-brand-chili-paste-228-g.12057,2026-12-16,จากหน้าสินค้า Big C (web_extract)
-พริกแกงแดง,,,,,,2026-12-16,ไม่พบบนเว็บ
-ซอสผัดฉ่า,,,,,,2026-12-16,ไม่พบบนเว็บ
+พริกแกงแดง,จะโหรม พริกแกงผัดเผ็ด 100 ก.,จะโหรม,100 ก.,30.00,https://www.bigc.co.th/product/jarome-spicy-fried-curry-paste-100-g.3660278,2026-12-19,
+ซอสผัดฉ่า,โลโบ เครื่องปรุงผัดฉ่า 50 ก.,โลโบ,50 ก.,23.00,https://www.bigc.co.th/product/lobo-pad-cha-seasoning-paste-50-g.1857,2026-12-19,
 แผ่นแป้งเกี๊ยว,วี อาร์ เฟร็ช แผ่นเกี๊ยว 100 ก.,วี อาร์ เฟร็ช,100 ก.,11,https://www.bigc.co.th/product/big-c-wanton-sheets-100-g.25570,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 เนยสด,อลาวรี่ เนยสดเค็ม 200 ก.,อลาวรี่ เนยสดเค็ม,200 ก.,129.00,https://www.bigc.co.th/product/allowrie-salted-butter-200-g-8850332161113.25254,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 ขนมปัง,ฟาร์มเฮ้าส์ ขนมปังโฮลวีท 250 ก.,ฟาร์มเฮ้าส์ ขนมปังโฮลวีท,250 ก.,24.00,https://www.bigc.co.th/product/farmhouse-wholewheat-bread-250-g.24950,2026-12-16,จากผลการค้นหาหน้าสินค้า Big C (snippet)
