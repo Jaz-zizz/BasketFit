@@ -13,7 +13,7 @@ BasketFit ช่วยตอบคำถาม “อยากกินเมน
 
 ## สถานะ
 
-Repo นี้มี schema D1 และตัวตรวจ CSV แบบอ่านอย่างเดียว แต่ยังไม่มี Worker/API, หน้าเว็บ, สูตร หรือข้อมูลราคา CSV มีเฉพาะ header ข้อมูลจริงต้องมาจากทีมข้อมูล ห้ามเติมราคา ขนาดแพ็ก หรือสูตรโดยคาดเดา ขอบเขตร้านปัจจุบันคือ Lotus's, Big C และ Tops; ไฟล์ Sprint Plan v3 ที่แนบยังเป็นฉบับก่อนตัด Makro ออก
+Backlog หลักคือ `docs/BasketFit_Sprint_Plan_v4.xlsx`. ข้อมูลเมนู, variants, สูตร และราคาจาก QA อยู่ใน `data/`; บางสูตรและ product rows ยังมีจุดรอ QA ตรวจ `check-data` จะรายงาน gap โดยไม่แก้ CSV และยังไม่มี seed หรือ Worker/API endpoint
 
 ## ลำดับงาน
 
@@ -21,15 +21,16 @@ Repo นี้มี schema D1 และตัวตรวจ CSV แบบอ�
 - Sprint 2: เลือกร้านที่ถูกที่สุด, tier ตามงบ, ยอดรวม, รายการที่มีแล้ว และของเหลือ
 - Sprint 3: อัปเดตราคาตามรอบเฉพาะร้านที่ Spike อนุมัติ, เตือนราคาเก่า, มือถือ และ UAT
 
-ให้ดู `docs/BasketFit_Sprint_Plan_v3.xlsx` สำหรับ backlog และ test cases ฉบับเต็ม และดู `AGENTS.md` สำหรับกติกา repo
+ให้ดู `docs/BasketFit_Sprint_Plan_v4.xlsx` สำหรับ backlog และ test cases ฉบับเต็ม และดู `AGENTS.md` สำหรับกติกา repo
 
 ## โครงสร้าง
 
 ```text
-api/                  Worker, D1, schema, scripts และ CSV ข้อมูลจริง
-  data/               CSV ที่ทีมข้อมูลเป็นเจ้าของ
-  scripts/            check-data และสร้าง seed.sql
+api/                  Worker, D1, schema และ scripts
+  scripts/            check-data แบบอ่านอย่างเดียว; seed ยังไม่สร้าง
   src/                Worker API
+data/                 CSV ต้นฉบับที่ทีมข้อมูลเป็นเจ้าของ
+  raw/                ไฟล์ราคาแยกตามร้าน
 scraper/              เอกสาร Spike และงาน Sprint 3 หลัง Go เท่านั้น
 web/                  หน้าเว็บ
 .github/              PR template และ workflow เมื่อถึง Sprint 3

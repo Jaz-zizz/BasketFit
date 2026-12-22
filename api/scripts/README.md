@@ -1,4 +1,4 @@
-# Check the CSV data
+# Check the v4 source CSVs
 
 Run the checker from `api/`:
 
@@ -7,40 +7,45 @@ npm run check-data
 npm test
 ```
 
-To check another data directory, pass its path with `npm run check-data -- /path/to/data`.
-The checker reads five CSV files and never changes them or writes a database or seed file.
+The default input is the repository-root `data/` directory. To check another directory with the same layout, pass its path:
 
-## Results
-
-- `PASS` exits with code `0`. The dataset meets all completeness and validation rules.
-- `INCOMPLETE` exits with code `2`. The CSV files and rows are valid, but the dataset is not fully populated.
-- `ERROR` exits with code `1`. A file is missing, a header is wrong, or data violates a validation rule.
-
-Warnings do not change the exit code. `draft_ai` rows are reported as not reviewed.
-A missing `quality_tier` is also a warning because its allowed range is unresolved.
-The checker does not infer a tier range, serving limit, stale-price threshold, leftover threshold, or update schedule.
-
-## CSV rules
-
-Headers must match these names and order exactly:
-
-```text
-menus.csv: menu_name,cuisine,dish_type,review_status
-menu_aliases.csv: menu_name,alias
-ingredients.csv: ingredient_name,standard_unit,review_status
-recipes.csv: menu_name,ingredient_name,quantity_per_serving,unit,review_status
-products.csv: ingredient_name,store,product_name,brand,pack_size,pack_unit,price_baht,collected_date,product_url,quality_tier,review_status
+```sh
+npm run check-data -- /path/to/data
 ```
 
-CSV quoting supports commas, escaped quotes, and newlines inside quoted fields.
-The checker requires 40 menus, with 20 `thai` and 20 `international` menus.
-Menus use `savory` or `sweet` as `dish_type`.
-A menu can use at most 10 ingredients, and the dataset can contain at most 100 ingredients.
-Each menu needs a recipe and an alias. Each ingredient needs a product.
-Recipe units and product pack units must match the ingredient's `standard_unit`.
+The checker reads the five top-level source CSVs and the Lotus's, Big C, and Tops raw price CSVs under `data/raw/`. It does not read the Makro file, edit CSVs, create a seed, or write to a database. Tests use synthetic in-memory CSV fixtures.
 
-Products must use `Lotus's`, `Big C`, or `Tops` as the store.
-Pack size and recipe quantity must be positive numbers.
-Price must be greater than zero and use no more than two decimal places.
-The collection date must be a real `YYYY-MM-DD` date, and the product URL must use `https://`.
-Set `quality_tier` to a positive integer when its range is decided.
+## Results and diagnostics
+
+- `PASS` exits with code `0` when the checker finds no errors or unresolved gaps.
+- `INCOMPLETE` exits with code `2` when the source is structurally valid but has missing or unresolved data.
+- `ERROR` exits with code `1` when a required core file, exact header, or source invariant is invalid.
+
+Each issue includes its source file and physical CSV line when a row caused it. `COUNTS` reports menu, variant, ingredient, recipe-row, product, and eligible-product totals. `ELIGIBLE_PRODUCTS_BY_STORE` reports eligible rows by store. `RECIPE_LINES` reports total recipe lines and primary ingredients for every variant. The 10-ingredient rule remains incomplete when total lines exceed 10. The checker does not decide whether basic seasonings count toward the cap.
+
+A row marked `reviewed` in a source CSV does not prove that QA verified it. The checker cross-checks `docs/recipe-review-checklist.md` when present and reports `INCOMPLETE` if it contains unchecked items while the CSV claims reviewed rows; it never treats the CSV status alone as sign-off.
+
+## Source headers
+
+Headers and their order must match these source files exactly:
+
+```text
+menus.csv: menu_id,name,cuisine,variant_count,review_status
+variants.csv: variant_id,menu_id,variant_type,variant_name,servings,cook_time_min,steps,review_status
+ingredients.csv: ingredient_name,is_basic_seasoning,units_used,product_name,notes
+recipes.csv: variant_id,line_no,ingredient_name,quantity,unit,is_basic_seasoning,review_status,reviewed_by
+products.csv: ingredient_name,brand,pack_size,price,collected_date,product_url
+raw/lotuss_prices_new_2026-12-16.csv: ingredient_name,product_name,brand,pack_size,price,product_url,collected_date,note
+raw/bigc_prices_2026-12-16.csv: ingredient_name,product_name,brand,pack_size,price,product_url,collected_date,note
+raw/tops_prices_2026-12-16.csv: ingredient_name,product_name,brand,pack_size,price,product_url,collected_date,note
+```
+
+The checker maps `products.csv` and the Lotus's raw file to Lotus's. It maps each other raw file to its named store. It normalizes cuisine `T` and `F` in memory only. It matches product ingredient names exactly and never guesses aliases.
+
+## Validation and unresolved source data
+
+The checker validates unique menu and variant IDs, menu-to-variant counts, recipe references, positive recipe quantities, recipe units, seasoning flags, ISO collection dates, positive prices, and HTTPS product URLs. It also enforces the 40-menu, 20-Thai, 20-international, and 100-ingredient bounds.
+
+Pack sizes are eligible only when a single positive amount and unit are explicit. The checker converts `kg` to `g`, `L` to `ml`, and `cc` to `ml` for compatibility checks; discrete units count only when their spelling exactly matches `units_used`. It does not infer a size from nested labels, variable-weight prices, or missing values. Such product rows remain incomplete. Product ingredient names that do not exactly match the ingredient master remain incomplete and do not count as price coverage.
+
+Aliases, `dish_type`, and `quality_tier` are not present in the v4 source files, so the checker reports them as unresolved. A raw row with blank price is treated as unavailable for that store, not as an error; the checker reports a canonical ingredient only when it has no eligible product at any allowed store. A priced row with missing or ambiguous pack data remains incomplete. No source value is repaired or rewritten.

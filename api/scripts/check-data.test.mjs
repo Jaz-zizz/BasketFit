@@ -3,14 +3,14 @@ import test from 'node:test';
 import { parseCsv, validateData } from './check-data.mjs';
 
 const headers = {
-  'menus.csv': ['menu_name', 'cuisine', 'dish_type', 'review_status'],
-  'menu_aliases.csv': ['menu_name', 'alias'],
-  'ingredients.csv': ['ingredient_name', 'standard_unit', 'review_status'],
-  'recipes.csv': ['menu_name', 'ingredient_name', 'quantity_per_serving', 'unit', 'review_status'],
-  'products.csv': [
-    'ingredient_name', 'store', 'product_name', 'brand', 'pack_size', 'pack_unit',
-    'price_baht', 'collected_date', 'product_url', 'quality_tier', 'review_status',
-  ],
+  'menus.csv': ['menu_id', 'name', 'cuisine', 'variant_count', 'review_status'],
+  'variants.csv': ['variant_id', 'menu_id', 'variant_type', 'variant_name', 'servings', 'cook_time_min', 'steps', 'review_status'],
+  'ingredients.csv': ['ingredient_name', 'is_basic_seasoning', 'units_used', 'product_name', 'notes'],
+  'recipes.csv': ['variant_id', 'line_no', 'ingredient_name', 'quantity', 'unit', 'is_basic_seasoning', 'review_status', 'reviewed_by'],
+  'products.csv': ['ingredient_name', 'brand', 'pack_size', 'price', 'collected_date', 'product_url'],
+  'raw/lotuss_prices_new_2026-12-16.csv': ['ingredient_name', 'product_name', 'brand', 'pack_size', 'price', 'product_url', 'collected_date', 'note'],
+  'raw/bigc_prices_2026-12-16.csv': ['ingredient_name', 'product_name', 'brand', 'pack_size', 'price', 'product_url', 'collected_date', 'note'],
+  'raw/tops_prices_2026-12-16.csv': ['ingredient_name', 'product_name', 'brand', 'pack_size', 'price', 'product_url', 'collected_date', 'note'],
 };
 
 function encodeCell(value) {
@@ -23,48 +23,29 @@ function encodeTable(columns, rows) {
 }
 
 function makeDataset() {
-  const menus = [];
-  const aliases = [];
-  const ingredients = [];
-  const recipes = [];
-  const products = [];
-
+  const data = Object.fromEntries(Object.keys(headers).map((file) => [file, []]));
   for (let index = 1; index <= 40; index += 1) {
-    const menuName = `Synthetic menu ${index}`;
+    const suffix = String(index).padStart(2, '0');
+    const menuId = `${index <= 20 ? 'T' : 'F'}${suffix}`;
+    const variantId = `${menuId}-H`;
     const ingredientName = `Synthetic ingredient ${index}`;
-    menus.push({ menu_name: menuName, cuisine: index <= 20 ? 'thai' : 'international', dish_type: index % 2 ? 'savory' : 'sweet', review_status: 'approved' });
-    aliases.push({ menu_name: menuName, alias: `Synthetic alias ${index}` });
-    ingredients.push({ ingredient_name: ingredientName, standard_unit: 'g', review_status: 'approved' });
-    recipes.push({ menu_name: menuName, ingredient_name: ingredientName, quantity_per_serving: '25', unit: 'g', review_status: 'approved' });
-    products.push({
-      ingredient_name: ingredientName,
-      store: index % 3 === 0 ? 'Tops' : index % 3 === 1 ? "Lotus's" : 'Big C',
-      product_name: `Synthetic product ${index}`,
-      brand: 'Synthetic brand',
-      pack_size: '100',
-      pack_unit: 'g',
-      price_baht: '12.50',
-      collected_date: '2026-12-01',
-      product_url: `https://example.test/product/${index}`,
-      quality_tier: '1',
-      review_status: 'approved',
-    });
+    data['menus.csv'].push({ menu_id: menuId, name: `Synthetic menu ${index}`, cuisine: index <= 20 ? 'T' : 'F', variant_count: '1', review_status: 'reviewed' });
+    data['variants.csv'].push({ variant_id: variantId, menu_id: menuId, variant_type: 'homemade', variant_name: 'Homemade', servings: '1', cook_time_min: '15', steps: 'Mix and cook', review_status: 'reviewed' });
+    data['ingredients.csv'].push({ ingredient_name: ingredientName, is_basic_seasoning: '0', units_used: 'ก.', product_name: ingredientName, notes: '' });
+    data['recipes.csv'].push({ variant_id: variantId, line_no: '1', ingredient_name: ingredientName, quantity: '25', unit: 'ก.', is_basic_seasoning: '0', review_status: 'reviewed', reviewed_by: 'Fixture author' });
+    data['products.csv'].push({ ingredient_name: ingredientName, brand: 'Synthetic brand', pack_size: '500 ก.', price: '12.50', collected_date: '2026-12-16', product_url: `https://www.lotuss.com/${index}` });
   }
-
-  return { menus, aliases, ingredients, recipes, products };
+  return Object.fromEntries(Object.entries(data).map(([file, rows]) => [file, encodeTable(headers[file], rows)]));
 }
 
-function asCsvFiles(data) {
-  return Object.fromEntries([
-    ['menus.csv', data.menus],
-    ['menu_aliases.csv', data.aliases],
-    ['ingredients.csv', data.ingredients],
-    ['recipes.csv', data.recipes],
-    ['products.csv', data.products],
-  ].map(([file, rows]) => [file, encodeTable(headers[file], rows)]));
+function addRawProduct(files, sourceFile, row) {
+  const existing = parseCsv(files[sourceFile]);
+  const rows = existing.rows.map(({ values }) => Object.fromEntries(headers[sourceFile].map((header, index) => [header, values[index]])));
+  rows.push(row);
+  files[sourceFile] = encodeTable(headers[sourceFile], rows);
 }
 
-test('parses escaped quotes, commas, and quoted newlines', () => {
+test('parses escaped quotes, commas, quoted newlines, and physical source lines', () => {
   const parsed = parseCsv('name,note\n"A, B","says ""hello""\nand leaves"\nC,plain');
   assert.deepEqual(parsed.headers, ['name', 'note']);
   assert.deepEqual(parsed.rows, [
@@ -79,147 +60,199 @@ test('rejects malformed quoted fields', () => {
   assert.throws(() => parseCsv('a,b\nnot"quoted,value'), /Unexpected quote/);
 });
 
-test('reports valid header-only tables as incomplete', () => {
-  const files = Object.fromEntries(Object.entries(headers).map(([file, columns]) => [file, columns.join(',')]));
+test('adapts the exact v4 source headers and maps price sources to the three allowed stores', () => {
+  const files = makeDataset();
+  addRawProduct(files, 'raw/lotuss_prices_new_2026-12-16.csv', {
+    ingredient_name: 'Synthetic ingredient 1', product_name: 'Lotus product', brand: 'Lotus brand', pack_size: '1 กก.', price: '20',
+    product_url: 'https://www.lotuss.com/item', collected_date: '2026-12-16', note: '',
+  });
+  addRawProduct(files, 'raw/bigc_prices_2026-12-16.csv', {
+    ingredient_name: 'Synthetic ingredient 1', product_name: 'Big C product', brand: 'Big C brand', pack_size: '1,000 กรัม', price: '21.00',
+    product_url: 'https://www.bigc.co.th/item', collected_date: '2026-12-16', note: '',
+  });
+  addRawProduct(files, 'raw/tops_prices_2026-12-16.csv', {
+    ingredient_name: 'Synthetic ingredient 1', product_name: 'Tops product', brand: 'Tops brand', pack_size: '1 kg', price: '19.50',
+    product_url: 'https://www.tops.co.th/item', collected_date: '2026-12-16', note: '',
+  });
+  files['raw/makro_prices_2026-12-16.csv'] = 'must,not,be,used';
+
   const result = validateData(files);
   assert.equal(result.status, 'INCOMPLETE');
   assert.equal(result.exitCode, 2);
   assert.deepEqual(result.errors, []);
-  assert.ok(result.incomplete.some((message) => message.includes('40 menus')));
+  assert.equal(result.counts.menus, 40);
+  assert.equal(result.counts.variants, 40);
+  assert.equal(result.counts.ingredients, 40);
+  assert.equal(result.counts.recipeRows, 40);
+  assert.equal(result.counts.products, 43);
+  assert.equal(result.counts.eligibleProducts, 43);
+  assert.deepEqual(result.counts.productsByStore, { "Lotus's": 41, 'Big C': 1, Tops: 1 });
+  assert.ok(result.incomplete.some(({ message }) => message.includes('no aliases')));
+  assert.ok(result.incomplete.some(({ message }) => message.includes('no dish_type')));
+  assert.ok(result.incomplete.some(({ message }) => message.includes('no quality_tier')));
 });
 
-test('passes a fully populated synthetic dataset with 20 menus per cuisine group', () => {
-  const result = validateData(asCsvFiles(makeDataset()));
-  assert.equal(result.status, 'PASS');
-  assert.equal(result.exitCode, 0);
+test('reports total and primary recipe counts without resolving the 10-ingredient rule', () => {
+  const files = makeDataset();
+  const ingredients = Array.from({ length: 10 }, (_, index) => ({
+    ingredient_name: `Extra ingredient ${index + 1}`, is_basic_seasoning: index < 2 ? '1' : '0', units_used: 'ก.',
+    product_name: `Extra ingredient ${index + 1}`, notes: '',
+  }));
+  const recipes = Array.from({ length: 10 }, (_, index) => ({
+    variant_id: 'T01-H', line_no: String(index + 2), ingredient_name: `Extra ingredient ${index + 1}`, quantity: '1', unit: 'ก.',
+    is_basic_seasoning: index < 2 ? '1' : '0', review_status: 'reviewed', reviewed_by: 'Fixture author',
+  }));
+  const products = ingredients.map((ingredient, index) => ({
+    ingredient_name: ingredient.ingredient_name, brand: 'Synthetic brand', pack_size: '100 ก.', price: '10',
+    collected_date: '2026-12-16', product_url: `https://www.lotuss.com/extra/${index}`,
+  }));
+  files['ingredients.csv'] = encodeTable(headers['ingredients.csv'], [...parseCsv(files['ingredients.csv']).rows.map(({ values }) => Object.fromEntries(headers['ingredients.csv'].map((header, index) => [header, values[index]]))), ...ingredients]);
+  files['recipes.csv'] = encodeTable(headers['recipes.csv'], [...parseCsv(files['recipes.csv']).rows.map(({ values }) => Object.fromEntries(headers['recipes.csv'].map((header, index) => [header, values[index]]))), ...recipes]);
+  files['products.csv'] = encodeTable(headers['products.csv'], [...parseCsv(files['products.csv']).rows.map(({ values }) => Object.fromEntries(headers['products.csv'].map((header, index) => [header, values[index]]))), ...products]);
+
+  const result = validateData(files);
+  assert.equal(result.status, 'INCOMPLETE');
+  assert.ok(result.incomplete.some(({ message }) => message.includes('Variant "T01-H" has 11 total recipe lines and 9 primary ingredients')));
+  assert.deepEqual(result.counts.recipeLinesByVariant.find(({ variantId }) => variantId === 'T01-H'), { variantId: 'T01-H', total: 11, primary: 9 });
+});
+
+test('reports unresolved names and priced rows with missing or ambiguous cost fields; skips unavailable raw rows', () => {
+  const files = makeDataset();
+  addRawProduct(files, 'raw/lotuss_prices_new_2026-12-16.csv', {
+    ingredient_name: 'Unknown exact spelling', product_name: 'Variable item', brand: 'Brand', pack_size: 'ชั่งน้ำหนัก (กก.)', price: '149.00/Kg',
+    product_url: 'https://www.lotuss.com/item', collected_date: '2026-12-16', note: '',
+  });
+  addRawProduct(files, 'raw/bigc_prices_2026-12-16.csv', {
+    ingredient_name: 'Synthetic ingredient 1', product_name: 'Missing details', brand: 'Brand', pack_size: '', price: '',
+    product_url: 'https://www.bigc.co.th/item', collected_date: '2026-12-16', note: '',
+  });
+  addRawProduct(files, 'raw/bigc_prices_2026-12-16.csv', {
+    ingredient_name: 'Synthetic ingredient 1', product_name: 'Missing pack size', brand: 'Brand', pack_size: '', price: '13.00',
+    product_url: 'https://www.bigc.co.th/item-2', collected_date: '2026-12-16', note: '',
+  });
+  addRawProduct(files, 'raw/tops_prices_2026-12-16.csv', {
+    ingredient_name: 'Synthetic ingredient 1', product_name: 'Ambiguous package', brand: 'Brand', pack_size: '1 ซอง (210 ก.)', price: '12',
+    product_url: 'https://www.tops.co.th/item', collected_date: '2026-12-16', note: '',
+  });
+
+  const result = validateData(files);
+  assert.equal(result.status, 'INCOMPLETE');
   assert.deepEqual(result.errors, []);
-  assert.deepEqual(result.incomplete, []);
-  assert.deepEqual(result.warnings, []);
+  assert.ok(result.incomplete.some(({ file, message }) => file.startsWith('raw/') && message.includes('does not exactly match')));
+  assert.ok(result.incomplete.some(({ message }) => message.includes('Variable-weight price per kg')));
+  assert.ok(result.incomplete.some(({ message }) => message.includes('Pack size is missing')));
+  assert.equal(result.incomplete.some(({ message }) => message.includes('Price is missing')), false);
+  assert.ok(result.incomplete.some(({ message }) => message.includes('Variable-weight pack size')));
+  assert.ok(result.incomplete.some(({ message }) => message.includes('Pack unit cannot be resolved')));
 });
 
-test('rejects incorrect headers and missing files', () => {
-  const files = asCsvFiles(makeDataset());
-  files['menus.csv'] = files['menus.csv'].replace('menu_name,cuisine', 'cuisine,menu_name');
-  delete files['products.csv'];
+test('rejects malformed comma grouping instead of reading it as a package amount', () => {
+  const files = makeDataset();
+  addRawProduct(files, 'raw/lotuss_prices_new_2026-12-16.csv', {
+    ingredient_name: 'Synthetic ingredient 1', product_name: 'Malformed size', brand: 'Brand', pack_size: '1,2 ก.', price: '12.00',
+    product_url: 'https://www.lotuss.com/malformed-size', collected_date: '2026-12-16', note: '',
+  });
+  const result = validateData(files);
+  assert.equal(result.counts.eligibleProducts, 40);
+  assert.ok(result.incomplete.some(({ message }) => message.includes('Pack size "1,2 ก." is ambiguous or unsupported')));
+});
+
+test('accepts the zero-based line number used in the source recipes CSV', () => {
+  const files = makeDataset();
+  const rows = parseCsv(files['recipes.csv']).rows.map(({ values }) => Object.fromEntries(headers['recipes.csv'].map((header, index) => [header, values[index]])));
+  rows[0].line_no = '0';
+  files['recipes.csv'] = encodeTable(headers['recipes.csv'], rows);
+  const result = validateData(files);
+  assert.equal(result.errors.some(({ message }) => message.includes('line_no')), false);
+});
+
+test('accepts discrete pack units only when they exactly match the ingredient unit', () => {
+  const files = makeDataset();
+  const ingredient = {
+    ingredient_name: 'Synthetic sachet ingredient', is_basic_seasoning: '0', units_used: 'ซอง',
+    product_name: 'Synthetic sachet ingredient', notes: '',
+  };
+  const recipe = {
+    variant_id: 'T01-H', line_no: '2', ingredient_name: ingredient.ingredient_name, quantity: '1', unit: 'ซอง',
+    is_basic_seasoning: '0', review_status: 'reviewed', reviewed_by: 'Fixture author',
+  };
+  const product = {
+    ingredient_name: ingredient.ingredient_name, brand: 'Synthetic brand', pack_size: '10 ซอง', price: '15.00',
+    collected_date: '2026-12-16', product_url: 'https://www.lotuss.com/sachets',
+  };
+  for (const [file, row] of [['ingredients.csv', ingredient], ['recipes.csv', recipe], ['products.csv', product]]) {
+    const existing = parseCsv(files[file]).rows.map(({ values }) => Object.fromEntries(headers[file].map((header, index) => [header, values[index]])));
+    files[file] = encodeTable(headers[file], [...existing, row]);
+  }
+  addRawProduct(files, 'raw/tops_prices_2026-12-16.csv', {
+    ingredient_name: ingredient.ingredient_name, product_name: 'Malformed sachet size', brand: 'Brand', pack_size: '1,2 ซอง', price: '12.00',
+    product_url: 'https://www.tops.co.th/malformed-sachet-size', collected_date: '2026-12-16', note: '',
+  });
+
+  const result = validateData(files);
+  assert.equal(result.errors.length, 0);
+  assert.equal(result.counts.eligibleProducts, 41);
+  assert.ok(result.incomplete.some(({ message }) => message.includes('Pack size "1,2 ซอง" is ambiguous or unsupported')));
+  assert.equal(result.incomplete.some(({ message }) => message.includes('Pack unit cannot be resolved')), false);
+});
+
+test('rejects a product URL whose host conflicts with its source store', () => {
+  const files = makeDataset();
+  addRawProduct(files, 'raw/bigc_prices_2026-12-16.csv', {
+    ingredient_name: 'Synthetic ingredient 1', product_name: 'Wrong store link', brand: 'Brand', pack_size: '500 ก.', price: '12',
+    product_url: 'https://www.lotuss.com/item', collected_date: '2026-12-16', note: '',
+  });
+  const result = validateData(files);
+  assert.ok(result.errors.some(({ message }) => message.includes('host does not match source store Big C')));
+});
+
+test('does not treat reviewed CSV values as QA sign-off when checklist items remain unchecked', () => {
+  const result = validateData(makeDataset(), { reviewChecklistText: '- [ ] recipe review pending\\n' });
+  assert.ok(result.incomplete.some(({ file, message }) => file === 'docs/recipe-review-checklist.md' && message.includes('remain unchecked')));
+});
+
+test('reports the exact source line for a master-flag mismatch', () => {
+  const files = makeDataset();
+  const sourceLines = parseCsv(files['recipes.csv']).rows.map(({ values }) => Object.fromEntries(headers['recipes.csv'].map((header, index) => [header, values[index]])));
+  const mismatch = { ...sourceLines[0], is_basic_seasoning: '1' };
+  const padding = Array.from({ length: 176 }, (_, index) => ({
+    variant_id: 'T01-H', line_no: String(index + 2), ingredient_name: 'Synthetic ingredient 1', quantity: '1', unit: 'ก.',
+    is_basic_seasoning: '0', review_status: 'reviewed', reviewed_by: 'Fixture author',
+  }));
+  files['recipes.csv'] = encodeTable(headers['recipes.csv'], [...padding, mismatch, ...sourceLines.slice(1)]);
+  const result = validateData(files);
+  assert.equal(result.status, 'ERROR');
+  assert.ok(result.errors.some(({ file, row, message }) => file === 'recipes.csv' && row === 178 && message.includes('does not match')));
+});
+
+test('requires exact source headers and core files but reports absent raw price sources as incomplete', () => {
+  const files = makeDataset();
+  files['menus.csv'] = files['menus.csv'].replace('menu_id,name', 'name,menu_id');
+  delete files['variants.csv'];
+  delete files['raw/tops_prices_2026-12-16.csv'];
   const result = validateData(files);
   assert.equal(result.status, 'ERROR');
   assert.equal(result.exitCode, 1);
   assert.ok(result.errors.some(({ file, message }) => file === 'menus.csv' && message.includes('Header must be exactly')));
-  assert.ok(result.errors.some(({ file, message }) => file === 'products.csv' && message.includes('missing')));
+  assert.ok(result.errors.some(({ file, message }) => file === 'variants.csv' && message.includes('missing')));
+  assert.ok(result.incomplete.some(({ file, message }) => file === 'raw/tops_prices_2026-12-16.csv' && message.includes('missing')));
 });
 
-test('checks row values, references, and recipe unit equality', () => {
-  const data = makeDataset();
-  data.menus[0].dish_type = 'drink';
-  data.recipes[0].quantity_per_serving = '0';
-  data.recipes[1].unit = 'ml';
-  data.products[0].store = 'Makro';
-  data.products[1].price_baht = '12.345';
-  data.products[2].collected_date = '2026-02-30';
-  data.products[3].product_url = 'http://example.test/product';
-  data.products[4].pack_size = '0';
-  data.products[5].quality_tier = '0';
-  data.recipes[6].ingredient_name = 'Unknown ingredient';
+test('rejects invalid prices, dates, URLs, and inconsistent recipe units', () => {
+  const files = makeDataset();
+  const products = parseCsv(files['products.csv']).rows.map(({ values }) => Object.fromEntries(headers['products.csv'].map((header, index) => [header, values[index]])));
+  products[0].price = '12.345';
+  products[1].collected_date = '2026-02-30';
+  products[2].product_url = 'http://lotuss.example/item';
+  files['products.csv'] = encodeTable(headers['products.csv'], products);
+  const recipes = parseCsv(files['recipes.csv']).rows.map(({ values }) => Object.fromEntries(headers['recipes.csv'].map((header, index) => [header, values[index]])));
+  recipes[3].unit = 'มล.';
+  files['recipes.csv'] = encodeTable(headers['recipes.csv'], recipes);
 
-  const result = validateData(asCsvFiles(data));
+  const result = validateData(files);
   assert.equal(result.status, 'ERROR');
-  assert.equal(result.exitCode, 1);
-  for (const expected of ['dish_type', 'quantity_per_serving', 'unit must match', 'store must be one of', 'price_baht', 'valid ISO date', 'https URL', 'pack_size', 'quality_tier', 'Unknown ingredient']) {
-    assert.ok(result.errors.some(({ message }) => message.includes(expected)), `expected error containing ${expected}`);
-  }
-});
-
-test('rejects unknown cuisine values and product units that do not match the ingredient', () => {
-  const data = makeDataset();
-  data.menus[0].cuisine = 'other';
-  data.products[0].pack_unit = 'ml';
-  const result = validateData(asCsvFiles(data));
-  assert.equal(result.status, 'ERROR');
-  assert.ok(result.errors.some(({ message }) => message.includes('cuisine must be thai or international')));
-  assert.ok(result.errors.some(({ message }) => message.includes('pack_unit must match standard_unit')));
-});
-
-test('rejects prices that overflow the D1 satang integer range', () => {
-  const data = makeDataset();
-  data.products[0].price_baht = '92233720368547758.08';
-  const result = validateData(asCsvFiles(data));
-  assert.equal(result.status, 'ERROR');
-  assert.ok(result.errors.some(({ message }) => message.includes('price_baht')));
-});
-
-test('rejects more than 100 distinct ingredients', () => {
-  const data = makeDataset();
-  for (let index = 41; index <= 101; index += 1) {
-    const ingredientName = `Synthetic ingredient ${index}`;
-    data.ingredients.push({ ingredient_name: ingredientName, standard_unit: 'g', review_status: 'approved' });
-    data.products.push({
-      ingredient_name: ingredientName,
-      store: "Lotus's",
-      product_name: `Synthetic product ${index}`,
-      brand: 'Synthetic brand',
-      pack_size: '100',
-      pack_unit: 'g',
-      price_baht: '12.50',
-      collected_date: '2026-12-01',
-      product_url: `https://example.test/product/${index}`,
-      quality_tier: '1',
-      review_status: 'approved',
-    });
-  }
-  const result = validateData(asCsvFiles(data));
-  assert.equal(result.status, 'ERROR');
-  assert.ok(result.errors.some(({ message }) => message.includes('no more than 100 ingredients')));
-});
-
-
-test('reports ingredients that are not used by any recipe', () => {
-  const data = makeDataset();
-  data.ingredients.push({ ingredient_name: 'Synthetic unused ingredient', standard_unit: 'g', review_status: 'approved' });
-  data.products.push({
-    ingredient_name: 'Synthetic unused ingredient', store: "Lotus's", product_name: 'Synthetic product',
-    brand: 'Synthetic brand', pack_size: '100', pack_unit: 'g', price_baht: '12.50',
-    collected_date: '2026-12-01', product_url: 'https://example.test/product/unused',
-    quality_tier: '1', review_status: 'approved',
-  });
-  const result = validateData(asCsvFiles(data));
-  assert.equal(result.status, 'INCOMPLETE');
-  assert.ok(result.incomplete.some((message) => message.includes('not used by any recipe')));
-});
-
-test('marks absent aliases, recipes, and products as incomplete', () => {
-  const data = makeDataset();
-  data.aliases = data.aliases.filter((alias) => alias.menu_name !== 'Synthetic menu 1');
-  data.recipes = data.recipes.filter((recipe) => recipe.menu_name !== 'Synthetic menu 2');
-  data.products = data.products.filter((product) => product.ingredient_name !== 'Synthetic ingredient 3');
-  const result = validateData(asCsvFiles(data));
-  assert.equal(result.status, 'INCOMPLETE');
-  assert.equal(result.exitCode, 2);
-  assert.ok(result.incomplete.some((message) => message.includes('Synthetic menu 1') && message.includes('alias')));
-  assert.ok(result.incomplete.some((message) => message.includes('Synthetic menu 2') && message.includes('recipe')));
-  assert.ok(result.incomplete.some((message) => message.includes('Synthetic ingredient 3') && message.includes('product')));
-});
-
-test('warns about draft_ai and missing quality tiers without claiming review', () => {
-  const data = makeDataset();
-  data.menus[0].review_status = 'draft_ai';
-  data.products[0].quality_tier = '';
-  data.products[0].review_status = 'draft_ai';
-  const result = validateData(asCsvFiles(data));
-  assert.equal(result.status, 'PASS');
-  assert.ok(result.warnings.some(({ message }) => message.includes('not reviewed')));
-  assert.ok(result.warnings.some(({ message }) => message.includes('quality_tier is missing')));
-  assert.ok(result.warnings.every(({ message }) => !message.toLowerCase().includes('reviewed successfully')));
-});
-
-test('rejects alias collisions and more than 10 ingredients per menu', () => {
-  const data = makeDataset();
-  data.aliases[0].alias = data.menus[1].menu_name;
-  data.recipes = data.recipes.filter((recipe) => recipe.menu_name !== 'Synthetic menu 1');
-  for (let index = 1; index <= 11; index += 1) {
-    data.recipes.push({ menu_name: 'Synthetic menu 1', ingredient_name: `Synthetic ingredient ${index}`, quantity_per_serving: '1', unit: 'g', review_status: 'approved' });
-  }
-  const result = validateData(asCsvFiles(data));
-  assert.equal(result.status, 'ERROR');
-  assert.ok(result.errors.some(({ message }) => message.includes('collides with a menu name')));
-  assert.ok(result.errors.some(({ message }) => message.includes('more than 10 ingredients')));
+  assert.ok(result.errors.some(({ message }) => message.includes('price must be greater than 0')));
+  assert.ok(result.errors.some(({ message }) => message.includes('valid ISO date')));
+  assert.ok(result.errors.some(({ message }) => message.includes('valid https URL')));
+  assert.ok(result.errors.some(({ message }) => message.includes('must match units_used')));
 });
