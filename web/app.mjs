@@ -1,4 +1,4 @@
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, splitOwned } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned } from './format.mjs';
 
 const NETWORK_ERROR = 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง';
 const RECALCULATE_DELAY_MS = 250;
@@ -157,6 +157,16 @@ function renderList(list) {
   const groups = groupByStore(toBuy);
   const nodes = groups.map(storeGroup);
   if (list.variants.length > 1) nodes.unshift(element('p', { text: `วิธีทำ: ${variant.name}`, className: 'status' }));
+  const leftovers = notableLeftovers(toBuy);
+  if (leftovers.length > 0) {
+    nodes.push(
+      element('h3', { text: 'ของที่จะเหลือ (โดยประมาณ)' }),
+      element('p', { text: 'จ่ายเต็มแพ็กในยอดรวมแล้ว เก็บไว้ใช้มื้อต่อไปได้', className: 'price-note' }),
+      element('ul', { className: 'leftovers' }, leftovers.map((item) => element('li', {
+        text: `${item.ingredientName}เหลือ ${formatQuantity(item.leftoverQuantity, item.unit)}`,
+      }))),
+    );
+  }
   if (owned.length > 0) {
     nodes.push(
       element('h3', { text: 'ของที่มีแล้ว (ไม่รวมในยอด)' }),

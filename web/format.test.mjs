@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, splitOwned } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned } from './format.mjs';
 
 const menus = [
   { name: 'ลาบหมู', cuisine: 'thai', aliases: [], priceComplete: false },
@@ -57,6 +57,15 @@ test('removes owned items from the list and total, and restores them (TC-26, TC-
   assert.deepEqual(names(splitOwned(items, new Set()).toBuy), ['a', 'b', 'c']);
   assert.deepEqual(splitOwned(items, new Set(['a', 'b', 'c'])).toBuy, []);
   assert.equal(splitOwned(items, new Set(['a', 'b', 'c'])).totalSatang, 0);
+});
+
+test('keeps leftovers of at least 10% of one pack (TC-28)', () => {
+  const kept = (leftoverQuantity, packQuantity) => notableLeftovers([{ leftoverQuantity, packQuantity }]).length === 1;
+  assert.equal(kept(6, 10), true);
+  assert.equal(kept(50, 500), true);
+  assert.equal(kept(49.999, 500), false);
+  assert.equal(kept(0.3, 3), true);
+  assert.equal(kept(0, 500), false);
 });
 
 test('filters by part of a name or alias and by cuisine, priced menus first', () => {
