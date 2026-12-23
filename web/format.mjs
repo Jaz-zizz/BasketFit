@@ -24,6 +24,15 @@ export function formatProduct({ productName, ingredientName, brand }) {
   return productName === ingredientName ? `${productName} ยี่ห้อ ${brand}` : productName;
 }
 
+export function splitOwned(items, ownedNames) {
+  const toBuy = items.filter((item) => !ownedNames.has(item.ingredientName));
+  return {
+    toBuy,
+    owned: items.filter((item) => ownedNames.has(item.ingredientName)),
+    totalSatang: toBuy.reduce((sum, item) => sum + item.costSatang, 0),
+  };
+}
+
 // Same store order as the tie-break rule in api/src/shopping-list.js.
 const STORES = [
   { store: "Lotus's", url: 'https://www.lotuss.com/' },
