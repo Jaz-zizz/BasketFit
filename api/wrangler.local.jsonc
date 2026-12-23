@@ -3,6 +3,8 @@
   "name": "basketfit-api-local",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
+  // Serves web/ on the same origin as the API during local testing.
+  "assets": { "directory": "../web", "run_worker_first": ["/api/*"] },
   "d1_databases": [
     { "binding": "DB", "database_name": "basketfit-local", "database_id": "local-only" }
   ]

@@ -1,0 +1,176 @@
+import { filterMenus, formatBaht, formatDate, formatProduct, formatQuantity } from './format.mjs';
+
+const NETWORK_ERROR = 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง';
+const RECALCULATE_DELAY_MS = 250;
+const CUISINES = [['thai', 'อาหารไทย'], ['international', 'อาหารต่างชาติ']];
+
+const $ = (id) => document.getElementById(id);
+const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null };
+let listRequest = null;
+let listTimer = null;
+
+function element(tag, { text, className, ...attributes } = {}, children = []) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  node.append(...children);
+  return node;
+}
+
+// Server errors carry a Thai message meant for users; anything else becomes a generic one.
+async function getJson(path, signal) {
+  let response;
+  let body;
+  try {
+    response = await fetch(path, { signal });
+    body = await response.json();
+  } catch (error) {
+    if (error.name === 'AbortError') throw error;
+    throw new Error(NETWORK_ERROR);
+  }
+  if (!response.ok) {
+    const error = new Error(body.error?.message ?? NETWORK_ERROR);
+    error.missingIngredients = body.error?.missingIngredients;
+    error.retryable = response.status >= 500;
+    throw error;
+  }
+  return body;
+}
+
+function menuOption(menu) {
+  const button = element('button', { type: 'button' }, [element('span', { text: menu.name })]);
+  if (menu.priceComplete) button.addEventListener('click', () => selectMenu(menu));
+  else {
+    button.disabled = true;
+    button.append(element('span', { text: 'ยังไม่มีราคาครบ', className: 'badge' }));
+  }
+  return element('li', {}, [button]);
+}
+
+function renderMenus() {
+  const matches = filterMenus(state.menus, { query: $('menu-search').value, cuisine: state.cuisine });
+  $('menu-status').textContent = matches.length === 0 ? 'ไม่พบเมนู' : `${matches.length} เมนู`;
+  $('menu-list').replaceChildren(...CUISINES.flatMap(([cuisine, title]) => {
+    const group = matches.filter((menu) => menu.cuisine === cuisine);
+    return group.length === 0 ? [] : [element('h3', { text: title }), element('ul', { className: 'menu-options' }, group.map(menuOption))];
+  }));
+}
+
+async function loadMenus() {
+  $('menu-retry').hidden = true;
+  $('menu-status').textContent = 'กำลังโหลดเมนู…';
+  try {
+    state.menus = (await getJson('/api/menus')).menus;
+    renderMenus();
+  } catch (error) {
+    $('menu-status').textContent = error.message;
+    $('menu-retry').hidden = false;
+  }
+}
+
+function selectMenu(menu) {
+  state.menu = menu;
+  $('menu-selected-name').textContent = menu.name;
+  $('menu-picker').hidden = true;
+  $('menu-selected').hidden = false;
+  $('budget-input').focus();
+  updateList();
+}
+
+function changeMenu() {
+  state.menu = null;
+  $('menu-selected').hidden = true;
+  $('menu-picker').hidden = false;
+  $('menu-search').focus();
+  updateList();
+}
+
+function shoppingItem(item) {
+  return element('li', {}, [
+    element('strong', { text: `${item.ingredientName} (ใช้ ${formatQuantity(item.neededQuantity, item.unit)})` }),
+    element('span', { text: formatBaht(item.costSatang), className: 'price' }),
+    element('span', { text: formatProduct(item), className: 'detail' }),
+    element('span', {
+      text: `ซื้อ ${item.packs} แพ็ก (แพ็กละ ${formatQuantity(item.packQuantity, item.unit)} ราคา ${formatBaht(item.packPriceSatang)})`,
+      className: 'detail',
+    }),
+    element('span', { className: 'detail' }, [
+      element('a', { text: item.store, href: item.productUrl, target: '_blank', rel: 'noopener noreferrer' }),
+      ` · ราคา ณ วันที่ ${formatDate(item.collectedDate)}`,
+    ]),
+  ]);
+}
+
+function renderList(list) {
+  const variant = list.variants.find(({ variantId }) => variantId === list.variantId);
+  const nodes = [
+    element('ul', { className: 'shopping-items' }, list.items.map(shoppingItem)),
+    element('p', { className: 'total' }, [
+      element('span', { text: 'ยอดรวม' }),
+      element('span', { text: formatBaht(list.totalSatang) }),
+    ]),
+    element('p', { text: 'ราคาจากเว็บไซต์ร้าน อาจต่างจากราคาหน้าร้าน', className: 'price-note' }),
+  ];
+  if (list.variants.length > 1) nodes.unshift(element('p', { text: `วิธีทำ: ${variant.name}`, className: 'status' }));
+  if (list.pantryItems.length > 0) {
+    nodes.push(
+      element('h3', { text: 'เครื่องปรุงที่ควรมีติดบ้าน (ไม่รวมในยอด)' }),
+      element('p', {
+        text: list.pantryItems.map((item) => `${item.ingredientName} ${formatQuantity(item.neededQuantity, item.unit)}`).join(' · '),
+        className: 'status',
+      }),
+    );
+  }
+  $('list-result').replaceChildren(...nodes);
+  $('list-result').hidden = false;
+  $('list-status').textContent = `ต้องซื้อ ${list.items.length} อย่าง สำหรับ 1 จาน`;
+}
+
+function updateList() {
+  clearTimeout(listTimer);
+  listRequest?.abort();
+  $('list-retry').hidden = true;
+  if (!state.menu || !state.rawBudget) {
+    $('list-result').hidden = true;
+    $('list-status').textContent = state.menu ? 'ใส่งบ แล้วลิสต์จะแสดงที่นี่'
+      : state.rawBudget ? 'เลือกเมนู แล้วลิสต์จะแสดงที่นี่' : 'เลือกเมนูและใส่งบ แล้วลิสต์จะแสดงที่นี่';
+    return;
+  }
+  listTimer = setTimeout(loadList, RECALCULATE_DELAY_MS);
+}
+
+async function loadList() {
+  const request = new AbortController();
+  listRequest = request;
+  $('list-status').textContent = 'กำลังคำนวณ…';
+  try {
+    const query = new URLSearchParams({ menu_id: state.menu.menuId, budget: state.rawBudget });
+    const list = await getJson(`/api/shopping-list?${query}`, request.signal);
+    if (!request.signal.aborted) renderList(list);
+  } catch (error) {
+    if (request.signal.aborted) return;
+    // Never leave an older list or total next to an error.
+    $('list-result').hidden = true;
+    $('list-status').textContent = error.missingIngredients
+      ? `${error.message} (ขาด ${error.missingIngredients.join(', ')})` : error.message;
+    $('list-retry').hidden = error.retryable === false;
+  }
+}
+
+$('menu-search').addEventListener('input', renderMenus);
+$('menu-retry').addEventListener('click', loadMenus);
+$('menu-change').addEventListener('click', changeMenu);
+$('list-retry').addEventListener('click', updateList);
+for (const button of document.querySelectorAll('[data-cuisine]')) {
+  button.addEventListener('click', () => {
+    state.cuisine = button.dataset.cuisine;
+    for (const other of document.querySelectorAll('[data-cuisine]')) other.setAttribute('aria-pressed', String(other === button));
+    renderMenus();
+  });
+}
+window.addEventListener('basketfit:budgetchange', ({ detail }) => {
+  state.rawBudget = detail.rawBudget;
+  updateList();
+});
+loadMenus();

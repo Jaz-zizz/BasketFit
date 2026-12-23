@@ -4,6 +4,10 @@
 
 `shopping-list.js` คำนวณจำนวนแพ็ก ราคาที่จ่ายจริง และของเหลือของ 1 เมนู (1 จาน) เป็น pure function: เครื่องปรุงพื้นฐานแยกอยู่ใน `pantryItems` และถ้าวัตถุดิบใดไม่มีราคา `totalSatang` เป็น `null`
 
+## GET /api/menus
+
+ตอบทุกเมนู: `menuId`, `name`, `cuisine` (`thai`/`international`), `aliases` และ `priceComplete` ซึ่งเป็น `false` เมื่อไม่มีวิธีทำไหนที่ราคาครบ
+
 ## GET /api/shopping-list
 
 ลองในเครื่อง: `npm run db:local` แล้ว `npm run dev` จากนั้นเปิด `http://localhost:8787/api/shopping-list?menu_id=T01&budget=300`

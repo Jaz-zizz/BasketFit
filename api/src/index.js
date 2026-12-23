@@ -34,6 +34,33 @@ async function loadMenu(db, menuId) {
   return { menu: menus.results[0], variants: variants.results, recipeItems: recipeItems.results, products: products.results };
 }
 
+async function getMenus(db) {
+  const [menus, aliases] = await db.batch([
+    // A menu is priced when at least one variant has a product for every ingredient except basic seasonings.
+    db.prepare(`SELECT m.menu_id, m.name, m.cuisine, EXISTS (
+        SELECT 1 FROM variants v
+        WHERE v.menu_id = m.menu_id
+          AND EXISTS (SELECT 1 FROM recipe_items r WHERE r.variant_id = v.variant_id)
+          AND NOT EXISTS (
+            SELECT 1 FROM recipe_items r
+            WHERE r.variant_id = v.variant_id AND r.is_basic_seasoning = 0
+              AND NOT EXISTS (SELECT 1 FROM products p WHERE p.ingredient_name = r.ingredient_name)
+          )
+      ) AS price_complete
+      FROM menus m ORDER BY m.menu_id`),
+    db.prepare('SELECT menu_id, alias FROM menu_aliases ORDER BY menu_id, alias'),
+  ]);
+  return json({
+    menus: menus.results.map((menu) => ({
+      menuId: menu.menu_id,
+      name: menu.name,
+      cuisine: menu.cuisine,
+      aliases: aliases.results.filter(({ menu_id }) => menu_id === menu.menu_id).map(({ alias }) => alias),
+      priceComplete: menu.price_complete === 1,
+    })),
+  });
+}
+
 function toResponseItem({ product, ...item }) {
   return {
     ...item,
@@ -86,13 +113,19 @@ async function getShoppingList(url, db) {
   });
 }
 
+const ROUTES = {
+  '/api/menus': (url, db) => getMenus(db),
+  '/api/shopping-list': getShoppingList,
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname !== '/api/shopping-list') return errorResponse(404, 'NOT_FOUND', 'ไม่พบหน้าที่ต้องการ');
+    const handler = Object.hasOwn(ROUTES, url.pathname) ? ROUTES[url.pathname] : null;
+    if (!handler) return errorResponse(404, 'NOT_FOUND', 'ไม่พบหน้าที่ต้องการ');
     if (request.method !== 'GET') return errorResponse(405, 'METHOD_NOT_ALLOWED', 'ไม่รองรับคำขอนี้', {}, { Allow: 'GET' });
     try {
-      return await getShoppingList(url, env.DB);
+      return await handler(url, env.DB);
     } catch (error) {
       console.error(error);
       return errorResponse(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');

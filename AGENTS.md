@@ -75,7 +75,7 @@ BasketFit/
 ├─ .github/workflows/     ← Sprint 3 หลังผ่าน Spike
 └─ web/                   ← frontend
 
-หมายเหตุ: `data/` เป็น source of truth. `check-data` อ่านไฟล์ต้นฉบับและไม่แก้ไขไฟล์. `api/` มี endpoint `GET /api/shopping-list` (ยังไม่ deploy). seed ใช้ทดสอบใน D1 ในเครื่องเท่านั้น.
+หมายเหตุ: `data/` เป็น source of truth. `check-data` อ่านไฟล์ต้นฉบับและไม่แก้ไขไฟล์. `api/` มี endpoint `GET /api/menus` และ `GET /api/shopping-list` (ยังไม่ deploy). seed ใช้ทดสอบใน D1 ในเครื่องเท่านั้น.
 6. คำสั่งที่ใช้บ่อย (รันใน api/)
 คำสั่ง	ใช้เมื่อ	ต้องถามคนก่อนไหม
 npm install	ครั้งแรก	ไม่
@@ -83,12 +83,16 @@ npm run check-data	ตรวจ CSV จาก ../data แบบอ่านอ�
 npm test	รันทดสอบ parser, กฎตรวจข้อมูล ตัวคำนวณแพ็ก และ endpoint ด้วย test-only fixtures	ไม่
 npm run seed	สร้าง api/.wrangler/seed.local.sql สำหรับทดสอบ (ไม่ commit); ไม่สร้างถ้า check-data มี ERROR	ไม่
 npm run db:local	ล้าง D1 ในเครื่อง (basketfit-local) แล้วใส่ข้อมูลทดสอบใหม่	ไม่
-npm run dev	รัน API ที่ http://localhost:8787	ไม่
+npm run dev	รันหน้าเว็บและ API ที่ http://localhost:8787 (รัน db:local ก่อนครั้งแรก)	ไม่
 npm run db:dev / npm run deploy:dev	เขียนทับฐาน / deploy ฝั่ง dev บน Cloudflare	ถาม
 npm run db:prod / npm run deploy	production	ห้ามบอทรัน ให้คนรันเอง
 รันสคริปต์ดึงราคาจากเว็บร้าน	Lotus's, Tops: No-Go · Big C: รอคำตอบอาจารย์	ห้ามรันทุกร้านตอนนี้ ถ้า Big C ได้ Go ให้ถามทุกครั้ง
 
 ถ้าชื่อคำสั่งใน package.json เปลี่ยน ให้แก้ตารางนี้ใน PR เดียวกัน
+
+Web checks (รันใน web/)
+คำสั่ง	ใช้เมื่อ
+npm test	ทดสอบ validation ของช่องงบ การค้นหาเมนู และการแสดงผล (Node built-ins เท่านั้น)
 
 7. Git workflow
 main = production · dev = รวมงาน · ทั้งสองมี ruleset: ต้องเปิด PR, ห้าม force push, ห้ามลบ
