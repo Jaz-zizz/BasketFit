@@ -73,6 +73,22 @@ CREATE TABLE products (
         REFERENCES ingredients(ingredient_name, standard_unit)
 );
 
+-- One row per product, price, and day; repeated reports only raise report_count.
+-- Holds copies of product details and no foreign key, so reseeding products keeps the reports.
+-- Nothing about the person who reports is stored.
+CREATE TABLE IF NOT EXISTS price_reports (
+    id INTEGER PRIMARY KEY,
+    store TEXT NOT NULL,
+    ingredient_name TEXT NOT NULL,
+    product_name TEXT NOT NULL,
+    product_url TEXT NOT NULL,
+    price_satang INTEGER NOT NULL,
+    collected_date TEXT NOT NULL,
+    reported_date TEXT NOT NULL,
+    report_count INTEGER NOT NULL DEFAULT 1,
+    UNIQUE (ingredient_name, product_url, price_satang, reported_date)
+);
+
 CREATE INDEX variants_menu_id_idx ON variants(menu_id);
 CREATE INDEX recipe_items_ingredient_name_idx ON recipe_items(ingredient_name);
 CREATE INDEX products_ingredient_store_date_idx

@@ -143,3 +143,36 @@ test('hides internal details when the database fails', async (t) => {
   assert.equal(status, 500);
   assert.doesNotMatch(JSON.stringify(body), /secret/);
 });
+
+async function report(body, { type = 'application/json', method = 'POST' } = {}) {
+  const response = await worker.fetch(new Request('http://localhost/api/price-reports', {
+    method, headers: { 'Content-Type': type }, body: method === 'GET' ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
+  }), { DB });
+  return { status: response.status, body: await response.json() };
+}
+
+test('TC-29, TC-30: a report copies the product, counts repeats, and stores nothing else the client sends', async () => {
+  const target = { ingredientName: 'Pork', productUrl: 'https://www.tops.co.th/500' };
+  assert.deepEqual(await report({ ...target, email: 'a@example.com', store: 'Fake' }), { status: 201, body: { reported: true } });
+  assert.equal((await report(target)).status, 201);
+  const rows = db.prepare('SELECT * FROM price_reports').all().map(({ id, reported_date, ...row }) => {
+    assert.match(reported_date, /^\d{4}-\d{2}-\d{2}$/);
+    return row;
+  });
+  assert.deepEqual(rows, [{
+    store: 'Tops', ingredient_name: 'Pork', product_name: 'Pork Tops', product_url: 'https://www.tops.co.th/500',
+    price_satang: 6000, collected_date: '2026-12-16', report_count: 2,
+  }]);
+});
+
+test('rejects unusable reports without saving them', async () => {
+  const before = db.prepare('SELECT count(*) AS n FROM price_reports').get().n;
+  const target = { ingredientName: 'Pork', productUrl: 'https://www.tops.co.th/500' };
+  for (const body of ['', 'not json', 'null', '[]', {}, { ...target, productUrl: '' }, { ...target, ingredientName: 5 }, { ...target, note: 'x'.repeat(2000) }]) {
+    assert.equal((await report(body)).body.error.code, 'INVALID_REPORT');
+  }
+  assert.equal((await report(target, { type: 'text/plain' })).status, 400);
+  assert.equal((await report({ ...target, productUrl: 'https://www.tops.co.th/other' })).status, 404);
+  assert.equal((await report(target, { method: 'GET' })).status, 405);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM price_reports').get().n, before);
+});

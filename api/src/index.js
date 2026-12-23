@@ -4,6 +4,7 @@ const ID_PATTERN = /^[A-Za-z0-9-]{1,20}$/;
 // A menu has at most 10 main ingredients; the longest name is far below 100 characters.
 const MAX_OWNED = 20;
 const MAX_OWNED_LENGTH = 100;
+const MAX_REPORT_LENGTH = 2000;
 // cheapest: always the lowest total. best: better products while the total stays within the budget.
 const MODES = ['cheapest', 'best'];
 const BUDGET_PATTERN = /^\d+(?:\.\d{1,2})?$/;
@@ -137,19 +138,49 @@ async function getShoppingList(url, db) {
   });
 }
 
+// The client only names a product; every stored value is copied from products, so no user text is saved.
+async function postPriceReport(url, db, request) {
+  const invalid = () => errorResponse(400, 'INVALID_REPORT', 'ข้อมูลที่แจ้งไม่ถูกต้อง');
+  // Requiring JSON also stops plain HTML forms on other sites from sending reports.
+  if (!/^application\/json\b/i.test(request.headers.get('Content-Type') ?? '')) return invalid();
+  let report;
+  try {
+    const text = await request.text();
+    if (text.length > MAX_REPORT_LENGTH) return invalid();
+    report = JSON.parse(text);
+  } catch {
+    return invalid();
+  }
+  const { ingredientName, productUrl } = report ?? {};
+  if (typeof ingredientName !== 'string' || ingredientName === '' || typeof productUrl !== 'string' || productUrl === '') return invalid();
+
+  // The date is the day in Thailand (UTC+7).
+  const [saved] = await db.batch([
+    db.prepare(`INSERT INTO price_reports
+        (store, ingredient_name, product_name, product_url, price_satang, collected_date, reported_date)
+      SELECT store, ingredient_name, product_name, product_url, price_satang, collected_date, date('now', '+7 hours')
+      FROM products WHERE ingredient_name = ? AND product_url = ? LIMIT 1
+      ON CONFLICT DO UPDATE SET report_count = report_count + 1
+      RETURNING id`).bind(ingredientName, productUrl),
+  ]);
+  if (saved.results.length === 0) return errorResponse(404, 'PRODUCT_NOT_FOUND', 'ไม่พบสินค้านี้แล้ว');
+  return json({ reported: true }, 201);
+}
+
 const ROUTES = {
-  '/api/menus': (url, db) => getMenus(db),
-  '/api/shopping-list': getShoppingList,
+  '/api/menus': { method: 'GET', handle: (url, db) => getMenus(db) },
+  '/api/shopping-list': { method: 'GET', handle: getShoppingList },
+  '/api/price-reports': { method: 'POST', handle: postPriceReport },
 };
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const handler = Object.hasOwn(ROUTES, url.pathname) ? ROUTES[url.pathname] : null;
-    if (!handler) return errorResponse(404, 'NOT_FOUND', 'ไม่พบหน้าที่ต้องการ');
-    if (request.method !== 'GET') return errorResponse(405, 'METHOD_NOT_ALLOWED', 'ไม่รองรับคำขอนี้', {}, { Allow: 'GET' });
+    const route = Object.hasOwn(ROUTES, url.pathname) ? ROUTES[url.pathname] : null;
+    if (!route) return errorResponse(404, 'NOT_FOUND', 'ไม่พบหน้าที่ต้องการ');
+    if (request.method !== route.method) return errorResponse(405, 'METHOD_NOT_ALLOWED', 'ไม่รองรับคำขอนี้', {}, { Allow: route.method });
     try {
-      return await handler(url, env.DB);
+      return await route.handle(url, env.DB, request);
     } catch (error) {
       console.error(error);
       return errorResponse(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
