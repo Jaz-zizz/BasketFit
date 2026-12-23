@@ -309,11 +309,15 @@ function validateProduct(product, ingredientsByName, eligibleByIngredient, eligi
     }
   }
 
-  if (eligible && ingredient) {
-    eligibleByIngredient.add(ingredient.ingredient_name);
-    eligibleByStore.set(product.store, (eligibleByStore.get(product.store) ?? 0) + 1);
-  }
-  return eligible;
+  if (!eligible || !ingredient) return null;
+  eligibleByIngredient.add(ingredient.ingredient_name);
+  eligibleByStore.set(product.store, (eligibleByStore.get(product.store) ?? 0) + 1);
+  return {
+    ...product,
+    packQuantity: parsedPack.amount / normalizeUnit(ingredient.units_used).factor,
+    packUnit: ingredient.units_used,
+    priceSatang: Math.round(Number(price) * 100),
+  };
 }
 
 export function validateData(csvFiles, { reviewChecklistText } = {}) {
@@ -464,11 +468,10 @@ export function validateData(csvFiles, { reviewChecklistText } = {}) {
 
   const eligibleByIngredient = new Set();
   const eligibleByStore = new Map(STORES.map((store) => [store, 0]));
-  let eligibleProductCount = 0;
+  const eligibleProducts = [];
   for (const product of products) {
-    if (validateProduct(product, ingredientsByName, eligibleByIngredient, eligibleByStore, errors, incomplete)) {
-      eligibleProductCount += 1;
-    }
+    const eligibleProduct = validateProduct(product, ingredientsByName, eligibleByIngredient, eligibleByStore, errors, incomplete);
+    if (eligibleProduct) eligibleProducts.push(eligibleProduct);
   }
   for (const ingredient of ingredients) {
     if (!usedIngredients.has(ingredient.ingredient_name)) {
@@ -516,7 +519,7 @@ export function validateData(csvFiles, { reviewChecklistText } = {}) {
     ingredients: ingredients.length,
     recipeRows: recipes.length,
     products: products.length,
-    eligibleProducts: eligibleProductCount,
+    eligibleProducts: eligibleProducts.length,
     productsByStore: Object.fromEntries(eligibleByStore),
     recipeLinesByVariant: variantRecipeCounts,
   };
@@ -528,6 +531,7 @@ export function validateData(csvFiles, { reviewChecklistText } = {}) {
     warnings,
     incomplete,
     counts,
+    data: { menus, variants, ingredients, recipes, products: eligibleProducts },
   };
 }
 

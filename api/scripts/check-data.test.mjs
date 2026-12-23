@@ -85,6 +85,8 @@ test('reads all three stores from the single price file and ignores the older pr
   assert.equal(result.counts.products, 43);
   assert.equal(result.counts.eligibleProducts, 43);
   assert.deepEqual(result.counts.productsByStore, { "Lotus's": 41, 'Big C': 1, Tops: 1 });
+  const converted = result.data.products.find((product) => product.store === 'Tops');
+  assert.deepEqual([converted.packQuantity, converted.packUnit, converted.priceSatang], [1000, 'ก.', 1950]);
   assert.ok(result.incomplete.some(({ message }) => message.includes('no aliases')));
   assert.ok(result.incomplete.some(({ message }) => message.includes('no dish_type')));
   assert.ok(result.incomplete.some(({ message }) => message.includes('no quality_tier')));

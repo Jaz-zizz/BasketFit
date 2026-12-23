@@ -67,7 +67,7 @@ BasketFit/
 ├─ README.md
 ├─ data/                  ← CSV แหล่งข้อมูลจริงของทีม; ราคาหลัก 3 ร้านอยู่ใน prices-all-2026-12-22.csv (products.csv และ raw/ เก็บไว้อ้างอิง)
 ├─ api/                   ← Worker + D1
-│  ├─ scripts/            ← check-data อ่านจาก ../data; seed ยังไม่เปิดใช้
+│  ├─ scripts/            ← check-data อ่านจาก ../data; build-seed สร้างข้อมูลทดสอบสำหรับ D1 ในเครื่อง
 │  ├─ schema.sql
 │  └─ src/index.js
 ├─ docs/                  ← Sprint Plan v4 และหลักฐาน QA/Spike
@@ -75,14 +75,14 @@ BasketFit/
 ├─ .github/workflows/     ← Sprint 3 หลังผ่าน Spike
 └─ web/                   ← frontend
 
-หมายเหตุ: `data/` เป็น source of truth. `check-data` อ่านไฟล์ต้นฉบับและไม่แก้ไขไฟล์. `api/` ยังไม่มี Worker endpoint หรือ seed.
+หมายเหตุ: `data/` เป็น source of truth. `check-data` อ่านไฟล์ต้นฉบับและไม่แก้ไขไฟล์. `api/` ยังไม่มี Worker endpoint. seed ใช้ทดสอบใน D1 ในเครื่องเท่านั้น.
 6. คำสั่งที่ใช้บ่อย (รันใน api/)
 คำสั่ง	ใช้เมื่อ	ต้องถามคนก่อนไหม
 npm install	ครั้งแรก	ไม่
-npm run check-data	ตรวจ CSV จาก ../data แบบอ่านอย่างเดียว; ยังไม่สร้าง seed.sql	ไม่
+npm run check-data	ตรวจ CSV จาก ../data แบบอ่านอย่างเดียว	ไม่
 npm test	รันทดสอบ parser, กฎตรวจข้อมูล และตัวคำนวณแพ็กด้วย test-only fixtures	ไม่
-npm run seed	ยังไม่ implement; รอสูตร/ข้อมูลที่ทีมอนุมัติ	ไม่
-npm run db:local	ใส่ข้อมูลลง D1 ในเครื่อง	ไม่
+npm run seed	สร้าง api/.wrangler/seed.local.sql สำหรับทดสอบ (ไม่ commit); ไม่สร้างถ้า check-data มี ERROR	ไม่
+npm run db:local	ล้าง D1 ในเครื่อง (basketfit-local) แล้วใส่ข้อมูลทดสอบใหม่	ไม่
 npm run dev	รัน API ที่ http://localhost:8787	ไม่
 npm run db:dev / npm run deploy:dev	เขียนทับฐาน / deploy ฝั่ง dev บน Cloudflare	ถาม
 npm run db:prod / npm run deploy	production	ห้ามบอทรัน ให้คนรันเอง
@@ -107,7 +107,7 @@ CSV ใน data/ คือข้อมูลจริง ทีมข้อม�
 ราคาทุกแถวต้องมี ร้าน, ขนาดแพ็ก, ราคา, วันที่เก็บ (collected_date) และลิงก์หน้าสินค้า ถ้าขาดอย่างใดอย่างหนึ่ง check-data ต้องแจ้ง
 ห้ามแต่งราคา ถ้าร้านไหนไม่มีสินค้านั้น ให้เว้นไว้ ไม่ใช่ใส่ราคาประมาณ
 ตรวจขีดจำกัดทุกครั้ง: วัตถุดิบหลัก ≤ 10 ต่อเมนู (ไม่นับเครื่องปรุงพื้นฐาน), ≤ 100 ทั้งระบบ, ไม่มีเครื่องดื่ม
-แก้ CSV แล้วต้องรัน npm run check-data; seed ทำหลังสูตร/ราคาผ่าน QA และ PO อนุมัติเท่านั้น · ERROR ต้องแก้ก่อนเปิด PR · WARNING ให้ระบุในคำอธิบาย PR
+แก้ CSV แล้วต้องรัน npm run check-data; seed ขึ้น Cloudflare ทำหลังสูตร/ราคาผ่าน QA และ PO อนุมัติเท่านั้น (seed ในเครื่องเพื่อทดสอบทำได้) · ERROR ต้องแก้ก่อนเปิด PR · WARNING ให้ระบุในคำอธิบาย PR
 ข้อมูลที่ยังเป็น review_status = draft_ai ห้ามนำเสนอว่า "ตรวจแล้ว"
 หน้าเว็บต้องแสดงวันที่เก็บราคาทุกครั้ง และขึ้นป้าย "ราคาอาจไม่เป็นปัจจุบัน" ทั้งในลิสต์และยอดรวม เมื่อวันที่เก็บเก่ากว่า 14 วัน
 ราคาทั้ง 3 ร้านเก็บด้วยมือ อัปเดตทุก 2 สัปดาห์
@@ -130,7 +130,7 @@ Frontend: รองรับมือถือก่อน, ปุ่มสู�
 10. ก่อนเปิด PR (Definition of Done)
 [ ] ผูกกับรายการใน Sprint ปัจจุบัน และชื่อ PR มีรหัสงาน
 [ ] แตกจาก dev และ PR ชี้เข้า dev
-[ ] npm run check-data ไม่มี ERROR (ถ้าแตะ CSV หรือ schema); seed ทำหลังข้อมูลและสูตรได้รับอนุมัติ
+[ ] npm run check-data ไม่มี ERROR (ถ้าแตะ CSV หรือ schema); seed ขึ้น Cloudflare ทำหลังข้อมูลและสูตรได้รับอนุมัติ
 [ ] ผ่าน test case ของ QA ที่ผูกกับงานนี้ และระบุเลข TC ในคำอธิบาย PR
 [ ] รัน npm run dev แล้วลอง endpoint ที่เกี่ยวข้องผ่าน
 [ ] ไม่มี secret หรือไฟล์ที่ไม่ควร commit (git status ก่อน commit)

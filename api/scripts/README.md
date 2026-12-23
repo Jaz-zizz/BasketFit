@@ -13,7 +13,7 @@ The default input is the repository-root `data/` directory. To check another dir
 npm run check-data -- /path/to/data
 ```
 
-The checker reads `menus.csv`, `variants.csv`, `ingredients.csv`, `recipes.csv`, and `prices-all-2026-12-22.csv`, the single price source for Lotus's, Big C, and Tops. When a new price round replaces the file, update `PRICE_FILE` in `check-data.mjs`. It does not read `products.csv` or `data/raw/`, edit CSVs, create a seed, or write to a database. Tests use synthetic in-memory CSV fixtures.
+The checker reads `menus.csv`, `variants.csv`, `ingredients.csv`, `recipes.csv`, and `prices-all-2026-12-22.csv`, the single price source for Lotus's, Big C, and Tops. When a new price round replaces the file, update `PRICE_FILE` in `check-data.mjs`. It does not read `products.csv` or `data/raw/`, edit CSVs, or write to a database. `build-seed.mjs` reuses its results to write local test data; see `api/README.md`. Tests use synthetic in-memory CSV fixtures.
 
 ## Results and diagnostics
 
