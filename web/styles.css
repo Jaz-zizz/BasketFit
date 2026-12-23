@@ -317,6 +317,12 @@ button {
   accent-color: #176b45;
 }
 
+.leftovers {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
 .list-total {
   padding: 16px;
   border: 1px solid #b7e2c9;

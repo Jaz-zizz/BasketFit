@@ -24,6 +24,16 @@ export function formatProduct({ productName, ingredientName, brand }) {
   return productName === ingredientName ? `${productName} ยี่ห้อ ${brand}` : productName;
 }
 
+// PO decision, 22 Dec 2026: show leftovers from 10% of a pack upwards.
+const LEFTOVER_MIN_PERCENT_OF_PACK = 10;
+
+export function notableLeftovers(items) {
+  return items.filter(({ leftoverQuantity, packQuantity }) => (
+    // Compare whole thousandths, so decimals such as 0.3 of 3 land exactly on the threshold.
+    Math.round(leftoverQuantity * 1000) * 100 >= Math.round(packQuantity * 1000) * LEFTOVER_MIN_PERCENT_OF_PACK
+  ));
+}
+
 export function splitOwned(items, ownedNames) {
   const toBuy = items.filter((item) => !ownedNames.has(item.ingredientName));
   return {
