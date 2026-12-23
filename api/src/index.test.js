@@ -24,6 +24,7 @@ const product = (ingredient_name, store, host, packQuantity, priceSatang) => ({
 const db = new DatabaseSync(':memory:');
 db.exec(buildSeedSql({
   menus: ['T01', 'T02', 'T03'].map((menu_id) => ({ menu_id, name: `Menu ${menu_id}`, cuisine: 'thai', review_status: 'reviewed' })),
+  menuAliases: [{ menu_id: 'T01', alias: 'Other name' }],
   variants: [variant('T01-H', 'T01'), variant('T02-H', 'T02'), variant('T02-R', 'T02', 'ready_made'), variant('T03-H', 'T03')],
   ingredients: [ingredient('Pork'), ingredient('Unpriced'), ingredient('Salt', '1')],
   recipes: [
@@ -48,7 +49,7 @@ test('lists menus and marks those that cannot be priced', async () => {
   const { status, body } = await call({}, { path: '/api/menus' });
   assert.equal(status, 200);
   assert.deepEqual(body.menus.map((menu) => [menu.menuId, menu.priceComplete]), [['T01', true], ['T02', true], ['T03', false]]);
-  assert.deepEqual(body.menus[0], { menuId: 'T01', name: 'Menu T01', cuisine: 'thai', aliases: [], priceComplete: true });
+  assert.deepEqual(body.menus[0], { menuId: 'T01', name: 'Menu T01', cuisine: 'thai', aliases: ['Other name'], priceComplete: true });
 });
 
 test('returns the list with pack, store, date, and link for every priced item', async () => {

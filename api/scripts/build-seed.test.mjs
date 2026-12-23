@@ -9,6 +9,7 @@ const schema = await readFile(new URL('../schema.sql', import.meta.url), 'utf8')
 function makeData() {
   return {
     menus: [{ menu_id: 'T01', name: "Chef's menu; DROP", cuisine: 'thai', review_status: 'reviewed' }],
+    menuAliases: [{ menu_id: 'T01', alias: 'Other name' }],
     variants: [{
       variant_id: 'T01-H', menu_id: 'T01', variant_type: 'homemade', variant_name: 'Homemade', servings: '1',
       cook_time_min: '15', steps: 'Mix\nand cook', review_status: 'reviewed',
@@ -31,6 +32,7 @@ test('loads into the real schema, escapes text, and can run twice', () => {
   db.exec(sql);
   db.exec(sql);
   assert.equal(db.prepare('SELECT name FROM menus').get().name, "Chef's menu; DROP");
+  assert.deepEqual(db.prepare('SELECT menu_id, alias FROM menu_aliases').all().map((row) => ({ ...row })), [{ menu_id: 'T01', alias: 'Other name' }]);
   assert.equal(db.prepare('SELECT steps FROM variants').get().steps, 'Mix\nand cook');
   assert.equal(db.prepare('SELECT quantity FROM recipe_items').get().quantity, 0.5);
   const products = db.prepare('SELECT store, pack_quantity, price_satang FROM products').all();

@@ -9,6 +9,10 @@ const TABLES = {
     headers: ['menu_id', 'name', 'cuisine', 'variant_count', 'review_status'],
     required: ['menu_id', 'name', 'cuisine', 'variant_count', 'review_status'],
   },
+  'menu_aliases.csv': {
+    headers: ['menu_name', 'alias'],
+    required: ['menu_name', 'alias'],
+  },
   'variants.csv': {
     headers: ['variant_id', 'menu_id', 'variant_type', 'variant_name', 'servings', 'cook_time_min', 'steps', 'review_status'],
     required: ['variant_id', 'menu_id', 'variant_type', 'variant_name', 'servings', 'cook_time_min', 'steps', 'review_status'],
@@ -26,7 +30,6 @@ const TABLES = {
     required: ['store', 'ingredient_name'],
   },
 };
-const CORE_FILES = ['menus.csv', 'variants.csv', 'ingredients.csv', 'recipes.csv', PRICE_FILE];
 const STORES = ["Lotus's", 'Big C', 'Tops'];
 const STORE_DOMAINS = { "Lotus's": 'lotuss.com', 'Big C': 'bigc.co.th', Tops: 'tops.co.th' };
 const CUISINE_BY_SOURCE_VALUE = { T: 'thai', F: 'international' };
@@ -369,6 +372,22 @@ export function validateData(csvFiles, { reviewChecklistText } = {}) {
     }
   }
 
+  const menuIdByName = new Map(menus.map((menu) => [menu.name, menu.menu_id]));
+  const seenAliases = new Set();
+  const menuAliases = [];
+  for (const row of usable('menu_aliases.csv')) {
+    const alias = row.alias.trim();
+    const menuId = menuIdByName.get(row.menu_name);
+    if (!menuId) addIssue(errors, 'menu_aliases.csv', row._line, `Unknown menu_name "${row.menu_name}"`);
+    if (seenAliases.has(alias)) addIssue(errors, 'menu_aliases.csv', row._line, `Duplicate alias "${alias}"`);
+    else if (menuId) menuAliases.push({ menu_id: menuId, alias });
+    seenAliases.add(alias);
+  }
+  const menusWithAlias = new Set(menuAliases.map(({ menu_id: menuId }) => menuId));
+  for (const menu of menus) {
+    if (!menusWithAlias.has(menu.menu_id)) addIssue(incomplete, 'menus.csv', menu._line, `Menu "${menu.name}" has no alias`);
+  }
+
   const variantsById = new Map();
   const variantsByMenu = new Map();
   for (const variant of variants) {
@@ -495,7 +514,6 @@ export function validateData(csvFiles, { reviewChecklistText } = {}) {
   if (cuisineCounts.thai > 20 || cuisineCounts.international > 20) addIssue(errors, 'menus.csv', null, 'Menu counts cannot exceed 20 Thai and 20 international');
   if (ingredients.length > 100) addIssue(errors, 'ingredients.csv', null, 'There must be no more than 100 ingredients');
 
-  addIssue(incomplete, 'menus.csv', 1, 'The source has no aliases; all 40 menu aliases are unresolved');
   addIssue(incomplete, 'menus.csv', 1, 'The source has no dish_type field; savory or sweet values are unresolved');
   addIssue(incomplete, PRICE_FILE, 1, 'The source has no quality_tier field; the quality scale is unresolved');
 
@@ -536,7 +554,7 @@ export function validateData(csvFiles, { reviewChecklistText } = {}) {
     warnings,
     incomplete,
     counts,
-    data: { menus, variants, ingredients, recipes, products: eligibleProducts },
+    data: { menus, menuAliases, variants, ingredients, recipes, products: eligibleProducts },
   };
 }
 

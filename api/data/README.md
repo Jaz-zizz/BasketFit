@@ -4,7 +4,7 @@ The data team's source files live in the repository-root `data/` directory. `api
 
 ## Source files
 
-- `menus.csv`, `variants.csv`, `ingredients.csv`, and `recipes.csv` preserve the current QA format.
+- `menus.csv`, `menu_aliases.csv`, `variants.csv`, `ingredients.csv`, and `recipes.csv` preserve the current QA format.
 - `prices-all-2026-12-22.csv` is the single price source for Lotus's, Big C, and Tops.
 - `products.csv` and `raw/` are earlier collection files, retained for reference and excluded from `check-data` and any future seed.
 
@@ -16,7 +16,7 @@ Keep the source column names unchanged. `menu_id` and `variant_id` are stable so
 - Each variant has `servings=1`, so recipe `quantity` is per one serving.
 - Each variant may have at most 10 primary ingredients. Basic seasonings (`is_basic_seasoning=1`) do not count. `check-data` reports total and primary counts and raises an `ERROR` when primary ingredients exceed 10.
 - Product prices and pack sizes are eligible for basket costing only when the checker can parse a fixed full-pack price and a compatible pack size. It does not guess or rewrite ambiguous values.
-- The range for `quality_tier`, menu aliases, and `dish_type` are not present in the current source files; `check-data` reports these as incomplete rather than inventing values.
+- The range for `quality_tier` and `dish_type` are not present in the current source files; `check-data` reports these as incomplete rather than inventing values.
 
 ## Product price fields
 
