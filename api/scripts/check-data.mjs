@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+// The single price source for all three stores. Update this name when a new collection round replaces the file.
+export const PRICE_FILE = 'prices-all-2026-12-22.csv';
 const TABLES = {
   'menus.csv': {
     headers: ['menu_id', 'name', 'cuisine', 'variant_count', 'review_status'],
@@ -19,28 +21,12 @@ const TABLES = {
     headers: ['variant_id', 'line_no', 'ingredient_name', 'quantity', 'unit', 'is_basic_seasoning', 'review_status', 'reviewed_by'],
     required: ['variant_id', 'line_no', 'ingredient_name', 'quantity', 'unit', 'is_basic_seasoning', 'review_status'],
   },
-  'products.csv': {
-    headers: ['ingredient_name', 'brand', 'pack_size', 'price', 'collected_date', 'product_url'],
-    required: ['ingredient_name', 'brand', 'pack_size', 'price', 'collected_date', 'product_url'],
-  },
-  'raw/lotuss_prices_new_2026-12-16.csv': {
-    headers: ['ingredient_name', 'product_name', 'brand', 'pack_size', 'price', 'product_url', 'collected_date', 'note'],
-    required: ['ingredient_name', 'collected_date'],
-    store: "Lotus's",
-  },
-  'raw/bigc_prices_2026-12-16.csv': {
-    headers: ['ingredient_name', 'product_name', 'brand', 'pack_size', 'price', 'product_url', 'collected_date', 'note'],
-    required: ['ingredient_name', 'collected_date'],
-    store: 'Big C',
-  },
-  'raw/tops_prices_2026-12-16.csv': {
-    headers: ['ingredient_name', 'product_name', 'brand', 'pack_size', 'price', 'product_url', 'collected_date', 'note'],
-    required: ['ingredient_name', 'collected_date'],
-    store: 'Tops',
+  [PRICE_FILE]: {
+    headers: ['store', 'ingredient_name', 'product_name', 'brand', 'pack_qty', 'pack_unit', 'pack_count', 'sold_by_weight', 'price', 'is_promo', 'in_stock', 'match', 'product_url', 'collected_date', 'collected_by', 'note'],
+    required: ['store', 'ingredient_name'],
   },
 };
-const CORE_FILES = ['menus.csv', 'variants.csv', 'ingredients.csv', 'recipes.csv', 'products.csv'];
-const RAW_FILES = Object.keys(TABLES).filter((file) => file.startsWith('raw/'));
+const CORE_FILES = ['menus.csv', 'variants.csv', 'ingredients.csv', 'recipes.csv', PRICE_FILE];
 const STORES = ["Lotus's", 'Big C', 'Tops'];
 const STORE_DOMAINS = { "Lotus's": 'lotuss.com', 'Big C': 'bigc.co.th', Tops: 'tops.co.th' };
 const CUISINE_BY_SOURCE_VALUE = { T: 'thai', F: 'international' };
@@ -174,21 +160,32 @@ function normalizeUnit(unit) {
   return aliases.get(value) ?? (value ? { dimension: 'discrete', unit: value, factor: 1 } : null);
 }
 
-function parsePackSize(value) {
-  const match = /^\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(.*?)\s*$/.exec(value);
-  if (!match || match[2].includes(',')) return null;
-  const unit = normalizeUnit(match[2]);
-  const amount = Number(match[1].replaceAll(',', ''));
-  return unit && Number.isFinite(amount) && amount > 0
-    ? { amount: amount * unit.factor, dimension: unit.dimension, unit: unit.baseUnit ?? unit.unit }
-    : null;
+function parsePack(product) {
+  const quantity = product.pack_qty.trim();
+  const count = product.pack_count.trim();
+  const unit = normalizeUnit(product.pack_unit);
+  if (!unit || !/^\d+(?:\.\d+)?$/.test(quantity) || !/^\d+$/.test(count)) return null;
+  const itemAmount = Number(quantity) * unit.factor;
+  const amount = itemAmount * Number(count);
+  return amount > 0 ? { amount, itemAmount, dimension: unit.dimension, unit: unit.baseUnit ?? unit.unit } : null;
 }
 
-function parseTable(file, csv, errors, incomplete) {
+const NAME_SIZE_PATTERN = /(\d[\d,]*(?:\.\d+)?)\s*(กิโลกรัม|กก\.?|กรัม|ก\.|มิลลิลิตร|มล\.?|ลิตร|ล\.|ซีซี|kg|ml|cc|g|l)(?![a-z])/gi;
+
+// Catches unit-conversion slips such as "150 ก." stored as 150000. Names without exactly one size are not judged.
+function packMatchesName(pack, productName) {
+  const sizes = [...productName.matchAll(NAME_SIZE_PATTERN)];
+  if (sizes.length !== 1) return true;
+  const unit = normalizeUnit(sizes[0][2]);
+  if (unit.dimension !== pack.dimension) return true;
+  const named = Number(sizes[0][1].replaceAll(',', '')) * unit.factor;
+  return [pack.itemAmount, pack.amount].some((amount) => Math.abs(amount - named) <= named * 0.01);
+}
+
+function parseTable(file, csv, errors) {
   const spec = TABLES[file];
   if (typeof csv !== 'string') {
-    if (CORE_FILES.includes(file)) addIssue(errors, file, null, 'Required source CSV is missing');
-    else addIssue(incomplete, file, null, 'Price source CSV is missing');
+    addIssue(errors, file, null, 'Required source CSV is missing');
     return [];
   }
 
@@ -213,19 +210,13 @@ function parseTable(file, csv, errors, incomplete) {
     }
     const values = Object.fromEntries(spec.headers.map((header, index) => [header, record.values[index]]));
     let invalid = false;
-    const missingRequired = [];
     for (const header of spec.required) {
       if (values[header].trim() === '') {
-        if (file.startsWith('raw/')) {
-          addIssue(incomplete, file, record.line, `Product row is missing "${header}"`);
-          missingRequired.push(header);
-        } else {
-          addIssue(errors, file, record.line, `Required field "${header}" is empty`);
-          invalid = true;
-        }
+        addIssue(errors, file, record.line, `Required field "${header}" is empty`);
+        invalid = true;
       }
     }
-    records.push({ ...values, _line: record.line, _invalid: invalid, _missingRequired: missingRequired });
+    records.push({ ...values, _line: record.line, _invalid: invalid });
   }
   return records;
 }
@@ -235,9 +226,8 @@ function addProductIssue(list, product, message) {
 }
 
 function validateProduct(product, ingredientsByName, eligibleByIngredient, eligibleByStore, errors, incomplete) {
-  let eligible = (product._missingRequired?.length ?? 0) === 0;
+  let eligible = true;
   const price = product.price.trim();
-  if (product.file.startsWith('raw/') && price === '') return false;
 
   const ingredient = ingredientsByName.get(product.ingredient_name);
   if (!ingredient) {
@@ -248,26 +238,26 @@ function validateProduct(product, ingredientsByName, eligibleByIngredient, eligi
   if (price === '') {
     addProductIssue(incomplete, product, 'Price is missing; product is not eligible');
     eligible = false;
-  } else if (/\/\s*kg$/i.test(price)) {
-    addProductIssue(incomplete, product, 'Variable-weight price per kg is not an eligible pack price');
-    eligible = false;
   } else if (!isValidPrice(price)) {
     addProductIssue(errors, product, 'price must be greater than 0 with at most 2 decimal places');
     eligible = false;
   }
 
-  const packSize = product.pack_size.trim();
+  const soldByWeight = product.sold_by_weight.trim();
   let parsedPack;
-  if (packSize === '') {
-    addProductIssue(incomplete, product, 'Pack size is missing; product is not eligible');
+  if (soldByWeight === '1') {
+    addProductIssue(incomplete, product, 'Sold by weight; the price is not a fixed full-pack price');
     eligible = false;
-  } else if (/(?:ชั่งน้ำหนัก|ขายตามน้ำหนัก|ราคาต่อ\s*กก\.?|per\s*kg)/i.test(packSize)) {
-    addProductIssue(incomplete, product, 'Variable-weight pack size is not eligible for full-pack costing');
+  } else if (soldByWeight !== '' && soldByWeight !== '0') {
+    addProductIssue(errors, product, 'sold_by_weight must be blank, 0, or 1');
     eligible = false;
   } else {
-    parsedPack = parsePackSize(packSize);
+    parsedPack = parsePack(product);
     if (!parsedPack) {
-      addProductIssue(incomplete, product, `Pack size "${packSize}" is ambiguous or unsupported; product is not eligible`);
+      addProductIssue(incomplete, product, `Pack "${product.pack_qty} ${product.pack_unit} x ${product.pack_count}" is missing or unsupported; product is not eligible`);
+      eligible = false;
+    } else if (!packMatchesName(parsedPack, product.product_name)) {
+      addProductIssue(errors, product, `Pack "${product.pack_qty} ${product.pack_unit}" does not match the size in product_name "${product.product_name}"`);
       eligible = false;
     }
   }
@@ -287,9 +277,7 @@ function validateProduct(product, ingredientsByName, eligibleByIngredient, eligi
   }
 
   const productUrl = product.product_url.trim();
-  if (product._missingRequired?.includes('product_url')) {
-    eligible = false;
-  } else if (productUrl === '') {
+  if (productUrl === '') {
     addProductIssue(incomplete, product, 'Product URL is missing');
     eligible = false;
   } else {
@@ -307,7 +295,7 @@ function validateProduct(product, ingredientsByName, eligibleByIngredient, eligi
     }
   }
 
-  if (product.store !== "Lotus's" && product.store !== 'Big C' && product.store !== 'Tops') {
+  if (!STORES.includes(product.store)) {
     addProductIssue(errors, product, `Store must be one of ${STORES.join(', ')}`);
     eligible = false;
   }
@@ -334,7 +322,7 @@ export function validateData(csvFiles, { reviewChecklistText } = {}) {
   const incomplete = [];
   const tables = Object.fromEntries(Object.keys(TABLES).map((file) => [
     file,
-    parseTable(file, csvFiles?.[file], errors, incomplete),
+    parseTable(file, csvFiles?.[file], errors),
   ]));
   const usable = (file) => tables[file].filter((record) => !record._invalid);
   const menus = usable('menus.csv').map((menu) => ({
@@ -472,12 +460,7 @@ export function validateData(csvFiles, { reviewChecklistText } = {}) {
     }
   }
 
-  const products = [];
-  for (const product of usable('products.csv')) products.push({ ...product, file: 'products.csv', store: "Lotus's" });
-  for (const file of RAW_FILES) {
-    const store = TABLES[file].store;
-    for (const product of usable(file)) products.push({ ...product, file, store });
-  }
+  const products = usable(PRICE_FILE).map((product) => ({ ...product, file: PRICE_FILE }));
 
   const eligibleByIngredient = new Set();
   const eligibleByStore = new Map(STORES.map((store) => [store, 0]));
@@ -506,7 +489,7 @@ export function validateData(csvFiles, { reviewChecklistText } = {}) {
 
   addIssue(incomplete, 'menus.csv', 1, 'The source has no aliases; all 40 menu aliases are unresolved');
   addIssue(incomplete, 'menus.csv', 1, 'The source has no dish_type field; savory or sweet values are unresolved');
-  addIssue(incomplete, 'products.csv', 1, 'The source has no quality_tier field; the quality scale is unresolved');
+  addIssue(incomplete, PRICE_FILE, 1, 'The source has no quality_tier field; the quality scale is unresolved');
 
   const declaredReviewedRows = recipes.filter((recipe) => recipe.review_status === 'reviewed').length;
   if (declaredReviewedRows > 0) {
