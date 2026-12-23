@@ -4,6 +4,8 @@ const ID_PATTERN = /^[A-Za-z0-9-]{1,20}$/;
 // A menu has at most 10 main ingredients; the longest name is far below 100 characters.
 const MAX_OWNED = 20;
 const MAX_OWNED_LENGTH = 100;
+// cheapest: always the lowest total. best: better products while the total stays within the budget.
+const MODES = ['cheapest', 'best'];
 const BUDGET_PATTERN = /^\d+(?:\.\d{1,2})?$/;
 
 function json(body, status = 200, headers = {}) {
@@ -99,6 +101,9 @@ async function getShoppingList(url, db) {
     return errorResponse(400, 'INVALID_OWNED', 'รายการของที่มีแล้วไม่ถูกต้อง');
   }
 
+  const mode = url.searchParams.get('mode') ?? 'cheapest';
+  if (!MODES.includes(mode)) return errorResponse(400, 'INVALID_MODE', 'รูปแบบการเลือกของไม่ถูกต้อง');
+
   const { menu, variants, recipeItems, products } = await loadMenu(db, menuId);
   if (!menu) return errorResponse(404, 'MENU_NOT_FOUND', 'ไม่พบเมนู');
 
@@ -114,8 +119,8 @@ async function getShoppingList(url, db) {
     return errorResponse(409, 'PRICE_INCOMPLETE', 'เมนูนี้ยังไม่มีราคาครบ', { missingIngredients: selected.list.missingIngredients });
   }
 
-  // The variant is chosen by its cheapest total; the budget then only improves the items in it.
-  const list = buildShoppingList(
+  // The variant is chosen by its cheapest total in both modes; best then only improves the items in it.
+  const list = mode === 'cheapest' ? selected.list : buildShoppingList(
     recipeItems.filter((item) => item.variant_id === selected.variant.variant_id), products, { budgetSatang, owned },
   );
   return json({
@@ -124,6 +129,7 @@ async function getShoppingList(url, db) {
     variants: options.map(({ variant, list }) => ({
       variantId: variant.variant_id, type: variant.variant_type, name: variant.variant_name, priceComplete: list.complete,
     })),
+    mode,
     budgetSatang,
     totalSatang: list.totalSatang,
     items: list.items.map(toResponseItem),

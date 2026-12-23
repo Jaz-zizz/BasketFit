@@ -8,7 +8,7 @@ const headers = {
   'variants.csv': ['variant_id', 'menu_id', 'variant_type', 'variant_name', 'servings', 'cook_time_min', 'steps', 'review_status'],
   'ingredients.csv': ['ingredient_name', 'is_basic_seasoning', 'units_used', 'product_name', 'notes'],
   'recipes.csv': ['variant_id', 'line_no', 'ingredient_name', 'quantity', 'unit', 'is_basic_seasoning', 'review_status', 'reviewed_by'],
-  [PRICE_FILE]: ['store', 'ingredient_name', 'product_name', 'brand', 'pack_qty', 'pack_unit', 'pack_count', 'sold_by_weight', 'price', 'is_promo', 'in_stock', 'match', 'product_url', 'collected_date', 'collected_by', 'note'],
+  [PRICE_FILE]: ['store', 'ingredient_name', 'product_name', 'brand', 'pack_qty', 'pack_unit', 'pack_count', 'sold_by_weight', 'price', 'is_promo', 'in_stock', 'match', 'product_url', 'collected_date', 'collected_by', 'note', 'quality_tier', 'tier_review_status'],
 };
 
 function encodeCell(value) {
@@ -27,7 +27,8 @@ function makeProduct(overrides = {}) {
   return {
     store, ingredient_name: 'Synthetic ingredient 1', product_name: 'Synthetic product', brand: 'Synthetic brand',
     pack_qty: '500', pack_unit: 'ก.', pack_count: '1', sold_by_weight: '', price: '12.50', match: 'exact',
-    product_url: STORE_URLS[store], collected_date: '2026-12-16', collected_by: 'Fixture author', ...overrides,
+    product_url: STORE_URLS[store], collected_date: '2026-12-16', collected_by: 'Fixture author',
+    quality_tier: '2', tier_review_status: 'reviewed', ...overrides,
   };
 }
 
@@ -91,7 +92,23 @@ test('reads all three stores from the single price file and ignores the older pr
   assert.deepEqual([converted.packQuantity, converted.packUnit, converted.priceSatang], [1000, 'ก.', 1950]);
   assert.deepEqual(result.data.menuAliases[0], { menu_id: 'T01', alias: 'Alias 1' });
   assert.ok(result.incomplete.some(({ message }) => message.includes('no dish_type')));
-  assert.ok(result.incomplete.some(({ message }) => message.includes('no quality_tier')));
+  assert.ok(![...result.incomplete, ...result.warnings].some(({ message }) => message.includes('quality_tier')));
+});
+
+test('accepts tiers 1 to 3, reports draft and missing tiers, and rejects other values', () => {
+  const files = makeDataset();
+  addProduct(files, { quality_tier: '3', tier_review_status: 'draft_ai' });
+  addProduct(files, { quality_tier: '', tier_review_status: '' });
+  addProduct(files, { quality_tier: '', tier_review_status: 'reviewed' });
+  const valid = validateData(files);
+  assert.deepEqual(valid.errors, []);
+  assert.ok(valid.warnings.some(({ message }) => message.startsWith('1 products use a draft_ai quality_tier')));
+  assert.ok(valid.incomplete.some(({ message }) => message.startsWith('1 products have no quality_tier')));
+
+  addProduct(files, { quality_tier: '4' });
+  addProduct(files, { quality_tier: '1', tier_review_status: '' });
+  addProduct(files, { quality_tier: '1', tier_review_status: 'checked' });
+  assert.deepEqual(validateData(files).errors.map(({ message }) => message.split(' ')[0]).sort(), ['quality_tier', 'tier_review_status', 'tier_review_status']);
 });
 
 function makeElevenLineRecipe(seasoningCount) {

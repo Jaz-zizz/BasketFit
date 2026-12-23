@@ -21,7 +21,7 @@ function makeData() {
     }],
     products: [{
       ingredient_name: 'A', store: "Lotus's", product_name: 'A 500 ก.', brand: 'Brand', packQuantity: 500, packUnit: 'ก.', priceSatang: 1250,
-      collected_date: '2026-12-16', product_url: 'https://www.lotuss.com/item',
+      collected_date: '2026-12-16', product_url: 'https://www.lotuss.com/item', quality_tier: '3',
     }],
   };
 }
@@ -35,9 +35,18 @@ test('loads into the real schema, escapes text, and can run twice', () => {
   assert.deepEqual(db.prepare('SELECT menu_id, alias FROM menu_aliases').all().map((row) => ({ ...row })), [{ menu_id: 'T01', alias: 'Other name' }]);
   assert.equal(db.prepare('SELECT steps FROM variants').get().steps, 'Mix\nand cook');
   assert.equal(db.prepare('SELECT quantity FROM recipe_items').get().quantity, 0.5);
-  const products = db.prepare('SELECT store, pack_quantity, price_satang FROM products').all();
-  assert.deepEqual(products.map((row) => ({ ...row })), [{ store: "Lotus's", pack_quantity: 500, price_satang: 1250 }]);
+  const products = db.prepare('SELECT store, pack_quantity, price_satang, quality_tier FROM products').all();
+  assert.deepEqual(products.map((row) => ({ ...row })), [{ store: "Lotus's", pack_quantity: 500, price_satang: 1250, quality_tier: 3 }]);
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+  db.close();
+});
+
+test('a blank quality tier is stored as NULL', () => {
+  const db = new DatabaseSync(':memory:');
+  const data = makeData();
+  data.products[0].quality_tier = '';
+  db.exec(buildSeedSql(data, schema));
+  assert.equal(db.prepare('SELECT quality_tier FROM products').get().quality_tier, null);
   db.close();
 });
 

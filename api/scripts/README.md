@@ -35,7 +35,7 @@ menu_aliases.csv: menu_name,alias
 variants.csv: variant_id,menu_id,variant_type,variant_name,servings,cook_time_min,steps,review_status
 ingredients.csv: ingredient_name,is_basic_seasoning,units_used,product_name,notes
 recipes.csv: variant_id,line_no,ingredient_name,quantity,unit,is_basic_seasoning,review_status,reviewed_by
-prices-all-2026-12-22.csv: store,ingredient_name,product_name,brand,pack_qty,pack_unit,pack_count,sold_by_weight,price,is_promo,in_stock,match,product_url,collected_date,collected_by,note
+prices-all-2026-12-22.csv: store,ingredient_name,product_name,brand,pack_qty,pack_unit,pack_count,sold_by_weight,price,is_promo,in_stock,match,product_url,collected_date,collected_by,note,quality_tier,tier_review_status
 ```
 
 The `store` column must be `Lotus's`, `Big C`, or `Tops`. The checker normalizes cuisine `T` and `F` in memory only. It matches product ingredient names exactly and never guesses aliases.
@@ -46,4 +46,4 @@ The checker validates unique menu and variant IDs, menu-to-variant counts, recip
 
 A pack is `pack_qty` × `pack_count` in `pack_unit`, and is eligible only when all three are explicit and positive. When `product_name` states exactly one size, a different `pack_qty` is an `ERROR`; this catches unit slips such as 150 ก. stored as `150000`. Rows with `sold_by_weight=1` are not eligible. The checker converts `kg` to `g`, `L` to `ml`, and `cc` to `ml` for compatibility checks; discrete units count only when their spelling exactly matches `units_used`. It does not infer missing values. Such product rows remain incomplete. Product ingredient names that do not exactly match the ingredient master remain incomplete and do not count as price coverage.
 
-`menu_name` in `menu_aliases.csv` must match a menu exactly, and each alias must be unique. `dish_type` and `quality_tier` are not present in the source files, so the checker reports them as unresolved. Leave out products a store does not sell; a row with a blank price is incomplete. The checker reports a canonical ingredient only when it has no eligible product at any allowed store. A priced row with missing or ambiguous pack data remains incomplete. No source value is repaired or rewritten.
+`menu_name` in `menu_aliases.csv` must match a menu exactly, and each alias must be unique. `dish_type` is not present in the source files, so the checker reports it as unresolved. `quality_tier` must be blank, 1, 2, or 3; a product with a tier also needs `tier_review_status` (`draft_ai` or `reviewed`). Draft tiers are reported as one `WARNING`, and a blank tier is never used as an upgrade. Leave out products a store does not sell; a row with a blank price is incomplete. The checker reports a canonical ingredient only when it has no eligible product at any allowed store. A priced row with missing or ambiguous pack data remains incomplete. No source value is repaired or rewritten.

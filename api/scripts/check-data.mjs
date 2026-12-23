@@ -26,7 +26,7 @@ const TABLES = {
     required: ['variant_id', 'line_no', 'ingredient_name', 'quantity', 'unit', 'is_basic_seasoning', 'review_status'],
   },
   [PRICE_FILE]: {
-    headers: ['store', 'ingredient_name', 'product_name', 'brand', 'pack_qty', 'pack_unit', 'pack_count', 'sold_by_weight', 'price', 'is_promo', 'in_stock', 'match', 'product_url', 'collected_date', 'collected_by', 'note'],
+    headers: ['store', 'ingredient_name', 'product_name', 'brand', 'pack_qty', 'pack_unit', 'pack_count', 'sold_by_weight', 'price', 'is_promo', 'in_stock', 'match', 'product_url', 'collected_date', 'collected_by', 'note', 'quality_tier', 'tier_review_status'],
     required: ['store', 'ingredient_name'],
   },
 };
@@ -303,6 +303,16 @@ function validateProduct(product, ingredientsByName, eligibleByIngredient, eligi
     }
   }
 
+  // A blank tier is allowed: the product can be bought but is never used as an upgrade.
+  if (!['', '1', '2', '3'].includes(product.quality_tier)) {
+    addProductIssue(errors, product, 'quality_tier must be blank, 1, 2, or 3');
+    eligible = false;
+  }
+  if (!['', 'draft_ai', 'reviewed'].includes(product.tier_review_status) || (product.quality_tier !== '' && product.tier_review_status === '')) {
+    addProductIssue(errors, product, 'tier_review_status must be draft_ai or reviewed when quality_tier is set');
+    eligible = false;
+  }
+
   if (!STORES.includes(product.store)) {
     addProductIssue(errors, product, `Store must be one of ${STORES.join(', ')}`);
     eligible = false;
@@ -515,7 +525,11 @@ export function validateData(csvFiles, { reviewChecklistText } = {}) {
   if (ingredients.length > 100) addIssue(errors, 'ingredients.csv', null, 'There must be no more than 100 ingredients');
 
   addIssue(incomplete, 'menus.csv', 1, 'The source has no dish_type field; savory or sweet values are unresolved');
-  addIssue(incomplete, PRICE_FILE, 1, 'The source has no quality_tier field; the quality scale is unresolved');
+  const draftTiers = eligibleProducts.filter((product) => product.tier_review_status === 'draft_ai').length;
+  if (draftTiers > 0) addIssue(warnings, PRICE_FILE, null, `${draftTiers} products use a draft_ai quality_tier; these tiers are not confirmed as reviewed`);
+  const missingTiers = eligibleProducts.filter((product) => product.quality_tier === '' && product.tier_review_status === ''
+    && ingredientsByName.get(product.ingredient_name).is_basic_seasoning === '0').length;
+  if (missingTiers > 0) addIssue(incomplete, PRICE_FILE, null, `${missingTiers} products have no quality_tier and are never used as an upgrade`);
 
   const declaredReviewedRows = recipes.filter((recipe) => recipe.review_status === 'reviewed').length;
   if (declaredReviewedRows > 0) {

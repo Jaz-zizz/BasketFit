@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned, modeNote } from './format.mjs';
 
 const menus = [
   { name: 'ลาบหมู', cuisine: 'thai', aliases: [], priceComplete: false },
@@ -74,4 +74,12 @@ test('filters by part of a name or alias and by cuisine, priced menus first', ()
   assert.deepEqual(names({ query: 'CHICKEN' }), ['ข้าวมันไก่']);
   assert.deepEqual(names({ cuisine: 'international' }), ['พิซซ่า']);
   assert.deepEqual(names({ query: 'ไม่มี' }), []);
+});
+
+test('the mode note explains why a list did or did not change', () => {
+  const items = [{ upgraded: true }, { upgraded: false }];
+  assert.equal(modeNote('cheapest', items, false), 'เลือกชุดที่จ่ายน้อยที่สุด');
+  assert.equal(modeNote('best', items, false), 'อัปเกรด 1 อย่างโดยไม่เกินงบ');
+  assert.equal(modeNote('best', [{ upgraded: false }], false), 'งบนี้ยังไม่มีของที่อัปเกรดได้');
+  assert.equal(modeNote('best', [{ upgraded: false }], true), 'งบยังไม่พอชุดที่ถูกที่สุด จึงยังอัปเกรดไม่ได้');
 });
