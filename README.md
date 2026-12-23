@@ -19,7 +19,7 @@ Backlog หลักคือ `docs/BasketFit_Sprint_Plan_v4.xlsx`. ข้อม
 
 - Sprint 1: D1, check-data, Spike ราคา, เลือกเมนู, งบ, จำนวนจาน และคำนวณจำนวนแพ็ก
 - Sprint 2: เลือกร้านที่ถูกที่สุด, tier ตามงบ, ยอดรวม, รายการที่มีแล้ว และของเหลือ
-- Sprint 3: อัปเดตราคาตามรอบเฉพาะร้านที่ Spike อนุมัติ, เตือนราคาเก่า, มือถือ และ UAT
+- Sprint 3: อัปเดตราคาด้วยมือทุก 2 สัปดาห์, เตือนราคาเก่า, มือถือ และ UAT
 
 ให้ดู `docs/BasketFit_Sprint_Plan_v4.xlsx` สำหรับ backlog และ test cases ฉบับเต็ม และดู `AGENTS.md` สำหรับกติกา repo
 
@@ -31,7 +31,7 @@ api/                  Worker, D1, schema และ scripts
   src/                Worker API
 data/                 CSV ต้นฉบับที่ทีมข้อมูลเป็นเจ้าของ
   raw/                ไฟล์ราคาแยกตามร้าน
-scraper/              เอกสาร Spike และงาน Sprint 3 หลัง Go เท่านั้น
+scraper/              พักไว้ (เก็บราคาด้วยมือ)
 web/                  หน้าเว็บ
 .github/              PR template และ workflow เมื่อถึง Sprint 3
   workflows/
