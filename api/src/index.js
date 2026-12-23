@@ -25,6 +25,10 @@ function parseBudgetSatang(value) {
   return Number.isSafeInteger(satang) && satang > 0 ? satang : null;
 }
 
+function invalidBudget() {
+  return errorResponse(400, 'INVALID_BUDGET', 'กรุณากรอกจำนวนเงินมากกว่า 0 และมีทศนิยมไม่เกิน 2 ตำแหน่ง');
+}
+
 async function loadMenu(db, menuId) {
   const [menus, variants, recipeItems, products] = await db.batch([
     db.prepare('SELECT menu_id, name FROM menus WHERE menu_id = ?').bind(menuId),
@@ -94,9 +98,7 @@ async function getShoppingList(url, db) {
   if (!ID_PATTERN.test(menuId)) return errorResponse(400, 'INVALID_MENU_ID', 'กรุณาเลือกเมนู');
   if (variantId !== null && !ID_PATTERN.test(variantId)) return errorResponse(400, 'INVALID_VARIANT_ID', 'วิธีทำที่เลือกไม่ถูกต้อง');
   const budgetSatang = parseBudgetSatang(url.searchParams.get('budget'));
-  if (budgetSatang === null) {
-    return errorResponse(400, 'INVALID_BUDGET', 'กรุณากรอกจำนวนเงินมากกว่า 0 และมีทศนิยมไม่เกิน 2 ตำแหน่ง');
-  }
+  if (budgetSatang === null) return invalidBudget();
   const owned = new Set(url.searchParams.getAll('owned'));
   if (owned.size > MAX_OWNED || [...owned].some((name) => name === '' || name.length > MAX_OWNED_LENGTH)) {
     return errorResponse(400, 'INVALID_OWNED', 'รายการของที่มีแล้วไม่ถูกต้อง');
@@ -138,6 +140,40 @@ async function getShoppingList(url, db) {
   });
 }
 
+// Picks one fully priced menu whose cheapest set fits the budget, avoiding the excluded menu when another fits.
+async function getRandomMenu(url, db) {
+  const budgetSatang = parseBudgetSatang(url.searchParams.get('budget'));
+  if (budgetSatang === null) return invalidBudget();
+  const exclude = url.searchParams.get('exclude');
+  if (exclude !== null && !ID_PATTERN.test(exclude)) return errorResponse(400, 'INVALID_MENU_ID', 'เมนูไม่ถูกต้อง');
+
+  const [menus, recipeItems, products] = await db.batch([
+    db.prepare('SELECT menu_id, name FROM menus ORDER BY menu_id'),
+    db.prepare(`SELECT v.menu_id, r.variant_id, r.ingredient_name, r.quantity, r.unit, r.is_basic_seasoning
+      FROM recipe_items r JOIN variants v ON v.variant_id = r.variant_id`),
+    db.prepare('SELECT ingredient_name, store, pack_quantity, pack_unit, price_satang, product_url FROM products'),
+  ]);
+  const productsByIngredient = Map.groupBy(products.results, (product) => product.ingredient_name);
+  const cheapestByMenu = new Map();
+  for (const items of Map.groupBy(recipeItems.results, (item) => item.variant_id).values()) {
+    const names = new Set(items.map((item) => item.ingredient_name));
+    const { totalSatang } = buildShoppingList(items, [...names].flatMap((name) => productsByIngredient.get(name) ?? []));
+    const menuId = items[0].menu_id;
+    if (totalSatang !== null) cheapestByMenu.set(menuId, Math.min(totalSatang, cheapestByMenu.get(menuId) ?? Infinity));
+  }
+
+  const matches = menus.results.filter(({ menu_id }) => cheapestByMenu.get(menu_id) <= budgetSatang);
+  const others = matches.filter(({ menu_id }) => menu_id !== exclude);
+  const pool = others.length > 0 ? others : matches;
+  const menu = pool[Math.floor(Math.random() * pool.length)];
+  return json({
+    menu: menu ? { menuId: menu.menu_id, name: menu.name } : null,
+    matchCount: matches.length,
+    // The smallest budget that gives any menu, so the page can say how much is needed.
+    minimumBudgetSatang: cheapestByMenu.size > 0 ? Math.min(...cheapestByMenu.values()) : null,
+  }, 200, { 'Cache-Control': 'no-store' });
+}
+
 // The client only names a product; every stored value is copied from products, so no user text is saved.
 async function postPriceReport(url, db, request) {
   const invalid = () => errorResponse(400, 'INVALID_REPORT', 'ข้อมูลที่แจ้งไม่ถูกต้อง');
@@ -170,6 +206,7 @@ async function postPriceReport(url, db, request) {
 const ROUTES = {
   '/api/menus': { method: 'GET', handle: (url, db) => getMenus(db) },
   '/api/shopping-list': { method: 'GET', handle: getShoppingList },
+  '/api/random-menu': { method: 'GET', handle: getRandomMenu },
   '/api/price-reports': { method: 'POST', handle: postPriceReport },
 };
 

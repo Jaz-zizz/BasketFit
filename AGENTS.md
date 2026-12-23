@@ -75,7 +75,7 @@ BasketFit/
 ├─ .github/workflows/     ← ยังไม่ใช้
 └─ web/                   ← frontend
 
-หมายเหตุ: `data/` เป็น source of truth. `check-data` อ่านไฟล์ต้นฉบับและไม่แก้ไขไฟล์. `api/` มี endpoint `GET /api/menus` `GET /api/shopping-list` และ `POST /api/price-reports` (ยังไม่ deploy). seed ใช้ทดสอบใน D1 ในเครื่องเท่านั้น.
+หมายเหตุ: `data/` เป็น source of truth. `check-data` อ่านไฟล์ต้นฉบับและไม่แก้ไขไฟล์. `api/` มี endpoint `GET /api/menus` `GET /api/shopping-list`, `GET /api/random-menu` และ `POST /api/price-reports` (ยังไม่ deploy). seed ใช้ทดสอบใน D1 ในเครื่องเท่านั้น.
 6. คำสั่งที่ใช้บ่อย (รันใน api/)
 คำสั่ง	ใช้เมื่อ	ต้องถามคนก่อนไหม
 npm install	ครั้งแรก	ไม่

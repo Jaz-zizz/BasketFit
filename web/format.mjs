@@ -87,3 +87,11 @@ export function todayInThailand(now = Date.now()) {
 export function isStalePrice(collectedDate, today) {
   return (Date.parse(today) - Date.parse(collectedDate)) / DAY_MS > PRICE_MAX_AGE_DAYS;
 }
+
+export function randomNote({ menu, matchCount, minimumBudgetSatang }) {
+  if (!menu) {
+    return minimumBudgetSatang === null ? 'ยังไม่มีเมนูที่ราคาครบ'
+      : `งบนี้ยังไม่พอสำหรับเมนูไหน เพิ่มงบเป็นอย่างน้อย ${formatBaht(minimumBudgetSatang)}`;
+  }
+  return matchCount === 1 ? `ได้ ${menu.name} (งบนี้มีเมนูเดียว)` : `ได้ ${menu.name} จาก ${matchCount} เมนูที่อยู่ในงบ กดสุ่มใหม่ได้`;
+}

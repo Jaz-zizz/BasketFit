@@ -197,6 +197,18 @@ button {
   color: #fff;
 }
 
+.random {
+  margin-top: 16px;
+}
+
+.random button {
+  width: 100%;
+}
+
+.random .price-note:not(:empty) {
+  margin-top: 8px;
+}
+
 .mode {
   margin-top: 0;
 }

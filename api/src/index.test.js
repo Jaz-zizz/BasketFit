@@ -176,3 +176,35 @@ test('rejects unusable reports without saving them', async () => {
   assert.equal((await report(target, { method: 'GET' })).status, 405);
   assert.equal(db.prepare('SELECT count(*) AS n FROM price_reports').get().n, before);
 });
+
+const random = (query) => call(query, { path: '/api/random-menu' });
+
+test('TC-40: random menus fit the budget, are fully priced, and never repeat the excluded menu', async (t) => {
+  // T03 has no full price; T01 costs 60 baht; T02, T04, and T05 cost 35 baht; T06 costs 20 baht.
+  for (const [budget, expected] of [['100', ['T01', 'T02', 'T04', 'T05', 'T06']], ['60', ['T01', 'T02', 'T04', 'T05', 'T06']], ['59.99', ['T02', 'T04', 'T05', 'T06']], ['20', ['T06']]]) {
+    const seen = [];
+    for (let step = 0; step < expected.length; step += 1) {
+      const mock = t.mock.method(Math, 'random', () => (step + 0.5) / expected.length);
+      const { body } = await random({ budget });
+      mock.mock.restore();
+      assert.equal(body.matchCount, expected.length);
+      seen.push(body.menu.menuId);
+    }
+    assert.deepEqual(seen, expected);
+  }
+  let previous = 'T06';
+  for (let i = 0; i < 50; i += 1) {
+    const { menuId } = (await random({ budget: '35', exclude: previous })).body.menu;
+    assert.notEqual(menuId, previous);
+    previous = menuId;
+  }
+  assert.equal((await random({ budget: '20', exclude: 'T06' })).body.menu.menuId, 'T06', 'the only match may repeat');
+});
+
+test('TC-41: a budget below every menu returns no menu and the smallest budget needed', async () => {
+  const { status, body } = await random({ budget: '19.99' });
+  assert.equal(status, 200);
+  assert.deepEqual(body, { menu: null, matchCount: 0, minimumBudgetSatang: 2000 });
+  assert.equal((await random({ budget: '0' })).body.error.code, 'INVALID_BUDGET');
+  assert.equal((await random({ budget: '100', exclude: "x' OR 1" })).body.error.code, 'INVALID_MENU_ID');
+});

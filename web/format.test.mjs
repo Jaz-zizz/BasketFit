@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned, modeNote, isStalePrice, todayInThailand } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned, modeNote, isStalePrice, todayInThailand, randomNote } from './format.mjs';
 
 const menus = [
   { name: 'ลาบหมู', cuisine: 'thai', aliases: [], priceComplete: false },
@@ -95,4 +95,12 @@ test('a price is stale only after more than 14 days', () => {
 test('today is the day in Thailand', () => {
   assert.equal(todayInThailand(Date.parse('2026-12-29T16:59:59Z')), '2026-12-29');
   assert.equal(todayInThailand(Date.parse('2026-12-29T17:00:00Z')), '2026-12-30');
+});
+
+test('the random note names the menu or says how much budget is needed', () => {
+  const menu = { menuId: 'T01', name: 'ราดหน้าหมู' };
+  assert.equal(randomNote({ menu, matchCount: 6, minimumBudgetSatang: 15600 }), 'ได้ ราดหน้าหมู จาก 6 เมนูที่อยู่ในงบ กดสุ่มใหม่ได้');
+  assert.equal(randomNote({ menu, matchCount: 1, minimumBudgetSatang: 15600 }), 'ได้ ราดหน้าหมู (งบนี้มีเมนูเดียว)');
+  assert.equal(randomNote({ menu: null, matchCount: 0, minimumBudgetSatang: 15600 }), 'งบนี้ยังไม่พอสำหรับเมนูไหน เพิ่มงบเป็นอย่างน้อย 156 บาท');
+  assert.equal(randomNote({ menu: null, matchCount: 0, minimumBudgetSatang: null }), 'ยังไม่มีเมนูที่ราคาครบ');
 });
