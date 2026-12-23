@@ -1,7 +1,8 @@
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, modeNote, notableLeftovers, splitOwned } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, splitOwned, todayInThailand } from './format.mjs';
 
 const NETWORK_ERROR = 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง';
 const RECALCULATE_DELAY_MS = 250;
+const STALE_PRICE_TEXT = 'ราคาอาจไม่เป็นปัจจุบัน';
 const REPORT_TEXT = {
   none: 'แจ้งราคาไม่ตรง', sending: 'กำลังแจ้ง…', sent: 'แจ้งแล้ว ขอบคุณ', failed: 'แจ้งไม่สำเร็จ กดเพื่อลองใหม่',
 };
@@ -156,6 +157,7 @@ function shoppingItem(item) {
       externalLink(`ดูสินค้าที่ ${item.store}`, item.productUrl),
       ` · ราคา ณ วันที่ ${formatDate(item.collectedDate)}`,
     ]),
+    ...(isStalePrice(item.collectedDate, todayInThailand()) ? [element('span', { text: STALE_PRICE_TEXT, className: 'stale' })] : []),
     element('div', { className: 'item-actions' }, [ownedCheckbox(item, false), reportButton(item)]),
   ]);
 }
@@ -170,7 +172,7 @@ function storeGroup({ store, url, items, subtotalSatang }) {
   ]);
 }
 
-function renderTotal(totalSatang, budgetSatang) {
+function renderTotal(totalSatang, budgetSatang, toBuy) {
   const { overBudget, message } = compareWithBudget(totalSatang, budgetSatang);
   const nodes = [
     element('strong', { text: message, className: 'verdict' }),
@@ -180,6 +182,9 @@ function renderTotal(totalSatang, budgetSatang) {
     ]),
     element('p', { text: 'ราคาจากเว็บไซต์ร้าน อาจต่างจากราคาหน้าร้าน', className: 'price-note' }),
   ];
+  const today = todayInThailand();
+  const staleCount = toBuy.filter(({ collectedDate }) => isStalePrice(collectedDate, today)).length;
+  if (staleCount > 0) nodes.push(element('span', { text: `${STALE_PRICE_TEXT} ${staleCount} อย่าง`, className: 'stale' }));
   if (overBudget) nodes.push(element('p', { text: 'เพิ่มงบ เปลี่ยนเมนู หรือติ๊กของที่มีแล้วออก', className: 'price-note' }));
   $('list-total').classList.toggle('over', overBudget);
   $('list-total').replaceChildren(...nodes);
@@ -188,7 +193,7 @@ function renderTotal(totalSatang, budgetSatang) {
 function renderList(list) {
   const variant = list.variants.find(({ variantId }) => variantId === list.variantId);
   const { toBuy, owned, totalSatang } = splitOwned(list.items, state.owned);
-  renderTotal(totalSatang, list.budgetSatang);
+  renderTotal(totalSatang, list.budgetSatang, toBuy);
   $('mode-note').textContent = modeNote(list.mode, toBuy, totalSatang > list.budgetSatang);
   const groups = groupByStore(toBuy);
   const nodes = groups.map(storeGroup);
