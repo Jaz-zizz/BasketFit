@@ -5,6 +5,12 @@ export function formatBaht(satang) {
   return `${(satang / 100).toLocaleString('th-TH', { minimumFractionDigits: digits, maximumFractionDigits: digits })} บาท`;
 }
 
+export function compareWithBudget(totalSatang, budgetSatang) {
+  const difference = budgetSatang - totalSatang;
+  if (difference < 0) return { overBudget: true, message: `เกินงบ ${formatBaht(-difference)}` };
+  return { overBudget: false, message: difference === 0 ? 'พอดีงบ' : `เหลืองบ ${formatBaht(difference)}` };
+}
+
 export function formatDate(isoDate) {
   return DATE_FORMAT.format(new Date(`${isoDate}T00:00:00Z`));
 }

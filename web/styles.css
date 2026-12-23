@@ -280,14 +280,34 @@ button {
   font-weight: 650;
 }
 
+.list-total {
+  padding: 16px;
+  border: 1px solid #b7e2c9;
+  border-radius: 12px;
+  background: #eef7f0;
+}
+
+.list-total.over {
+  border-color: #b42318;
+  background: #fdecea;
+}
+
+.verdict {
+  color: #176b45;
+  font-size: 1.4rem;
+}
+
+.over .verdict {
+  color: #b42318;
+}
+
 .total {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 16px;
-  margin: 18px 0 0;
-  font-size: 1.25rem;
-  font-weight: 750;
+  margin: 6px 0 0;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
