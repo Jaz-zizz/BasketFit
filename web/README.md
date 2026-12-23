@@ -1,5 +1,11 @@
 # Web app
 
-หน้าเว็บจะรองรับการค้นหาและเลือกเมนูหนึ่งรายการ การตั้งงบ จำนวนจาน และผลรายการซื้อ
+Sprint 1 #4 adds budget entry and validation with vanilla HTML/CSS/JavaScript. The field preserves the exact text entered and emits `basketfit:budgetchange` with the amount in satang only after valid input. Invalid values keep the last valid budget and do not request recalculation.
 
-พัฒนาตามลำดับ Sprint และเน้นมือถือก่อนตาม `AGENTS.md` ขณะนี้ยังไม่มีหน้าเว็บหรือข้อมูลราคาให้แสดง
+The shopping-list calculation will be connected after the approved menu/product data and the list engine are available. No framework or dependency is used.
+
+Run the behavior tests from this directory with:
+
+```sh
+node --test budget.test.mjs
+```
