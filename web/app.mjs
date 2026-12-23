@@ -95,12 +95,11 @@ function ownedCheckbox(item, checked) {
   const input = element('input', { type: 'checkbox', 'aria-label': `มี${item.ingredientName}แล้ว ไม่ต้องซื้อ` });
   input.checked = checked;
   input.addEventListener('change', () => {
-    const position = [...document.querySelectorAll('.owned-check input')].indexOf(input);
     if (input.checked) state.owned.add(item.ingredientName);
     else state.owned.delete(item.ingredientName);
     renderList(state.list);
-    // The row was rebuilt, so keep keyboard focus near where it was.
-    document.querySelectorAll('.owned-check input')[position]?.focus({ preventScroll: true });
+    // Freed budget can only change the choice when products have quality tiers.
+    if (state.list.items.some(({ qualityTier }) => qualityTier !== null)) updateList();
   });
   return element('label', { className: 'owned-check' }, [
     input,
@@ -113,6 +112,7 @@ function shoppingItem(item) {
     element('strong', { text: `${item.ingredientName} (ใช้ ${formatQuantity(item.neededQuantity, item.unit)})` }),
     element('span', { text: formatBaht(item.costSatang), className: 'price' }),
     element('span', { text: formatProduct(item), className: 'detail' }),
+    ...(item.upgraded ? [element('span', { text: 'อัปเกรดเป็นของที่ดีกว่าในงบ', className: 'upgraded' })] : []),
     element('span', {
       text: `ซื้อ ${item.packs} แพ็ก (แพ็กละ ${formatQuantity(item.packQuantity, item.unit)} ราคา ${formatBaht(item.packPriceSatang)})`,
       className: 'detail',
@@ -183,7 +183,10 @@ function renderList(list) {
       }),
     );
   }
+  // The rows are rebuilt, so keep keyboard focus near where it was.
+  const focused = [...document.querySelectorAll('.owned-check input')].indexOf(document.activeElement);
   $('list-items').replaceChildren(...nodes);
+  if (focused >= 0) document.querySelectorAll('.owned-check input')[focused]?.focus({ preventScroll: true });
   $('list-result').hidden = false;
   $('list-status').textContent = toBuy.length === 0 ? 'ไม่ต้องซื้ออะไรเพิ่ม'
     : `ต้องซื้อ ${toBuy.length} อย่าง จาก ${groups.length} ร้าน สำหรับ 1 จาน`;
@@ -208,6 +211,11 @@ async function loadList() {
   $('list-status').textContent = 'กำลังคำนวณ…';
   try {
     const query = new URLSearchParams({ menu_id: state.menu.menuId, budget: state.rawBudget });
+    if (state.owned.size > 0) {
+      // Keep the variant the shopper ticked items in.
+      query.set('variant_id', state.list.variantId);
+      for (const name of state.owned) query.append('owned', name);
+    }
     const list = await getJson(`/api/shopping-list?${query}`, request.signal);
     if (request.signal.aborted) return;
     state.list = list;

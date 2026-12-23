@@ -1,6 +1,9 @@
 import { buildShoppingList } from './shopping-list.js';
 
 const ID_PATTERN = /^[A-Za-z0-9-]{1,20}$/;
+// A menu has at most 10 main ingredients; the longest name is far below 100 characters.
+const MAX_OWNED = 20;
+const MAX_OWNED_LENGTH = 100;
 const BUDGET_PATTERN = /^\d+(?:\.\d{1,2})?$/;
 
 function json(body, status = 200, headers = {}) {
@@ -26,7 +29,7 @@ async function loadMenu(db, menuId) {
     db.prepare(`SELECT r.variant_id, r.ingredient_name, r.quantity, r.unit, r.is_basic_seasoning
       FROM recipe_items r JOIN variants v ON v.variant_id = r.variant_id
       WHERE v.menu_id = ? ORDER BY r.variant_id, r.line_no`).bind(menuId),
-    db.prepare(`SELECT ingredient_name, store, product_name, brand, pack_quantity, pack_unit, price_satang, collected_date, product_url
+    db.prepare(`SELECT ingredient_name, store, product_name, brand, pack_quantity, pack_unit, price_satang, collected_date, product_url, quality_tier
       FROM products WHERE ingredient_name IN (
         SELECT r.ingredient_name FROM recipe_items r JOIN variants v ON v.variant_id = r.variant_id WHERE v.menu_id = ?
       )`).bind(menuId),
@@ -71,6 +74,7 @@ function toResponseItem({ product, ...item }) {
     packPriceSatang: product.price_satang,
     collectedDate: product.collected_date,
     productUrl: product.product_url,
+    qualityTier: product.quality_tier,
   };
 }
 
@@ -90,13 +94,17 @@ async function getShoppingList(url, db) {
   if (budgetSatang === null) {
     return errorResponse(400, 'INVALID_BUDGET', 'กรุณากรอกจำนวนเงินมากกว่า 0 และมีทศนิยมไม่เกิน 2 ตำแหน่ง');
   }
+  const owned = new Set(url.searchParams.getAll('owned'));
+  if (owned.size > MAX_OWNED || [...owned].some((name) => name === '' || name.length > MAX_OWNED_LENGTH)) {
+    return errorResponse(400, 'INVALID_OWNED', 'รายการของที่มีแล้วไม่ถูกต้อง');
+  }
 
   const { menu, variants, recipeItems, products } = await loadMenu(db, menuId);
   if (!menu) return errorResponse(404, 'MENU_NOT_FOUND', 'ไม่พบเมนู');
 
   const options = variants.map((variant) => ({
     variant,
-    list: buildShoppingList(recipeItems.filter((item) => item.variant_id === variant.variant_id), products),
+    list: buildShoppingList(recipeItems.filter((item) => item.variant_id === variant.variant_id), products, { owned }),
   }));
   const selected = variantId === null
     ? cheapestOption(options)
@@ -106,6 +114,10 @@ async function getShoppingList(url, db) {
     return errorResponse(409, 'PRICE_INCOMPLETE', 'เมนูนี้ยังไม่มีราคาครบ', { missingIngredients: selected.list.missingIngredients });
   }
 
+  // The variant is chosen by its cheapest total; the budget then only improves the items in it.
+  const list = buildShoppingList(
+    recipeItems.filter((item) => item.variant_id === selected.variant.variant_id), products, { budgetSatang, owned },
+  );
   return json({
     menu: { menuId: menu.menu_id, name: menu.name },
     variantId: selected.variant.variant_id,
@@ -113,9 +125,9 @@ async function getShoppingList(url, db) {
       variantId: variant.variant_id, type: variant.variant_type, name: variant.variant_name, priceComplete: list.complete,
     })),
     budgetSatang,
-    totalSatang: selected.list.totalSatang,
-    items: selected.list.items.map(toResponseItem),
-    pantryItems: selected.list.pantryItems,
+    totalSatang: list.totalSatang,
+    items: list.items.map(toResponseItem),
+    pantryItems: list.pantryItems,
   });
 }
 

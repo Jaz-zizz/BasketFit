@@ -79,3 +79,61 @@ test('rejects invalid quantities, prices, and mixed units', () => {
   assert.throws(() => buildShoppingList([recipe('A', 1)], [product('A', 0, 100)]), RangeError);
   assert.throws(() => buildShoppingList([recipe('A', 1), recipe('A', 1, { unit: 'มล.' })], []), /more than one unit/);
 });
+
+const tiered = (name, price, quality_tier) => product(name, 100, price, { quality_tier, product_url: `https://www.lotuss.com/${name}-${price}` });
+const need = (...names) => names.map((name) => recipe(name, 100));
+const picks = ({ items }) => items.map(({ product: { price_satang }, upgraded }) => [price_satang, upgraded]);
+
+test('TC-21, TC-22: a small budget gets the cheapest set and a larger one gets better products', () => {
+  const products = [tiered('A', 1000, 1), tiered('A', 1500, 2), tiered('A', 3000, 3), tiered('B', 1000, 1), tiered('B', 1200, 2)];
+  const list = (budgetSatang) => buildShoppingList(need('A', 'B'), products, { budgetSatang });
+  assert.deepEqual(picks(list(2000)), [[1000, false], [1000, false]]);
+  assert.deepEqual(picks(list(2200)), [[1000, false], [1200, true]]);
+  assert.deepEqual(picks(list(4199)), [[1500, true], [1200, true]]);
+  assert.deepEqual(picks(list(4200)), [[3000, true], [1200, true]]);
+  assert.equal(list(4200).totalSatang, 4200);
+});
+
+test('over budget returns the cheapest set, not a partial or upgraded one', () => {
+  const list = buildShoppingList(need('A', 'B'), [tiered('A', 1000, 1), tiered('A', 1100, 3), tiered('B', 1000, 1)], { budgetSatang: 1999 });
+  assert.deepEqual(picks(list), [[1000, false], [1000, false]]);
+  assert.equal(list.totalSatang, 2000);
+});
+
+test('products without a tier are never upgraded', () => {
+  const list = buildShoppingList(need('A', 'B'), [tiered('A', 1000, null), tiered('A', 1100, 3), tiered('B', 1000, 1), tiered('B', 1100, null)], { budgetSatang: 99999 });
+  assert.deepEqual(picks(list), [[1000, false], [1000, false]]);
+});
+
+test('TC-27: an owned item leaves the total and its share of the budget upgrades another', () => {
+  const products = [tiered('A', 1000, 1), tiered('B', 1000, 1), tiered('B', 1900, 3)];
+  const list = buildShoppingList(need('A', 'B'), products, { budgetSatang: 2000, owned: new Set(['A']) });
+  assert.deepEqual(picks(list), [[1000, false], [1900, true]]);
+  assert.equal(list.totalSatang, 1900);
+  assert.equal(buildShoppingList(need('A'), products, { budgetSatang: 1, owned: new Set(['A']) }).totalSatang, 0);
+});
+
+test('matches an exhaustive search and does not depend on product order', () => {
+  let seed = 7;
+  const random = (max) => { seed = (seed * 48271) % 2147483647; return seed % max; };
+  for (let round = 0; round < 300; round += 1) {
+    const names = ['A', 'B', 'C', 'D', 'E'].slice(0, 1 + random(5));
+    const products = names.flatMap((name) => [1, 2, 3].slice(0, 1 + random(3)).map((_, index) => tiered(name, 500 + index + random(20) * 100, 1 + random(3))));
+    const budgetSatang = 1000 + random(9000);
+    const list = buildShoppingList(need(...names), products, { budgetSatang });
+    let best = null;
+    let sets = [[]];
+    for (const name of names) sets = sets.flatMap((set) => products.filter((p) => p.ingredient_name === name).map((p) => [...set, p]));
+    for (const set of sets) {
+      const cost = set.reduce((sum, p) => sum + p.price_satang, 0);
+      const score = set.reduce((sum, p) => sum + p.quality_tier, 0);
+      if (cost <= budgetSatang && (!best || score > best.score || (score === best.score && cost < best.cost))) best = { score, cost };
+    }
+    if (best) {
+      assert.deepEqual({ score: list.items.reduce((sum, item) => sum + item.product.quality_tier, 0), cost: list.totalSatang }, best);
+    } else {
+      assert.ok(list.totalSatang > budgetSatang && list.items.every(({ upgraded }) => !upgraded));
+    }
+    assert.deepEqual(buildShoppingList(need(...names), [...products].reverse(), { budgetSatang }), list);
+  }
+});
