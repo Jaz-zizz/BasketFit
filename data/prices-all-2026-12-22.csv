@@ -91,7 +91,7 @@ Big C,แผ่นแป้งเกี๊ยว,วี อาร์ เฟร�
 Big C,แฮม,ซีพี แฮมหมู 200 ก.,ซีพี,200,ก.,1,,139,,,exact,https://www.bigc.co.th/category/ham-salami,2026-12-16,นางฟ้า,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
 Big C,โคชูจัง,ชองจองวอน ซุนชาง โกชูจัง น้ำจิ้มพริกเกาหลี 500 ก.,ชองจองวอน,500,ก.,1,,155,,,exact,https://www.bigc.co.th/product/chungjungwon-sunchang-gochujand-korean-red-pepper-paste-500-g.4163424,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 Big C,ใบกะเพรา,ใบกะเพรา,-,1,ก.,1,1,110.00,,,exact,https://www.bigc.co.th/product/holy-basil-0251611.80749,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
-Big C,ใบมะกรูด,ใบมะกรูด 30 ก.,ใบมะกรูด 30,30,ก.,1,,17.00,,,exact,https://www.bigc.co.th/product/kaffir-lime-leaf-30-g.83738,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ใบมะกรูด,ใบมะกรูด 30 ก.,ใบมะกรูด 30,15,ใบ,1,,17.00,,,exact,https://www.bigc.co.th/product/kaffir-lime-leaf-30-g.83738,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet) | 30 ก. ประมาณ 15 ใบ (คิดเผื่อ 2 ก./ใบ ยังไม่ได้นับจริง)
 Big C,ใบเตย,เบสท์ โอเดอร์ กลิ่นใบเตย 30 มล.,เบสท์ โอเดอร์,30,มล.,1,,19.00,,,substitute,https://www.bigc.co.th/product/best-odour-pandan-flavor-30-ml.70313,2026-12-19,นางฟ้า,กลิ่นสังเคราะห์ — PO ยืนยันใช้ได้
 Big C,ไข่ไก่,วี อาร์ เฟร็ช ไข่ไก่คละขนาด เบอร์ 2+3 แพ็ค 10,วี อาร์,1,ก.,1,1,55.00,,,exact,https://www.bigc.co.th/product/we-are-fresh-eggs-assorted-sizes-no-2-3-pack-10.3702659,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
 Big C,ไส้กรอก,ซูเปอร์เชฟ ไส้กรอกไก่หนังกรอบ 500 ก.,ซูเปอร์เชฟ,500,ก.,1,,78,,,exact,https://www.bigc.co.th/category/sausage,2026-12-16,นางฟ้า,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
@@ -186,7 +186,7 @@ Lotus's,แผ่นแป้งเกี๊ยว,เอิร์ธอี แ�
 Lotus's,แฮม,ซูเปอร์เชฟ แฮมหมู 500 กรัม,SUPER CHEF,500,ก.,1,,170.00,,,exact,https://shopping.lotuss.com/th/product/spc-pork-ham-500-g-73764035,2026-12-16,นางฟ้า,ราคาโปรโมชั่น ปกติ ฿193.00
 Lotus's,โคชูจัง,โคชูจัง,ซูอิน,170,ก.,1,,69.00,,,exact,https://www.lotuss.com/th/product/sooin-sunchang-taeyangcho-gochujang-170g-51550077,2026-12-15,นางฟ้า,
 Lotus's,ใบกะเพรา,ใบกะเพรา,ไม่ระบุยี่ห้อ,100,ก.,1,,29.00,,,exact,https://www.lotuss.com/th/product/75673038,2026-12-15,นางฟ้า,
-Lotus's,ใบมะกรูด,โลตัส ใบมะกรูด 20 ก.,โลตัส,20,ก.,1,,15.00,,,exact,https://www.lotuss.com/th/product/lotuss-kefir-lime-leaves-pack-21701474,2026-12-19,นางฟ้า,ราคาต่อแพ็ค
+Lotus's,ใบมะกรูด,โลตัส ใบมะกรูด 20 ก.,โลตัส,10,ใบ,1,,15.00,,,exact,https://www.lotuss.com/th/product/lotuss-kefir-lime-leaves-pack-21701474,2026-12-19,นางฟ้า,ราคาต่อแพ็ค | 20 ก. ประมาณ 10 ใบ (คิดเผื่อ 2 ก./ใบ ยังไม่ได้นับจริง)
 Lotus's,ใบเตย,เบสท์โอเดอร์ ใบเตย 30 มล.,เบสท์โอเดอร์,30,มล.,1,,20.00,,,substitute,https://www.lotuss.com/th/product/best-odour-pandan-flavour-artificial-flavouring-agent-30ml-1459007,2026-12-21,นางฟ้า,PO ยืนยัน 21 ธ.ค.: ใช้กลิ่นใบเตยสังเคราะห์ได้
 Lotus's,ไข่ไก่,ไข่ไก่,ซีพี ซีเล็คชั่น,10,ฟอง,1,,67.00,,,exact,https://www.lotuss.com/th/smartx/product/51463785,2026-12-15,นางฟ้า,
 Lotus's,ไส้กรอก,ไส้กรอก,ซูเปอร์เชฟ,500,ก.,1,,82.00,,,exact,https://www.lotuss.com/th/product/75657357,2026-12-15,นางฟ้า,
@@ -197,7 +197,7 @@ Tops,กิมจิ,มายช้อยส์กิมจิ 150กรัม,
 Tops,กุ้งแช่แข็ง,มารีนพลัสเนื้อกุ้งขาวดิบแช่แข็ง 80กรัม,มารีนพลัส,80,ก.,1,,79,,,exact,https://www.tops.co.th/th/marine-plus-frozen-raw-vannamei-white-shrimp-tail-off-80g-8853474094097,2026-12-16,นางฟ้า,
 Tops,กุ้งแห้ง,ท็อปส์กุ้งขาวแห้ง 70กรัม,ท็อปส์,70,ก.,1,,195,,,exact,https://www.tops.co.th/th/tops-dried-white-shrimp-70g-8853474061440,2026-12-16,นางฟ้า,
 Tops,ก้อนแกงกะหรี่ญี่ปุ่น,เอสแอนด์บีเครื่องแกงกะหรี่ชนิดก้อนรสเผ็ดมาก 220กรัม,เอสแอนด์บี,220,ก.,1,,110,,,exact,https://www.tops.co.th/th/sab-golden-curry-sauce-mix-extra-hot-220g-0074880030730,2026-12-16,นางฟ้า,
-Tops,ขนมปัง,ฟาร์มเฮ้าส์ขนมปังแซนวิช 240กรัม,ฟาร์มเฮ้าส์,240,ก.,1,,21,,,exact,https://www.tops.co.th/th/farmhouse-sandwich-bread-240g-8850123110115,2026-12-16,นางฟ้า,
+Tops,ขนมปัง,ฟาร์มเฮ้าส์ขนมปังแซนวิช 240กรัม,ฟาร์มเฮ้าส์,10,แผ่น,1,,21,,,exact,https://www.tops.co.th/th/farmhouse-sandwich-bread-240g-8850123110115,2026-12-16,นางฟ้า,240 ก. = 10 แผ่น (Open Food Facts บาร์โค้ดเดียวกัน)
 Tops,ขิง,มายช้อยส์ขิงแก่เกรดพิเศษ 150กรัม,มายช้อยส์,150,ก.,1,,37,,,exact,https://www.tops.co.th/th/my-choice-old-ginger-special-150g-0000020910334,2026-12-16,นางฟ้า,
 Tops,ข่า,มายช้อยส์ข่าอ่อนเกรดพิเศษ 150กรัม,มายช้อยส์,150,ก.,1,,30,,,exact,https://www.tops.co.th/th/my-choice-young-galange-150g-0000020910297,2026-12-16,นางฟ้า,
 Tops,ข้าวหอมมะลิ,ท็อปส์ข้าวหอมมะลิ 5กก.,ท็อปส์,5000,ก.,1,,189,,,exact,https://www.tops.co.th/th/tops-hom-mali-rice-5kg-8853474014613,2026-12-16,นางฟ้า,
@@ -272,6 +272,6 @@ Tops,แผ่นแป้งเกี๊ยว,ท็อปส์แผ่น�
 Tops,แฮม,แฮมแอนด์บรีบายอนสไลซ์แฮมหมูบ่ม 9เดือน 50กรัม,แฮมแอนด์บรี,50,ก.,1,,99,,,exact,https://www.tops.co.th/th/hamabrie-bayonne-sliced-french-pork-ham-aged-9months-50g-8859883700062,2026-12-16,นางฟ้า,
 Tops,โคชูจัง,ซีเจโคชูจังซอสพริกจิ้มเกาหลี 500กรัม,ซีเจ,500,ก.,1,,129,,,exact,https://www.tops.co.th/th/cj-taeyangcho-hot-pepper-paste-500g-8801007916200,2026-12-16,นางฟ้า,
 Tops,ใบกะเพรา,ดร.ใบกระเพรา 50กรัม(C,ผักด๊อกเตอร์,50,ก.,1,,39,,,exact,https://www.tops.co.th/th/dr-holy-basil-50g-c-0000038692062,2026-12-16,นางฟ้า,"บนเว็บสะกด ""ใบกระเพรา"""
-Tops,ใบมะกรูด,มายช้อยส์ใบมะกรูดเกรดพิเศษ 30กรัม,มายช้อยส์,30,ก.,1,,20,,,exact,https://www.tops.co.th/th/my-choice-bergamot-leaves-special-30g-0000020911355,2026-12-16,นางฟ้า,
+Tops,ใบมะกรูด,มายช้อยส์ใบมะกรูดเกรดพิเศษ 30กรัม,มายช้อยส์,15,ใบ,1,,20,,,exact,https://www.tops.co.th/th/my-choice-bergamot-leaves-special-30g-0000020911355,2026-12-16,นางฟ้า,30 ก. ประมาณ 15 ใบ (คิดเผื่อ 2 ก./ใบ ยังไม่ได้นับจริง)
 Tops,ไข่ไก่,มายช้อยส์ไข่ไก่สดจากแม่ไก่ที่ไม่ถูกขังกรง แพค 10 ฟอง,มายช้อยส์,10,ฟอง,1,,69,,,exact,https://www.tops.co.th/th/my-choice-cage-free-egg-pack-10pcs-8853474064366,2026-12-16,นางฟ้า,
 Tops,ไส้กรอก,ทีจีเอ็มไส้กรอกอาราบิกิ 100กรัม,ทีจีเอ็ม,100,ก.,1,,99,,,exact,https://www.tops.co.th/th/tgm-arabiki-sausage-100g-8850826507908,2026-12-16,นางฟ้า,
