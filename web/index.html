@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="กำหนดงบประมาณสำหรับรายการซื้อ BasketFit">
-  <title>ตั้งงบประมาณ | BasketFit</title>
+  <meta name="description" content="เลือกเมนู ใส่งบ แล้วดูว่าต้องซื้ออะไร ที่ร้านไหน">
+  <title>BasketFit</title>
   <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
   <script type="module" src="./budget-page.mjs"></script>
 </head>
 <body>
@@ -14,10 +15,30 @@
       <a class="brand" href="./index.html" aria-label="BasketFit หน้าแรก">BasketFit</a>
     </header>
 
-    <section class="budget-card" aria-labelledby="page-title">
-      <p class="eyebrow">เมนูที่อยากกิน · งบที่มี</p>
-      <h1 id="page-title">ตั้งงบประมาณ</h1>
-      <p class="intro">ใส่งบที่ต้องการใช้ ระบบจะนำค่านี้ไปคำนวณรายการซื้อเมื่อข้อมูลเมนูและสินค้าเชื่อมแล้ว</p>
+    <h1>อยากกินอะไร งบเท่าไหร่</h1>
+
+    <section class="card" aria-labelledby="menu-title">
+      <h2 id="menu-title">1. เลือกเมนู</h2>
+      <div id="menu-picker">
+        <label class="visually-hidden" for="menu-search">ค้นหาเมนู</label>
+        <input id="menu-search" type="search" autocomplete="off" placeholder="ค้นหาเมนู เช่น ข้าวมันไก่">
+        <div class="filters" role="group" aria-label="ประเภทอาหาร">
+          <button type="button" data-cuisine="all" aria-pressed="true">ทั้งหมด</button>
+          <button type="button" data-cuisine="thai" aria-pressed="false">ไทย</button>
+          <button type="button" data-cuisine="international" aria-pressed="false">ต่างชาติ</button>
+        </div>
+        <p id="menu-status" class="status" role="status">กำลังโหลดเมนู…</p>
+        <button id="menu-retry" type="button" class="secondary" hidden>ลองใหม่</button>
+        <div id="menu-list"></div>
+      </div>
+      <div id="menu-selected" class="selected" hidden>
+        <strong id="menu-selected-name"></strong>
+        <button id="menu-change" type="button" class="secondary">เปลี่ยนเมนู</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="budget-title">
+      <h2 id="budget-title">2. ใส่งบ</h2>
 
       <div class="field-group">
         <label for="budget-input">งบของคุณ (บาท)</label>
@@ -43,8 +64,13 @@
         <span class="summary-label">งบที่ระบบใช้</span>
         <output id="budget-summary" for="budget-input">ยังไม่ได้ตั้งงบ</output>
       </div>
+    </section>
 
-      <p class="result-note" id="result-note">เมื่อมีเมนูและข้อมูลสินค้าแล้ว การแก้งบจะทำให้รายการซื้อคำนวณใหม่ทันที</p>
+    <section class="card" aria-labelledby="list-title">
+      <h2 id="list-title">3. ลิสต์ซื้อ</h2>
+      <p id="list-status" class="status" role="status">เลือกเมนูและใส่งบ แล้วลิสต์จะแสดงที่นี่</p>
+      <button id="list-retry" type="button" class="secondary" hidden>ลองใหม่</button>
+      <div id="list-result" hidden></div>
     </section>
   </main>
 </body>

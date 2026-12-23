@@ -35,7 +35,7 @@ db.exec(buildSeedSql({
 
 // The subset of the D1 API that the Worker uses, backed by the real schema.
 const DB = {
-  prepare: (sql) => ({ bind: (...values) => ({ sql, values }) }),
+  prepare: (sql) => ({ sql, values: [], bind: (...values) => ({ sql, values }) }),
   batch: async (statements) => statements.map(({ sql, values }) => ({ results: db.prepare(sql).all(...values).map((row) => ({ ...row })) })),
 };
 
@@ -43,6 +43,13 @@ async function call(query, { method = 'GET', path = '/api/shopping-list', env = 
   const response = await worker.fetch(new Request(`http://localhost${path}?${new URLSearchParams(query)}`, { method }), env);
   return { status: response.status, headers: response.headers, body: await response.json() };
 }
+
+test('lists menus and marks those that cannot be priced', async () => {
+  const { status, body } = await call({}, { path: '/api/menus' });
+  assert.equal(status, 200);
+  assert.deepEqual(body.menus.map((menu) => [menu.menuId, menu.priceComplete]), [['T01', true], ['T02', true], ['T03', false]]);
+  assert.deepEqual(body.menus[0], { menuId: 'T01', name: 'Menu T01', cuisine: 'thai', aliases: [], priceComplete: true });
+});
 
 test('returns the list with pack, store, date, and link for every priced item', async () => {
   const { status, body } = await call({ menu_id: 'T01', budget: '100.50' });

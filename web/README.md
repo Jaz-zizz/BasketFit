@@ -1,11 +1,17 @@
-# Web app
+# หน้าเว็บ BasketFit
 
-Sprint 1 #4 adds budget entry and validation with vanilla HTML/CSS/JavaScript. The field preserves the exact text entered and emits `basketfit:budgetchange` with the amount in satang only after valid input. Invalid values keep the last valid budget and do not request recalculation.
+หน้าเดียว 3 ขั้น: เลือกเมนู → ใส่งบ → ลิสต์ซื้อ ใช้ HTML/CSS/JavaScript ไม่มี framework หรือ dependency
 
-The shopping-list calculation will be connected after the approved menu/product data and the list engine are available. No framework or dependency is used.
+ลองในเครื่อง (รันใน `api/`): `npm run db:local` แล้ว `npm run dev` จากนั้นเปิด http://localhost:8787
 
-Run the behavior tests from this directory with:
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `budget.mjs`, `budget-page.mjs` | ตรวจงบ เก็บข้อความตามที่พิมพ์ และส่ง `basketfit:budgetchange` เฉพาะค่าที่ถูกต้อง |
+| `format.mjs` | ค้นหาเมนู และแสดงราคา วันที่ ปริมาณ |
+| `app.mjs` | เรียก `/api/menus` กับ `/api/shopping-list` แล้วแสดงผล |
 
-```sh
-node --test budget.test.mjs
-```
+- เมนูที่ราคาไม่ครบมีป้าย "ยังไม่มีราคาครบ" และเลือกไม่ได้
+- งบที่ไม่ถูกต้องไม่ทำให้คำนวณใหม่ และคงลิสต์ของงบล่าสุดที่ถูกต้องไว้
+- หน้าเว็บเรียก API ที่โดเมนเดียวกัน (`/api/...`) ตอน deploy ต้องตั้งเส้นทางให้ตรงหรือเพิ่ม CORS
+
+ทดสอบ: `npm test` ใน `web/`

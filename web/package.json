@@ -1,1 +1,1 @@
-{"name":"basketfit-budget-ui","private":true,"type":"module","scripts":{"test":"node --test budget.test.mjs"}}
+{"name":"basketfit-web","private":true,"type":"module","scripts":{"test":"node --test budget.test.mjs format.test.mjs"}}
