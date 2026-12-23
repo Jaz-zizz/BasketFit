@@ -1,7 +1,7 @@
 # API และฐานข้อมูล
 
-API ใช้ Cloudflare Workers กับ D1 ตาม Sprint Plan v3 ไม่มี dependency ตอนรัน
+API ใช้ Cloudflare Workers กับ D1 ตาม Sprint Plan v4 ไม่มี dependency ตอนรัน
 
-Sprint 1 จะเพิ่ม schema สำหรับเมนู สูตร วัตถุดิบ และสินค้า, สคริปต์ตรวจ CSV, seed ที่รันซ้ำได้ และ endpoint ที่จำเป็น ขณะนี้ยังไม่มี implementation หรือข้อมูลจริง
+ตอนนี้มี schema และตัวตรวจ CSV แบบอ่านอย่างเดียวแล้ว ไฟล์ข้อมูลต้นฉบับอยู่ที่ `../data/` แต่ยังไม่ถูก seed ลง D1 และยังไม่มี Worker/API endpoint จึงไม่มีการเขียนฐานข้อมูล
 
-ก่อนเพิ่มคำสั่ง ให้ตรวจ `package.json` และปรับรายการคำสั่งใน `AGENTS.md` ให้ตรงกันใน PR เดียวกัน ห้ามรันคำสั่งที่เขียนฐานข้อมูล Cloudflare หรือ deploy โดยไม่ได้รับอนุญาตตาม `AGENTS.md`
+คำสั่ง `npm run check-data` ตรวจไฟล์ต้นฉบับใน `../data/` แบบอ่านอย่างเดียว และ `npm test` ใช้ synthetic test fixtures เท่านั้น การสร้าง seed จะทำหลัง QA ตรวจสูตร/ราคาและ PO อนุมัติแล้ว ห้ามรันคำสั่งที่เขียนฐานข้อมูล Cloudflare หรือ deploy โดยไม่ได้รับอนุญาตตาม `AGENTS.md`

@@ -1,0 +1,78 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE menus (
+    menu_id TEXT PRIMARY KEY NOT NULL CHECK (length(trim(menu_id)) > 0),
+    name TEXT NOT NULL UNIQUE CHECK (length(trim(name)) > 0),
+    cuisine TEXT NOT NULL CHECK (cuisine IN ('thai', 'international')),
+    dish_type TEXT CHECK (dish_type IS NULL OR dish_type IN ('savory', 'sweet')),
+    review_status TEXT NOT NULL CHECK (length(trim(review_status)) > 0)
+);
+
+CREATE TABLE menu_aliases (
+    menu_id TEXT NOT NULL REFERENCES menus(menu_id),
+    alias TEXT NOT NULL UNIQUE CHECK (length(trim(alias)) > 0),
+    PRIMARY KEY (menu_id, alias)
+);
+
+CREATE TABLE variants (
+    variant_id TEXT PRIMARY KEY NOT NULL CHECK (length(trim(variant_id)) > 0),
+    menu_id TEXT NOT NULL REFERENCES menus(menu_id),
+    variant_type TEXT NOT NULL CHECK (variant_type IN ('homemade', 'ready_made')),
+    variant_name TEXT NOT NULL CHECK (length(trim(variant_name)) > 0),
+    servings REAL NOT NULL CHECK (servings > 0),
+    cook_time_min INTEGER NOT NULL CHECK (typeof(cook_time_min) = 'integer' AND cook_time_min > 0),
+    steps TEXT NOT NULL CHECK (length(trim(steps)) > 0),
+    review_status TEXT NOT NULL CHECK (length(trim(review_status)) > 0)
+);
+
+CREATE TABLE ingredients (
+    ingredient_name TEXT PRIMARY KEY NOT NULL CHECK (length(trim(ingredient_name)) > 0),
+    is_basic_seasoning INTEGER NOT NULL CHECK (is_basic_seasoning IN (0, 1)),
+    standard_unit TEXT NOT NULL CHECK (length(trim(standard_unit)) > 0),
+    product_name TEXT NOT NULL CHECK (length(trim(product_name)) > 0),
+    notes TEXT,
+    UNIQUE (ingredient_name, standard_unit)
+);
+
+CREATE TABLE recipe_items (
+    variant_id TEXT NOT NULL REFERENCES variants(variant_id),
+    line_no INTEGER NOT NULL CHECK (typeof(line_no) = 'integer' AND line_no >= 0),
+    ingredient_name TEXT NOT NULL,
+    quantity REAL NOT NULL CHECK (quantity > 0),
+    unit TEXT NOT NULL CHECK (length(trim(unit)) > 0),
+    is_basic_seasoning INTEGER NOT NULL CHECK (is_basic_seasoning IN (0, 1)),
+    review_status TEXT NOT NULL CHECK (length(trim(review_status)) > 0),
+    PRIMARY KEY (variant_id, line_no),
+    FOREIGN KEY (ingredient_name, unit)
+        REFERENCES ingredients(ingredient_name, standard_unit)
+);
+
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY,
+    ingredient_name TEXT NOT NULL,
+    store TEXT NOT NULL CHECK (store IN ('Lotus''s', 'Big C', 'Tops')),
+    brand TEXT NOT NULL CHECK (length(trim(brand)) > 0),
+    pack_quantity REAL NOT NULL CHECK (pack_quantity > 0),
+    pack_unit TEXT NOT NULL CHECK (length(trim(pack_unit)) > 0),
+    price_satang INTEGER NOT NULL CHECK (typeof(price_satang) = 'integer' AND price_satang > 0),
+    collected_date TEXT NOT NULL CHECK (
+        length(collected_date) = 10
+        AND collected_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+        AND date(collected_date, '+0 days') = collected_date
+    ),
+    product_url TEXT NOT NULL CHECK (
+        length(trim(product_url)) > 8
+        AND product_url GLOB 'https://*'
+    ),
+    quality_tier INTEGER CHECK (
+        quality_tier IS NULL
+        OR (typeof(quality_tier) = 'integer' AND quality_tier >= 1)
+    ),
+    FOREIGN KEY (ingredient_name, pack_unit)
+        REFERENCES ingredients(ingredient_name, standard_unit)
+);
+
+CREATE INDEX variants_menu_id_idx ON variants(menu_id);
+CREATE INDEX recipe_items_ingredient_name_idx ON recipe_items(ingredient_name);
+CREATE INDEX products_ingredient_store_date_idx
+    ON products(ingredient_name, store, collected_date);
