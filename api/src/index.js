@@ -74,6 +74,13 @@ function toResponseItem({ product, ...item }) {
   };
 }
 
+// The lowest total wins; ties keep the first variant by id, so the result never varies.
+function cheapestOption(options) {
+  const priced = options.filter(({ list }) => list.complete);
+  if (priced.length === 0) return options[0];
+  return priced.reduce((best, option) => (option.list.totalSatang < best.list.totalSatang ? option : best));
+}
+
 async function getShoppingList(url, db) {
   const menuId = url.searchParams.get('menu_id') ?? '';
   const variantId = url.searchParams.get('variant_id');
@@ -91,9 +98,8 @@ async function getShoppingList(url, db) {
     variant,
     list: buildShoppingList(recipeItems.filter((item) => item.variant_id === variant.variant_id), products),
   }));
-  // Without an explicit choice, prefer a variant that can be priced in full.
   const selected = variantId === null
-    ? options.find(({ list }) => list.complete) ?? options[0]
+    ? cheapestOption(options)
     : options.find(({ variant }) => variant.variant_id === variantId);
   if (!selected) return errorResponse(404, 'VARIANT_NOT_FOUND', 'ไม่พบวิธีทำของเมนูนี้');
   if (!selected.list.complete) {

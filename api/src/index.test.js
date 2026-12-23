@@ -23,13 +23,15 @@ const product = (ingredient_name, store, host, packQuantity, priceSatang) => ({
 
 const db = new DatabaseSync(':memory:');
 db.exec(buildSeedSql({
-  menus: ['T01', 'T02', 'T03'].map((menu_id) => ({ menu_id, name: `Menu ${menu_id}`, cuisine: 'thai', review_status: 'reviewed' })),
+  menus: ['T01', 'T02', 'T03', 'T04', 'T05'].map((menu_id) => ({ menu_id, name: `Menu ${menu_id}`, cuisine: 'thai', review_status: 'reviewed' })),
   menuAliases: [{ menu_id: 'T01', alias: 'Other name' }],
-  variants: [variant('T01-H', 'T01'), variant('T02-H', 'T02'), variant('T02-R', 'T02', 'ready_made'), variant('T03-H', 'T03')],
+  variants: [variant('T01-H', 'T01'), variant('T02-H', 'T02'), variant('T02-R', 'T02', 'ready_made'), variant('T03-H', 'T03'),
+    variant('T04-H', 'T04'), variant('T04-R', 'T04', 'ready_made'), variant('T05-H', 'T05'), variant('T05-R', 'T05', 'ready_made')],
   ingredients: [ingredient('Pork'), ingredient('Unpriced'), ingredient('Salt', '1')],
   recipes: [
     recipe('T01-H', '1', 'Pork', '250'), recipe('T01-H', '2', 'Salt', '5', '1'),
     recipe('T02-H', '1', 'Unpriced', '10'), recipe('T02-R', '1', 'Pork', '100'), recipe('T03-H', '1', 'Unpriced', '10'),
+    recipe('T04-H', '1', 'Pork', '400'), recipe('T04-R', '1', 'Pork', '100'), recipe('T05-H', '1', 'Pork', '100'), recipe('T05-R', '1', 'Pork', '150'),
   ],
   products: [product('Pork', "Lotus's", 'www.lotuss.com', 200, 3500), product('Pork', 'Tops', 'www.tops.co.th', 500, 6000)],
 }, schema));
@@ -48,7 +50,7 @@ async function call(query, { method = 'GET', path = '/api/shopping-list', env = 
 test('lists menus and marks those that cannot be priced', async () => {
   const { status, body } = await call({}, { path: '/api/menus' });
   assert.equal(status, 200);
-  assert.deepEqual(body.menus.map((menu) => [menu.menuId, menu.priceComplete]), [['T01', true], ['T02', true], ['T03', false]]);
+  assert.deepEqual(body.menus.map((menu) => [menu.menuId, menu.priceComplete]), [['T01', true], ['T02', true], ['T03', false], ['T04', true], ['T05', true]]);
   assert.deepEqual(body.menus[0], { menuId: 'T01', name: 'Menu T01', cuisine: 'thai', aliases: ['Other name'], priceComplete: true });
 });
 
@@ -71,6 +73,13 @@ test('defaults to a fully priced variant and honours an explicit choice', async 
   assert.deepEqual(automatic.body.variants.map((item) => item.priceComplete), [false, true]);
   const explicit = await call({ menu_id: 'T02', variant_id: 'T02-H', budget: '100' });
   assert.equal(explicit.status, 409);
+});
+
+test('defaults to the cheapest fully priced variant, keeping the first on a tie', async () => {
+  const cheapest = (await call({ menu_id: 'T04', budget: '100' })).body;
+  assert.deepEqual([cheapest.variantId, cheapest.totalSatang], ['T04-R', 3500]);
+  assert.equal((await call({ menu_id: 'T04', variant_id: 'T04-H', budget: '100' })).body.totalSatang, 6000);
+  assert.equal((await call({ menu_id: 'T05', budget: '100' })).body.variantId, 'T05-H');
 });
 
 test('TC-16: a menu without full prices returns no list or total', async () => {
