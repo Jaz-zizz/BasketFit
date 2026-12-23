@@ -1,4 +1,4 @@
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, splitOwned, todayInThailand } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, randomNote, splitOwned, todayInThailand } from './format.mjs';
 
 const NETWORK_ERROR = 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง';
 const RECALCULATE_DELAY_MS = 250;
@@ -12,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, mode: 'cheapest', owned: new Set(), reports: new Map() };
 let listRequest = null;
 let listTimer = null;
+let randomRequest = null;
 
 function element(tag, { text, className, ...attributes } = {}, children = []) {
   const node = document.createElement(tag);
@@ -73,17 +74,54 @@ async function loadMenus() {
   }
 }
 
+// A typed budget or a menu picked by hand replaces a random pick that is still loading.
+function cancelRandom() {
+  randomRequest?.abort();
+  randomRequest = null;
+  $('random-status').textContent = '';
+}
+
+async function pickRandomMenu() {
+  if (!state.rawBudget) {
+    $('random-status').textContent = 'ใส่งบก่อน แล้วกดสุ่มอีกครั้ง';
+    $('budget-input').focus();
+    return;
+  }
+  if (randomRequest) return;
+  const request = new AbortController();
+  randomRequest = request;
+  $('random-status').textContent = 'กำลังสุ่ม…';
+  try {
+    const query = new URLSearchParams({ budget: state.rawBudget });
+    if (state.menu) query.set('exclude', state.menu.menuId);
+    const { menu, matchCount, minimumBudgetSatang } = await getJson(`/api/random-menu?${query}`, request.signal);
+    if (request.signal.aborted) return;
+    if (menu) showMenu(menu);
+    $('random-status').textContent = randomNote({ menu, matchCount, minimumBudgetSatang });
+  } catch (error) {
+    if (request.signal.aborted) return;
+    $('random-status').textContent = error.message;
+  }
+  randomRequest = null;
+}
+
 function selectMenu(menu) {
+  cancelRandom();
+  showMenu(menu);
+  $('budget-input').focus();
+}
+
+function showMenu(menu) {
   if (menu.menuId !== state.list?.menu.menuId) state.owned.clear();
   state.menu = menu;
   $('menu-selected-name').textContent = menu.name;
   $('menu-picker').hidden = true;
   $('menu-selected').hidden = false;
-  $('budget-input').focus();
   updateList();
 }
 
 function changeMenu() {
+  cancelRandom();
   state.menu = null;
   $('menu-selected').hidden = true;
   $('menu-picker').hidden = false;
@@ -274,6 +312,7 @@ async function loadList() {
 $('menu-search').addEventListener('input', renderMenus);
 $('menu-retry').addEventListener('click', loadMenus);
 $('menu-change').addEventListener('click', changeMenu);
+$('random-menu').addEventListener('click', pickRandomMenu);
 $('list-retry').addEventListener('click', () => updateList());
 for (const button of document.querySelectorAll('[data-mode]')) {
   button.addEventListener('click', () => {
@@ -291,6 +330,7 @@ for (const button of document.querySelectorAll('[data-cuisine]')) {
   });
 }
 window.addEventListener('basketfit:budgetchange', ({ detail }) => {
+  cancelRandom();
   state.rawBudget = detail.rawBudget;
   updateList();
 });
