@@ -197,6 +197,18 @@ button {
   color: #fff;
 }
 
+.mode {
+  margin-top: 0;
+}
+
+.mode button {
+  flex: 1;
+}
+
+.mode + .price-note {
+  margin: 8px 0 12px;
+}
+
 .secondary {
   color: #176b45;
   font-weight: 650;

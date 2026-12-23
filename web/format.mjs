@@ -66,3 +66,11 @@ export function filterMenus(menus, { query = '', cuisine = 'all' } = {}) {
     .filter((menu) => [menu.name, ...menu.aliases].some((name) => name.toLowerCase().includes(needle)))
     .sort((a, b) => Number(b.priceComplete) - Number(a.priceComplete));
 }
+
+// Says what the chosen mode did, so an unchanged list after switching is not a surprise.
+export function modeNote(mode, toBuy, overBudget) {
+  if (mode === 'cheapest') return 'เลือกชุดที่จ่ายน้อยที่สุด';
+  if (overBudget) return 'งบยังไม่พอชุดที่ถูกที่สุด จึงยังอัปเกรดไม่ได้';
+  const upgraded = toBuy.filter((item) => item.upgraded).length;
+  return upgraded === 0 ? 'งบนี้ยังไม่มีของที่อัปเกรดได้' : `อัปเกรด ${upgraded} อย่างโดยไม่เกินงบ`;
+}

@@ -49,7 +49,8 @@ export function buildSeedSql(data, schemaSql) {
       ingredient_name: product.ingredient_name, store: product.store,
       product_name: product.product_name, brand: product.brand,
       pack_quantity: product.packQuantity, pack_unit: product.packUnit, price_satang: product.priceSatang,
-      collected_date: product.collected_date, product_url: product.product_url, quality_tier: null,
+      collected_date: product.collected_date, product_url: product.product_url,
+      quality_tier: product.quality_tier ? Number(product.quality_tier) : null,
     })),
     '',
   ].join('\n');

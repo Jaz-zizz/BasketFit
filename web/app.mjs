@@ -1,11 +1,11 @@
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, modeNote, notableLeftovers, splitOwned } from './format.mjs';
 
 const NETWORK_ERROR = 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง';
 const RECALCULATE_DELAY_MS = 250;
 const CUISINES = [['thai', 'อาหารไทย'], ['international', 'อาหารต่างชาติ']];
 
 const $ = (id) => document.getElementById(id);
-const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, owned: new Set() };
+const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, mode: 'cheapest', owned: new Set() };
 let listRequest = null;
 let listTimer = null;
 
@@ -98,8 +98,8 @@ function ownedCheckbox(item, checked) {
     if (input.checked) state.owned.add(item.ingredientName);
     else state.owned.delete(item.ingredientName);
     renderList(state.list);
-    // Freed budget can only change the choice when products have quality tiers.
-    if (state.list.items.some(({ qualityTier }) => qualityTier !== null)) updateList();
+    // Freed budget can only change the choice when upgrades are on.
+    if (state.mode === 'best') updateList();
   });
   return element('label', { className: 'owned-check' }, [
     input,
@@ -154,6 +154,7 @@ function renderList(list) {
   const variant = list.variants.find(({ variantId }) => variantId === list.variantId);
   const { toBuy, owned, totalSatang } = splitOwned(list.items, state.owned);
   renderTotal(totalSatang, list.budgetSatang);
+  $('mode-note').textContent = modeNote(list.mode, toBuy, totalSatang > list.budgetSatang);
   const groups = groupByStore(toBuy);
   const nodes = groups.map(storeGroup);
   if (list.variants.length > 1) nodes.unshift(element('p', { text: `วิธีทำ: ${variant.name}`, className: 'status' }));
@@ -192,7 +193,7 @@ function renderList(list) {
     : `ต้องซื้อ ${toBuy.length} อย่าง จาก ${groups.length} ร้าน สำหรับ 1 จาน`;
 }
 
-function updateList() {
+function updateList({ delay = RECALCULATE_DELAY_MS } = {}) {
   clearTimeout(listTimer);
   listRequest?.abort();
   $('list-retry').hidden = true;
@@ -202,7 +203,7 @@ function updateList() {
       : state.rawBudget ? 'เลือกเมนู แล้วลิสต์จะแสดงที่นี่' : 'เลือกเมนูและใส่งบ แล้วลิสต์จะแสดงที่นี่';
     return;
   }
-  listTimer = setTimeout(loadList, RECALCULATE_DELAY_MS);
+  listTimer = setTimeout(loadList, delay);
 }
 
 async function loadList() {
@@ -210,7 +211,7 @@ async function loadList() {
   listRequest = request;
   $('list-status').textContent = 'กำลังคำนวณ…';
   try {
-    const query = new URLSearchParams({ menu_id: state.menu.menuId, budget: state.rawBudget });
+    const query = new URLSearchParams({ menu_id: state.menu.menuId, budget: state.rawBudget, mode: state.mode });
     if (state.owned.size > 0) {
       // Keep the variant the shopper ticked items in.
       query.set('variant_id', state.list.variantId);
@@ -233,7 +234,15 @@ async function loadList() {
 $('menu-search').addEventListener('input', renderMenus);
 $('menu-retry').addEventListener('click', loadMenus);
 $('menu-change').addEventListener('click', changeMenu);
-$('list-retry').addEventListener('click', updateList);
+$('list-retry').addEventListener('click', () => updateList());
+for (const button of document.querySelectorAll('[data-mode]')) {
+  button.addEventListener('click', () => {
+    if (state.mode === button.dataset.mode) return;
+    state.mode = button.dataset.mode;
+    for (const other of document.querySelectorAll('[data-mode]')) other.setAttribute('aria-pressed', String(other === button));
+    updateList({ delay: 0 });
+  });
+}
 for (const button of document.querySelectorAll('[data-cuisine]')) {
   button.addEventListener('click', () => {
     state.cuisine = button.dataset.cuisine;

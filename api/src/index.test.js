@@ -23,17 +23,19 @@ const product = (ingredient_name, store, host, packQuantity, priceSatang) => ({
 
 const db = new DatabaseSync(':memory:');
 db.exec(buildSeedSql({
-  menus: ['T01', 'T02', 'T03', 'T04', 'T05'].map((menu_id) => ({ menu_id, name: `Menu ${menu_id}`, cuisine: 'thai', review_status: 'reviewed' })),
+  menus: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06'].map((menu_id) => ({ menu_id, name: `Menu ${menu_id}`, cuisine: 'thai', review_status: 'reviewed' })),
   menuAliases: [{ menu_id: 'T01', alias: 'Other name' }],
   variants: [variant('T01-H', 'T01'), variant('T02-H', 'T02'), variant('T02-R', 'T02', 'ready_made'), variant('T03-H', 'T03'),
-    variant('T04-H', 'T04'), variant('T04-R', 'T04', 'ready_made'), variant('T05-H', 'T05'), variant('T05-R', 'T05', 'ready_made')],
-  ingredients: [ingredient('Pork'), ingredient('Unpriced'), ingredient('Salt', '1')],
+    variant('T04-H', 'T04'), variant('T04-R', 'T04', 'ready_made'), variant('T05-H', 'T05'), variant('T05-R', 'T05', 'ready_made'), variant('T06-H', 'T06')],
+  ingredients: [ingredient('Pork'), ingredient('Unpriced'), ingredient('Rice'), ingredient('Salt', '1')],
   recipes: [
     recipe('T01-H', '1', 'Pork', '250'), recipe('T01-H', '2', 'Salt', '5', '1'),
     recipe('T02-H', '1', 'Unpriced', '10'), recipe('T02-R', '1', 'Pork', '100'), recipe('T03-H', '1', 'Unpriced', '10'),
     recipe('T04-H', '1', 'Pork', '400'), recipe('T04-R', '1', 'Pork', '100'), recipe('T05-H', '1', 'Pork', '100'), recipe('T05-R', '1', 'Pork', '150'),
+    recipe('T06-H', '1', 'Rice', '100'),
   ],
-  products: [product('Pork', "Lotus's", 'www.lotuss.com', 200, 3500), product('Pork', 'Tops', 'www.tops.co.th', 500, 6000)],
+  products: [product('Pork', "Lotus's", 'www.lotuss.com', 200, 3500), product('Pork', 'Tops', 'www.tops.co.th', 500, 6000),
+    { ...product('Rice', "Lotus's", 'www.lotuss.com', 100, 2000), quality_tier: '1' }, { ...product('Rice', 'Tops', 'www.tops.co.th', 100, 5000), quality_tier: '3' }],
 }, schema));
 
 // The subset of the D1 API that the Worker uses, backed by the real schema.
@@ -50,7 +52,7 @@ async function call(query, { method = 'GET', path = '/api/shopping-list', env = 
 test('lists menus and marks those that cannot be priced', async () => {
   const { status, body } = await call({}, { path: '/api/menus' });
   assert.equal(status, 200);
-  assert.deepEqual(body.menus.map((menu) => [menu.menuId, menu.priceComplete]), [['T01', true], ['T02', true], ['T03', false], ['T04', true], ['T05', true]]);
+  assert.deepEqual(body.menus.map((menu) => [menu.menuId, menu.priceComplete]), [['T01', true], ['T02', true], ['T03', false], ['T04', true], ['T05', true], ['T06', true]]);
   assert.deepEqual(body.menus[0], { menuId: 'T01', name: 'Menu T01', cuisine: 'thai', aliases: ['Other name'], priceComplete: true });
 });
 
@@ -89,6 +91,21 @@ test('owned items stay in the list but leave the total; invalid names are reject
   assert.equal((await call({ menu_id: 'T01', budget: '100', owned: '' })).body.error.code, 'INVALID_OWNED');
   assert.equal((await call({ menu_id: 'T01', budget: '100', owned: 'x'.repeat(101) })).status, 400);
   assert.equal((await call([['menu_id', 'T01'], ['budget', '100'], ...Array.from({ length: 21 }, (_, i) => ['owned', `x${i}`])])).status, 400);
+});
+
+test('TC-42, TC-44: cheapest is the default and ignores spare budget; best upgrades only within it', async () => {
+  const pick = async (query) => {
+    const { body } = await call({ menu_id: 'T06', ...query });
+    return [body.mode, body.totalSatang, body.items[0].upgraded];
+  };
+  assert.deepEqual(await pick({ budget: '500' }), ['cheapest', 2000, false]);
+  assert.deepEqual(await pick({ budget: '500', mode: 'cheapest' }), ['cheapest', 2000, false]);
+  assert.deepEqual(await pick({ budget: '50', mode: 'best' }), ['best', 5000, true]);
+  assert.deepEqual(await pick({ budget: '49.99', mode: 'best' }), ['best', 2000, false]);
+  assert.deepEqual(await pick({ budget: '10', mode: 'best' }), ['best', 2000, false]);
+  for (const mode of ['', 'BEST', 'premium']) {
+    assert.equal((await call({ menu_id: 'T06', budget: '500', mode })).body.error.code, 'INVALID_MODE');
+  }
 });
 
 test('TC-16: a menu without full prices returns no list or total', async () => {
