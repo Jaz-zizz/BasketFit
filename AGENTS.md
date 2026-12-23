@@ -80,7 +80,7 @@ BasketFit/
 คำสั่ง	ใช้เมื่อ	ต้องถามคนก่อนไหม
 npm install	ครั้งแรก	ไม่
 npm run check-data	ตรวจ CSV จาก ../data แบบอ่านอย่างเดียว; ยังไม่สร้าง seed.sql	ไม่
-npm test	รันทดสอบ parser และกฎตรวจข้อมูลด้วย test-only fixtures	ไม่
+npm test	รันทดสอบ parser, กฎตรวจข้อมูล และตัวคำนวณแพ็กด้วย test-only fixtures	ไม่
 npm run seed	ยังไม่ implement; รอสูตร/ข้อมูลที่ทีมอนุมัติ	ไม่
 npm run db:local	ใส่ข้อมูลลง D1 ในเครื่อง	ไม่
 npm run dev	รัน API ที่ http://localhost:8787	ไม่
