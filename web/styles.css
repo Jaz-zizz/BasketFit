@@ -298,6 +298,25 @@ button {
   font-weight: 650;
 }
 
+.owned-check {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.owned-check input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  accent-color: #176b45;
+}
+
 .list-total {
   padding: 16px;
   border: 1px solid #b7e2c9;

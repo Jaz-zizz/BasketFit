@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, splitOwned } from './format.mjs';
 
 const menus = [
   { name: 'ลาบหมู', cuisine: 'thai', aliases: [], priceComplete: false },
@@ -42,6 +42,21 @@ test('groups items by store in a fixed order with subtotals and skips unused sto
   assert.deepEqual(groups.map(({ store, subtotalSatang }) => [store, subtotalSatang]), [["Lotus's", 3550], ['Tops', 5125]]);
   assert.deepEqual(groups[1].items.map(({ ingredientName }) => ingredientName), ['a', 'c']);
   assert.deepEqual(groupByStore([...items].reverse()).map(({ store }) => store), ["Lotus's", 'Tops']);
+});
+
+test('removes owned items from the list and total, and restores them (TC-26, TC-307, TC-309)', () => {
+  const items = [
+    { ingredientName: 'a', costSatang: 4100 },
+    { ingredientName: 'b', costSatang: 3550 },
+    { ingredientName: 'c', costSatang: 1025 },
+  ];
+  const names = (list) => list.map(({ ingredientName }) => ingredientName);
+  const some = splitOwned(items, new Set(['a', 'c']));
+  assert.deepEqual([names(some.toBuy), names(some.owned), some.totalSatang], [['b'], ['a', 'c'], 3550]);
+  assert.equal(splitOwned(items, new Set(['c'])).totalSatang, 7650);
+  assert.deepEqual(names(splitOwned(items, new Set()).toBuy), ['a', 'b', 'c']);
+  assert.deepEqual(splitOwned(items, new Set(['a', 'b', 'c'])).toBuy, []);
+  assert.equal(splitOwned(items, new Set(['a', 'b', 'c'])).totalSatang, 0);
 });
 
 test('filters by part of a name or alias and by cuisine, priced menus first', () => {

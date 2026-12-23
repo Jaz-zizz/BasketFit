@@ -1,11 +1,11 @@
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, splitOwned } from './format.mjs';
 
 const NETWORK_ERROR = 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง';
 const RECALCULATE_DELAY_MS = 250;
 const CUISINES = [['thai', 'อาหารไทย'], ['international', 'อาหารต่างชาติ']];
 
 const $ = (id) => document.getElementById(id);
-const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null };
+const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, owned: new Set() };
 let listRequest = null;
 let listTimer = null;
 
@@ -70,6 +70,7 @@ async function loadMenus() {
 }
 
 function selectMenu(menu) {
+  if (menu.menuId !== state.list?.menu.menuId) state.owned.clear();
   state.menu = menu;
   $('menu-selected-name').textContent = menu.name;
   $('menu-picker').hidden = true;
@@ -90,6 +91,23 @@ function externalLink(text, href) {
   return element('a', { text, href, target: '_blank', rel: 'noopener noreferrer' });
 }
 
+function ownedCheckbox(item, checked) {
+  const input = element('input', { type: 'checkbox', 'aria-label': `มี${item.ingredientName}แล้ว ไม่ต้องซื้อ` });
+  input.checked = checked;
+  input.addEventListener('change', () => {
+    const position = [...document.querySelectorAll('.owned-check input')].indexOf(input);
+    if (input.checked) state.owned.add(item.ingredientName);
+    else state.owned.delete(item.ingredientName);
+    renderList(state.list);
+    // The row was rebuilt, so keep keyboard focus near where it was.
+    document.querySelectorAll('.owned-check input')[position]?.focus({ preventScroll: true });
+  });
+  return element('label', { className: 'owned-check' }, [
+    input,
+    element('span', { text: checked ? item.ingredientName : 'มีแล้ว ไม่ต้องซื้อ' }),
+  ]);
+}
+
 function shoppingItem(item) {
   return element('li', {}, [
     element('strong', { text: `${item.ingredientName} (ใช้ ${formatQuantity(item.neededQuantity, item.unit)})` }),
@@ -103,6 +121,7 @@ function shoppingItem(item) {
       externalLink(`ดูสินค้าที่ ${item.store}`, item.productUrl),
       ` · ราคา ณ วันที่ ${formatDate(item.collectedDate)}`,
     ]),
+    ownedCheckbox(item, false),
   ]);
 }
 
@@ -116,7 +135,7 @@ function storeGroup({ store, url, items, subtotalSatang }) {
   ]);
 }
 
-function renderTotal({ totalSatang, budgetSatang }) {
+function renderTotal(totalSatang, budgetSatang) {
   const { overBudget, message } = compareWithBudget(totalSatang, budgetSatang);
   const nodes = [
     element('strong', { text: message, className: 'verdict' }),
@@ -126,17 +145,25 @@ function renderTotal({ totalSatang, budgetSatang }) {
     ]),
     element('p', { text: 'ราคาจากเว็บไซต์ร้าน อาจต่างจากราคาหน้าร้าน', className: 'price-note' }),
   ];
-  if (overBudget) nodes.push(element('p', { text: 'เพิ่มงบหรือเปลี่ยนเมนูได้ด้านบน', className: 'price-note' }));
+  if (overBudget) nodes.push(element('p', { text: 'เพิ่มงบ เปลี่ยนเมนู หรือติ๊กของที่มีแล้วออก', className: 'price-note' }));
   $('list-total').classList.toggle('over', overBudget);
   $('list-total').replaceChildren(...nodes);
 }
 
 function renderList(list) {
   const variant = list.variants.find(({ variantId }) => variantId === list.variantId);
-  renderTotal(list);
-  const groups = groupByStore(list.items);
+  const { toBuy, owned, totalSatang } = splitOwned(list.items, state.owned);
+  renderTotal(totalSatang, list.budgetSatang);
+  const groups = groupByStore(toBuy);
   const nodes = groups.map(storeGroup);
   if (list.variants.length > 1) nodes.unshift(element('p', { text: `วิธีทำ: ${variant.name}`, className: 'status' }));
+  if (owned.length > 0) {
+    nodes.push(
+      element('h3', { text: 'ของที่มีแล้ว (ไม่รวมในยอด)' }),
+      element('p', { text: 'เอาเครื่องหมายออกเพื่อใส่กลับในลิสต์', className: 'price-note' }),
+      element('div', {}, owned.map((item) => ownedCheckbox(item, true))),
+    );
+  }
   if (list.pantryItems.length > 0) {
     nodes.push(
       element('h3', { text: 'เครื่องปรุงที่ควรมีติดบ้าน (ไม่รวมในยอด)' }),
@@ -148,7 +175,8 @@ function renderList(list) {
   }
   $('list-items').replaceChildren(...nodes);
   $('list-result').hidden = false;
-  $('list-status').textContent = `ต้องซื้อ ${list.items.length} อย่าง จาก ${groups.length} ร้าน สำหรับ 1 จาน`;
+  $('list-status').textContent = toBuy.length === 0 ? 'ไม่ต้องซื้ออะไรเพิ่ม'
+    : `ต้องซื้อ ${toBuy.length} อย่าง จาก ${groups.length} ร้าน สำหรับ 1 จาน`;
 }
 
 function updateList() {
@@ -171,7 +199,9 @@ async function loadList() {
   try {
     const query = new URLSearchParams({ menu_id: state.menu.menuId, budget: state.rawBudget });
     const list = await getJson(`/api/shopping-list?${query}`, request.signal);
-    if (!request.signal.aborted) renderList(list);
+    if (request.signal.aborted) return;
+    state.list = list;
+    renderList(list);
   } catch (error) {
     if (request.signal.aborted) return;
     // Never leave an older list or total next to an error.
