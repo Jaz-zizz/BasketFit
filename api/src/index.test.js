@@ -62,7 +62,7 @@ test('returns the list with pack, store, date, and link for every priced item', 
   assert.deepEqual(body.items, [{
     ingredientName: 'Pork', neededQuantity: 250, unit: 'ก.', packs: 1, costSatang: 6000, leftoverQuantity: 250,
     productName: 'Pork Tops', brand: 'Brand', store: 'Tops', packQuantity: 500, packPriceSatang: 6000,
-    collectedDate: '2026-12-16', productUrl: 'https://www.tops.co.th/500',
+    collectedDate: '2026-12-16', productUrl: 'https://www.tops.co.th/500', qualityTier: null, upgraded: false,
   }]);
   assert.deepEqual(body.pantryItems, [{ ingredientName: 'Salt', neededQuantity: 5, unit: 'ก.' }]);
 });
@@ -80,6 +80,15 @@ test('defaults to the cheapest fully priced variant, keeping the first on a tie'
   assert.deepEqual([cheapest.variantId, cheapest.totalSatang], ['T04-R', 3500]);
   assert.equal((await call({ menu_id: 'T04', variant_id: 'T04-H', budget: '100' })).body.totalSatang, 6000);
   assert.equal((await call({ menu_id: 'T05', budget: '100' })).body.variantId, 'T05-H');
+});
+
+test('owned items stay in the list but leave the total; invalid names are rejected', async () => {
+  const { body } = await call({ menu_id: 'T01', budget: '100', owned: 'Pork' });
+  assert.deepEqual([body.items.length, body.totalSatang], [1, 0]);
+  assert.equal((await call({ menu_id: 'T01', budget: '100', owned: 'Not in this menu' })).body.totalSatang, 6000);
+  assert.equal((await call({ menu_id: 'T01', budget: '100', owned: '' })).body.error.code, 'INVALID_OWNED');
+  assert.equal((await call({ menu_id: 'T01', budget: '100', owned: 'x'.repeat(101) })).status, 400);
+  assert.equal((await call([['menu_id', 'T01'], ['budget', '100'], ...Array.from({ length: 21 }, (_, i) => ['owned', `x${i}`])])).status, 400);
 });
 
 test('TC-16: a menu without full prices returns no list or total', async () => {
