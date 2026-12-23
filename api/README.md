@@ -2,7 +2,7 @@
 
 API ใช้ Cloudflare Workers กับ D1 ตาม Sprint Plan v4 ไม่มี dependency ตอนรัน
 
-ตอนนี้มี schema และตัวตรวจ CSV แบบอ่านอย่างเดียวแล้ว ไฟล์ข้อมูลต้นฉบับอยู่ที่ `../data/` ยังไม่มี Worker/API endpoint และยังไม่มีการเขียนฐานข้อมูลบน Cloudflare
+ตอนนี้มี schema และตัวตรวจ CSV แบบอ่านอย่างเดียวแล้ว ไฟล์ข้อมูลต้นฉบับอยู่ที่ `../data/` มี endpoint ลิสต์ซื้อที่รันในเครื่องได้ (ดู `src/README.md`) ยังไม่ deploy และยังไม่มีการเขียนฐานข้อมูลบน Cloudflare
 
 คำสั่ง `npm run check-data` ตรวจไฟล์ต้นฉบับใน `../data/` แบบอ่านอย่างเดียว และ `npm test` ใช้ synthetic test fixtures เท่านั้น การ seed ขึ้น Cloudflare จะทำหลัง QA ตรวจสูตร/ราคาและ PO อนุมัติแล้ว ห้ามรันคำสั่งที่เขียนฐานข้อมูล Cloudflare หรือ deploy โดยไม่ได้รับอนุญาตตาม `AGENTS.md`
 

@@ -19,7 +19,7 @@ function makeData() {
       is_basic_seasoning: '0', review_status: 'reviewed',
     }],
     products: [{
-      ingredient_name: 'A', store: "Lotus's", brand: 'Brand', packQuantity: 500, packUnit: 'ก.', priceSatang: 1250,
+      ingredient_name: 'A', store: "Lotus's", product_name: 'A 500 ก.', brand: 'Brand', packQuantity: 500, packUnit: 'ก.', priceSatang: 1250,
       collected_date: '2026-12-16', product_url: 'https://www.lotuss.com/item',
     }],
   };

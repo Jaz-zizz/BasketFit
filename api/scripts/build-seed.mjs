@@ -45,7 +45,8 @@ export function buildSeedSql(data, schemaSql) {
       review_status: recipe.review_status,
     })),
     ...data.products.map((product) => insert('products', {
-      ingredient_name: product.ingredient_name, store: product.store, brand: product.brand,
+      ingredient_name: product.ingredient_name, store: product.store,
+      product_name: product.product_name, brand: product.brand,
       pack_quantity: product.packQuantity, pack_unit: product.packUnit, price_satang: product.priceSatang,
       collected_date: product.collected_date, product_url: product.product_url, quality_tier: null,
     })),

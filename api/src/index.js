@@ -1,0 +1,101 @@
+import { buildShoppingList } from './shopping-list.js';
+
+const ID_PATTERN = /^[A-Za-z0-9-]{1,20}$/;
+const BUDGET_PATTERN = /^\d+(?:\.\d{1,2})?$/;
+
+function json(body, status = 200, headers = {}) {
+  return Response.json(body, { status, headers });
+}
+
+function errorResponse(status, code, message, extra = {}, headers = {}) {
+  return json({ error: { code, message, ...extra } }, status, headers);
+}
+
+// Same rule as the web form: more than 0 baht with at most 2 decimal places, never rounded.
+function parseBudgetSatang(value) {
+  if (!BUDGET_PATTERN.test(value ?? '')) return null;
+  const [baht, fraction = ''] = value.split('.');
+  const satang = Number(baht + fraction.padEnd(2, '0'));
+  return Number.isSafeInteger(satang) && satang > 0 ? satang : null;
+}
+
+async function loadMenu(db, menuId) {
+  const [menus, variants, recipeItems, products] = await db.batch([
+    db.prepare('SELECT menu_id, name FROM menus WHERE menu_id = ?').bind(menuId),
+    db.prepare('SELECT variant_id, variant_type, variant_name FROM variants WHERE menu_id = ? ORDER BY variant_id').bind(menuId),
+    db.prepare(`SELECT r.variant_id, r.ingredient_name, r.quantity, r.unit, r.is_basic_seasoning
+      FROM recipe_items r JOIN variants v ON v.variant_id = r.variant_id
+      WHERE v.menu_id = ? ORDER BY r.variant_id, r.line_no`).bind(menuId),
+    db.prepare(`SELECT ingredient_name, store, product_name, brand, pack_quantity, pack_unit, price_satang, collected_date, product_url
+      FROM products WHERE ingredient_name IN (
+        SELECT r.ingredient_name FROM recipe_items r JOIN variants v ON v.variant_id = r.variant_id WHERE v.menu_id = ?
+      )`).bind(menuId),
+  ]);
+  return { menu: menus.results[0], variants: variants.results, recipeItems: recipeItems.results, products: products.results };
+}
+
+function toResponseItem({ product, ...item }) {
+  return {
+    ...item,
+    productName: product.product_name,
+    brand: product.brand,
+    store: product.store,
+    packQuantity: product.pack_quantity,
+    packPriceSatang: product.price_satang,
+    collectedDate: product.collected_date,
+    productUrl: product.product_url,
+  };
+}
+
+async function getShoppingList(url, db) {
+  const menuId = url.searchParams.get('menu_id') ?? '';
+  const variantId = url.searchParams.get('variant_id');
+  if (!ID_PATTERN.test(menuId)) return errorResponse(400, 'INVALID_MENU_ID', 'กรุณาเลือกเมนู');
+  if (variantId !== null && !ID_PATTERN.test(variantId)) return errorResponse(400, 'INVALID_VARIANT_ID', 'วิธีทำที่เลือกไม่ถูกต้อง');
+  const budgetSatang = parseBudgetSatang(url.searchParams.get('budget'));
+  if (budgetSatang === null) {
+    return errorResponse(400, 'INVALID_BUDGET', 'กรุณากรอกจำนวนเงินมากกว่า 0 และมีทศนิยมไม่เกิน 2 ตำแหน่ง');
+  }
+
+  const { menu, variants, recipeItems, products } = await loadMenu(db, menuId);
+  if (!menu) return errorResponse(404, 'MENU_NOT_FOUND', 'ไม่พบเมนู');
+
+  const options = variants.map((variant) => ({
+    variant,
+    list: buildShoppingList(recipeItems.filter((item) => item.variant_id === variant.variant_id), products),
+  }));
+  // Without an explicit choice, prefer a variant that can be priced in full.
+  const selected = variantId === null
+    ? options.find(({ list }) => list.complete) ?? options[0]
+    : options.find(({ variant }) => variant.variant_id === variantId);
+  if (!selected) return errorResponse(404, 'VARIANT_NOT_FOUND', 'ไม่พบวิธีทำของเมนูนี้');
+  if (!selected.list.complete) {
+    return errorResponse(409, 'PRICE_INCOMPLETE', 'เมนูนี้ยังไม่มีราคาครบ', { missingIngredients: selected.list.missingIngredients });
+  }
+
+  return json({
+    menu: { menuId: menu.menu_id, name: menu.name },
+    variantId: selected.variant.variant_id,
+    variants: options.map(({ variant, list }) => ({
+      variantId: variant.variant_id, type: variant.variant_type, name: variant.variant_name, priceComplete: list.complete,
+    })),
+    budgetSatang,
+    totalSatang: selected.list.totalSatang,
+    items: selected.list.items.map(toResponseItem),
+    pantryItems: selected.list.pantryItems,
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname !== '/api/shopping-list') return errorResponse(404, 'NOT_FOUND', 'ไม่พบหน้าที่ต้องการ');
+    if (request.method !== 'GET') return errorResponse(405, 'METHOD_NOT_ALLOWED', 'ไม่รองรับคำขอนี้', {}, { Allow: 'GET' });
+    try {
+      return await getShoppingList(url, env.DB);
+    } catch (error) {
+      console.error(error);
+      return errorResponse(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
+    }
+  },
+};

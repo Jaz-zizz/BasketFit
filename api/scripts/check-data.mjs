@@ -271,6 +271,11 @@ function validateProduct(product, ingredientsByName, eligibleByIngredient, eligi
     eligible = false;
   }
 
+  if (product.product_name.trim() === '') {
+    addProductIssue(incomplete, product, 'Product name is missing; product is not eligible');
+    eligible = false;
+  }
+
   if (product.brand.trim() === '') {
     addProductIssue(incomplete, product, 'Brand is missing; product is not eligible');
     eligible = false;
