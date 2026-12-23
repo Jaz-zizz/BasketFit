@@ -1,4 +1,4 @@
-import { filterMenus, formatBaht, formatDate, formatProduct, formatQuantity } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity } from './format.mjs';
 
 const NETWORK_ERROR = 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง';
 const RECALCULATE_DELAY_MS = 250;
@@ -102,16 +102,25 @@ function shoppingItem(item) {
   ]);
 }
 
-function renderList(list) {
-  const variant = list.variants.find(({ variantId }) => variantId === list.variantId);
+function renderTotal({ totalSatang, budgetSatang }) {
+  const { overBudget, message } = compareWithBudget(totalSatang, budgetSatang);
   const nodes = [
-    element('ul', { className: 'shopping-items' }, list.items.map(shoppingItem)),
+    element('strong', { text: message, className: 'verdict' }),
     element('p', { className: 'total' }, [
-      element('span', { text: 'ยอดรวม' }),
-      element('span', { text: formatBaht(list.totalSatang) }),
+      element('span', { text: `ยอดรวม ${formatBaht(totalSatang)}` }),
+      element('span', { text: `งบ ${formatBaht(budgetSatang)}` }),
     ]),
     element('p', { text: 'ราคาจากเว็บไซต์ร้าน อาจต่างจากราคาหน้าร้าน', className: 'price-note' }),
   ];
+  if (overBudget) nodes.push(element('p', { text: 'เพิ่มงบหรือเปลี่ยนเมนูได้ด้านบน', className: 'price-note' }));
+  $('list-total').classList.toggle('over', overBudget);
+  $('list-total').replaceChildren(...nodes);
+}
+
+function renderList(list) {
+  const variant = list.variants.find(({ variantId }) => variantId === list.variantId);
+  renderTotal(list);
+  const nodes = [element('ul', { className: 'shopping-items' }, list.items.map(shoppingItem))];
   if (list.variants.length > 1) nodes.unshift(element('p', { text: `วิธีทำ: ${variant.name}`, className: 'status' }));
   if (list.pantryItems.length > 0) {
     nodes.push(
@@ -122,7 +131,7 @@ function renderList(list) {
       }),
     );
   }
-  $('list-result').replaceChildren(...nodes);
+  $('list-items').replaceChildren(...nodes);
   $('list-result').hidden = false;
   $('list-status').textContent = `ต้องซื้อ ${list.items.length} อย่าง สำหรับ 1 จาน`;
 }

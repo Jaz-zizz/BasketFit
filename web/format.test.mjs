@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { filterMenus, formatBaht, formatDate, formatProduct, formatQuantity } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity } from './format.mjs';
 
 const menus = [
   { name: 'ลาบหมู', cuisine: 'thai', aliases: [], priceComplete: false },
@@ -13,6 +13,13 @@ test('shows satang only when present', () => {
   assert.equal(formatBaht(14500), '145 บาท');
   assert.equal(formatBaht(9975), '99.75 บาท');
   assert.equal(formatBaht(123450), '1,234.50 บาท');
+});
+
+test('compares the total with the budget (TC-24, TC-25)', () => {
+  assert.deepEqual(compareWithBudget(24700, 22700), { overBudget: true, message: 'เกินงบ 20 บาท' });
+  assert.deepEqual(compareWithBudget(24700, 24650), { overBudget: true, message: 'เกินงบ 0.50 บาท' });
+  assert.deepEqual(compareWithBudget(24700, 24700), { overBudget: false, message: 'พอดีงบ' });
+  assert.deepEqual(compareWithBudget(24700, 30000), { overBudget: false, message: 'เหลืองบ 53 บาท' });
 });
 
 test('formats collection dates and quantities in Thai', () => {
