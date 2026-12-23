@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore } from './format.mjs';
 
 const menus = [
   { name: 'ลาบหมู', cuisine: 'thai', aliases: [], priceComplete: false },
@@ -30,6 +30,18 @@ test('formats collection dates and quantities in Thai', () => {
 test('adds the brand only when the product name repeats the ingredient', () => {
   assert.equal(formatProduct({ productName: 'หมูสไลซ์', ingredientName: 'หมูสไลซ์', brand: 'A' }), 'หมูสไลซ์ ยี่ห้อ A');
   assert.equal(formatProduct({ productName: 'A หมู 180 ก.', ingredientName: 'หมูสไลซ์', brand: 'A' }), 'A หมู 180 ก.');
+});
+
+test('groups items by store in a fixed order with subtotals and skips unused stores', () => {
+  const items = [
+    { ingredientName: 'a', store: 'Tops', costSatang: 4100 },
+    { ingredientName: 'b', store: "Lotus's", costSatang: 3550 },
+    { ingredientName: 'c', store: 'Tops', costSatang: 1025 },
+  ];
+  const groups = groupByStore(items);
+  assert.deepEqual(groups.map(({ store, subtotalSatang }) => [store, subtotalSatang]), [["Lotus's", 3550], ['Tops', 5125]]);
+  assert.deepEqual(groups[1].items.map(({ ingredientName }) => ingredientName), ['a', 'c']);
+  assert.deepEqual(groupByStore([...items].reverse()).map(({ store }) => store), ["Lotus's", 'Tops']);
 });
 
 test('filters by part of a name or alias and by cuisine, priced menus first', () => {
