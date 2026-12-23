@@ -4,7 +4,8 @@ const ID_PATTERN = /^[A-Za-z0-9-]{1,20}$/;
 // A menu has at most 10 main ingredients; the longest name is far below 100 characters.
 const MAX_OWNED = 20;
 const MAX_OWNED_LENGTH = 100;
-const MAX_REPORT_LENGTH = 2000;
+const MAX_BODY_LENGTH = 2000;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 // cheapest: always the lowest total. best: better products while the total stays within the budget.
 const MODES = ['cheapest', 'best'];
 const BUDGET_PATTERN = /^\d+(?:\.\d{1,2})?$/;
@@ -174,21 +175,24 @@ async function getRandomMenu(url, db) {
   }, 200, { 'Cache-Control': 'no-store' });
 }
 
-// The client only names a product; every stored value is copied from products, so no user text is saved.
-async function postPriceReport(url, db, request) {
-  const invalid = () => errorResponse(400, 'INVALID_REPORT', 'ข้อมูลที่แจ้งไม่ถูกต้อง');
-  // Requiring JSON also stops plain HTML forms on other sites from sending reports.
-  if (!/^application\/json\b/i.test(request.headers.get('Content-Type') ?? '')) return invalid();
-  let report;
+// Returns null for anything that is not a small JSON body.
+// Requiring JSON also stops plain HTML forms on other sites from sending data.
+async function readJson(request) {
+  if (!/^application\/json\b/i.test(request.headers.get('Content-Type') ?? '')) return null;
   try {
     const text = await request.text();
-    if (text.length > MAX_REPORT_LENGTH) return invalid();
-    report = JSON.parse(text);
+    return text.length > MAX_BODY_LENGTH ? null : JSON.parse(text);
   } catch {
-    return invalid();
+    return null;
   }
-  const { ingredientName, productUrl } = report ?? {};
-  if (typeof ingredientName !== 'string' || ingredientName === '' || typeof productUrl !== 'string' || productUrl === '') return invalid();
+}
+
+// The client only names a product; every stored value is copied from products, so no user text is saved.
+async function postPriceReport(url, db, request) {
+  const { ingredientName, productUrl } = await readJson(request) ?? {};
+  if (typeof ingredientName !== 'string' || ingredientName === '' || typeof productUrl !== 'string' || productUrl === '') {
+    return errorResponse(400, 'INVALID_REPORT', 'ข้อมูลที่แจ้งไม่ถูกต้อง');
+  }
 
   // The date is the day in Thailand (UTC+7).
   const [saved] = await db.batch([
@@ -203,10 +207,23 @@ async function postPriceReport(url, db, request) {
   return json({ reported: true }, 201);
 }
 
+// Records only a random id and the day in Thailand (UTC+7), to count repeat use.
+async function postListDay(url, db, request) {
+  const { visitorId } = await readJson(request) ?? {};
+  if (typeof visitorId !== 'string' || !UUID_PATTERN.test(visitorId)) {
+    return errorResponse(400, 'INVALID_VISITOR_ID', 'รหัสสุ่มไม่ถูกต้อง');
+  }
+  await db.batch([
+    db.prepare("INSERT INTO list_days (visitor_id, list_date) VALUES (?, date('now', '+7 hours')) ON CONFLICT DO NOTHING").bind(visitorId),
+  ]);
+  return json({ recorded: true }, 201);
+}
+
 const ROUTES = {
   '/api/menus': { method: 'GET', handle: (url, db) => getMenus(db) },
   '/api/shopping-list': { method: 'GET', handle: getShoppingList },
   '/api/random-menu': { method: 'GET', handle: getRandomMenu },
+  '/api/list-days': { method: 'POST', handle: postListDay },
   '/api/price-reports': { method: 'POST', handle: postPriceReport },
 };
 

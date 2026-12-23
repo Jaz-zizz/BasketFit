@@ -75,15 +75,16 @@ BasketFit/
 ├─ .github/workflows/     ← ยังไม่ใช้
 └─ web/                   ← frontend
 
-หมายเหตุ: `data/` เป็น source of truth. `check-data` อ่านไฟล์ต้นฉบับและไม่แก้ไขไฟล์. `api/` มี endpoint `GET /api/menus` `GET /api/shopping-list`, `GET /api/random-menu` และ `POST /api/price-reports` (ยังไม่ deploy). seed ใช้ทดสอบใน D1 ในเครื่องเท่านั้น.
+หมายเหตุ: `data/` เป็น source of truth. `check-data` อ่านไฟล์ต้นฉบับและไม่แก้ไขไฟล์. `api/` มี endpoint `GET /api/menus` `GET /api/shopping-list`, `GET /api/random-menu`, `POST /api/price-reports` และ `POST /api/list-days` (ยังไม่ deploy). seed ใช้ทดสอบใน D1 ในเครื่องเท่านั้น.
 6. คำสั่งที่ใช้บ่อย (รันใน api/)
 คำสั่ง	ใช้เมื่อ	ต้องถามคนก่อนไหม
 npm install	ครั้งแรก	ไม่
 npm run check-data	ตรวจ CSV จาก ../data แบบอ่านอย่างเดียว	ไม่
 npm test	รันทดสอบ parser, กฎตรวจข้อมูล ตัวคำนวณแพ็ก และ endpoint ด้วย test-only fixtures	ไม่
 npm run seed	สร้าง api/.wrangler/seed.local.sql สำหรับทดสอบ (ไม่ commit); ไม่สร้างถ้า check-data มี ERROR	ไม่
-npm run db:local	ล้าง D1 ในเครื่อง (basketfit-local) แล้วใส่ข้อมูลทดสอบใหม่ (รายการแจ้งราคายังอยู่)	ไม่
+npm run db:local	ล้าง D1 ในเครื่อง (basketfit-local) แล้วใส่ข้อมูลทดสอบใหม่ (รายการแจ้งราคาและสถิติใช้ซ้ำยังอยู่)	ไม่
 npm run reports	ดูรายการที่ผู้ใช้แจ้งว่าราคาไม่ตรง ใน D1 ในเครื่อง	ไม่
+npm run repeat-use	ดูจำนวนผู้ใช้และผู้ใช้ซ้ำใน 7 วัน ใน D1 ในเครื่อง	ไม่
 npm run dev	รันหน้าเว็บและ API ที่ http://localhost:8787 (รัน db:local ก่อนครั้งแรก)	ไม่
 npm run db:dev / npm run deploy:dev	เขียนทับฐาน / deploy ฝั่ง dev บน Cloudflare	ถาม
 npm run db:prod / npm run deploy	production	ห้ามบอทรัน ให้คนรันเอง

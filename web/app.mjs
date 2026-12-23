@@ -1,4 +1,5 @@
 import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, randomNote, splitOwned, todayInThailand } from './format.mjs';
+import { markRecorded, visitorToRecord } from './visitor.mjs';
 
 const NETWORK_ERROR = 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง';
 const RECALCULATE_DELAY_MS = 250;
@@ -13,6 +14,7 @@ const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: nu
 let listRequest = null;
 let listTimer = null;
 let randomRequest = null;
+let recordingDay = false;
 
 function element(tag, { text, className, ...attributes } = {}, children = []) {
   const node = document.createElement(tag);
@@ -284,6 +286,25 @@ function updateList({ delay = RECALCULATE_DELAY_MS } = {}) {
   listTimer = setTimeout(loadList, delay);
 }
 
+// Usage counting must never get in the shopper's way: blocked storage or a failed request is ignored.
+async function recordListDay() {
+  if (recordingDay) return;
+  recordingDay = true;
+  try {
+    const today = todayInThailand();
+    const visitorId = visitorToRecord(localStorage, today, () => crypto.randomUUID());
+    if (visitorId) {
+      await getJson('/api/list-days', undefined, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorId }),
+      });
+      markRecorded(localStorage, today);
+    }
+  } catch {
+    // Tried again with the next list.
+  }
+  recordingDay = false;
+}
+
 async function loadList() {
   const request = new AbortController();
   listRequest = request;
@@ -299,6 +320,7 @@ async function loadList() {
     if (request.signal.aborted) return;
     state.list = list;
     renderList(list);
+    recordListDay();
   } catch (error) {
     if (request.signal.aborted) return;
     // Never leave an older list or total next to an error.

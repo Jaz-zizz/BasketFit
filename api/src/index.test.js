@@ -144,8 +144,8 @@ test('hides internal details when the database fails', async (t) => {
   assert.doesNotMatch(JSON.stringify(body), /secret/);
 });
 
-async function report(body, { type = 'application/json', method = 'POST' } = {}) {
-  const response = await worker.fetch(new Request('http://localhost/api/price-reports', {
+async function report(body, { type = 'application/json', method = 'POST', path = '/api/price-reports' } = {}) {
+  const response = await worker.fetch(new Request(`http://localhost${path}`, {
     method, headers: { 'Content-Type': type }, body: method === 'GET' ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
   }), { DB });
   return { status: response.status, body: await response.json() };
@@ -207,4 +207,30 @@ test('TC-41: a budget below every menu returns no menu and the smallest budget n
   assert.deepEqual(body, { menu: null, matchCount: 0, minimumBudgetSatang: 2000 });
   assert.equal((await random({ budget: '0' })).body.error.code, 'INVALID_BUDGET');
   assert.equal((await random({ budget: '100', exclude: "x' OR 1" })).body.error.code, 'INVALID_MENU_ID');
+});
+
+test('TC-35: stores only the random id and day, once a day, and counts returns within 7 days', async () => {
+  const id = (n) => `00000000-0000-4000-8000-00000000000${n}`;
+  const send = (body, options) => report(body, { path: '/api/list-days', ...options });
+  assert.deepEqual(await send({ visitorId: id(1), name: 'x', menuId: 'T01' }), { status: 201, body: { recorded: true } });
+  assert.equal((await send({ visitorId: id(1) })).status, 201);
+  const rows = db.prepare('SELECT * FROM list_days').all();
+  assert.equal(rows.length, 1);
+  assert.deepEqual(Object.keys(rows[0]), ['visitor_id', 'list_date']);
+  assert.match(rows[0].list_date, /^\d{4}-\d{2}-\d{2}$/);
+  for (const body of ['x', 'null', {}, { visitorId: 5 }, { visitorId: 'a@example.com' }, { visitorId: id(1).toUpperCase().replace('4000', '1000') }]) {
+    assert.equal((await send(body)).body.error.code, 'INVALID_VISITOR_ID');
+  }
+  assert.equal((await send({ visitorId: id(2) }, { type: 'text/plain' })).status, 400);
+  assert.equal((await send({}, { method: 'GET' })).status, 405);
+
+  db.exec('DELETE FROM list_days');
+  const summary = () => ({ ...db.prepare('SELECT * FROM repeat_use').get() });
+  assert.deepEqual(summary(), { visitors: 0, repeat_visitors: 0 });
+  const add = db.prepare('INSERT INTO list_days VALUES (?, ?)');
+  // Visitor 1 returns on day 3, 2 after exactly 7 days, 3 after 8 days, 4 never, 5 late and then again soon.
+  for (const [n, days] of [[1, ['2026-12-28', '2026-12-30']], [2, ['2026-12-28', '2027-01-04']], [3, ['2026-12-28', '2027-01-05']], [4, ['2026-12-28']], [5, ['2026-12-01', '2026-12-28', '2026-12-29']]]) {
+    for (const day of days) add.run(id(n), day);
+  }
+  assert.deepEqual(summary(), { visitors: 5, repeat_visitors: 3 });
 });

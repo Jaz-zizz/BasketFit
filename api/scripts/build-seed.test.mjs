@@ -32,7 +32,9 @@ test('loads into the real schema, escapes text, and can run twice', () => {
   db.exec(sql);
   db.exec(`INSERT INTO price_reports (store, ingredient_name, product_name, product_url, price_satang, collected_date, reported_date)
     VALUES ('Tops', 'A', 'A', 'https://www.tops.co.th/a', 100, '2026-12-16', '2026-12-23')`);
+  db.exec("INSERT INTO list_days VALUES ('00000000-0000-4000-8000-000000000000', '2026-12-23')");
   db.exec(sql);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM list_days').get().n, 1, 'reseeding keeps usage days');
   assert.equal(db.prepare('SELECT count(*) AS n FROM price_reports').get().n, 1, 'reseeding keeps price reports');
   assert.equal(db.prepare('SELECT name FROM menus').get().name, "Chef's menu; DROP");
   assert.deepEqual(db.prepare('SELECT menu_id, alias FROM menu_aliases').all().map((row) => ({ ...row })), [{ menu_id: 'T01', alias: 'Other name' }]);
