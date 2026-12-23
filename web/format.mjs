@@ -74,3 +74,16 @@ export function modeNote(mode, toBuy, overBudget) {
   const upgraded = toBuy.filter((item) => item.upgraded).length;
   return upgraded === 0 ? 'งบนี้ยังไม่มีของที่อัปเกรดได้' : `อัปเกรด ${upgraded} อย่างโดยไม่เกินงบ`;
 }
+
+// Prices are collected every 2 weeks (confirmed by the PO); a price is stale only after more than 14 days.
+const PRICE_MAX_AGE_DAYS = 14;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Collection dates are days in Thailand (UTC+7), whatever time zone the device uses.
+export function todayInThailand(now = Date.now()) {
+  return new Date(now + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+export function isStalePrice(collectedDate, today) {
+  return (Date.parse(today) - Date.parse(collectedDate)) / DAY_MS > PRICE_MAX_AGE_DAYS;
+}

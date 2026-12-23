@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned, modeNote } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned, modeNote, isStalePrice, todayInThailand } from './format.mjs';
 
 const menus = [
   { name: 'ลาบหมู', cuisine: 'thai', aliases: [], priceComplete: false },
@@ -82,4 +82,17 @@ test('the mode note explains why a list did or did not change', () => {
   assert.equal(modeNote('best', items, false), 'อัปเกรด 1 อย่างโดยไม่เกินงบ');
   assert.equal(modeNote('best', [{ upgraded: false }], false), 'งบนี้ยังไม่มีของที่อัปเกรดได้');
   assert.equal(modeNote('best', [{ upgraded: false }], true), 'งบยังไม่พอชุดที่ถูกที่สุด จึงยังอัปเกรดไม่ได้');
+});
+
+test('a price is stale only after more than 14 days', () => {
+  assert.equal(isStalePrice('2026-12-15', '2026-12-29'), false);
+  assert.equal(isStalePrice('2026-12-15', '2026-12-30'), true);
+  assert.equal(isStalePrice('2026-12-22', '2027-01-05'), false);
+  assert.equal(isStalePrice('2026-12-22', '2027-01-06'), true);
+  assert.equal(isStalePrice('2026-12-23', '2026-12-22'), false);
+});
+
+test('today is the day in Thailand', () => {
+  assert.equal(todayInThailand(Date.parse('2026-12-29T16:59:59Z')), '2026-12-29');
+  assert.equal(todayInThailand(Date.parse('2026-12-29T17:00:00Z')), '2026-12-30');
 });
