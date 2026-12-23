@@ -4,6 +4,7 @@ import { parseCsv, PRICE_FILE, validateData } from './check-data.mjs';
 
 const headers = {
   'menus.csv': ['menu_id', 'name', 'cuisine', 'variant_count', 'review_status'],
+  'menu_aliases.csv': ['menu_name', 'alias'],
   'variants.csv': ['variant_id', 'menu_id', 'variant_type', 'variant_name', 'servings', 'cook_time_min', 'steps', 'review_status'],
   'ingredients.csv': ['ingredient_name', 'is_basic_seasoning', 'units_used', 'product_name', 'notes'],
   'recipes.csv': ['variant_id', 'line_no', 'ingredient_name', 'quantity', 'unit', 'is_basic_seasoning', 'review_status', 'reviewed_by'],
@@ -38,6 +39,7 @@ function makeDataset() {
     const variantId = `${menuId}-H`;
     const ingredientName = `Synthetic ingredient ${index}`;
     data['menus.csv'].push({ menu_id: menuId, name: `Synthetic menu ${index}`, cuisine: index <= 20 ? 'T' : 'F', variant_count: '1', review_status: 'reviewed' });
+    data['menu_aliases.csv'].push({ menu_name: `Synthetic menu ${index}`, alias: `Alias ${index}` });
     data['variants.csv'].push({ variant_id: variantId, menu_id: menuId, variant_type: 'homemade', variant_name: 'Homemade', servings: '1', cook_time_min: '15', steps: 'Mix and cook', review_status: 'reviewed' });
     data['ingredients.csv'].push({ ingredient_name: ingredientName, is_basic_seasoning: '0', units_used: 'ก.', product_name: ingredientName, notes: '' });
     data['recipes.csv'].push({ variant_id: variantId, line_no: '1', ingredient_name: ingredientName, quantity: '25', unit: 'ก.', is_basic_seasoning: '0', review_status: 'reviewed', reviewed_by: 'Fixture author' });
@@ -87,7 +89,7 @@ test('reads all three stores from the single price file and ignores the older pr
   assert.deepEqual(result.counts.productsByStore, { "Lotus's": 41, 'Big C': 1, Tops: 1 });
   const converted = result.data.products.find((product) => product.store === 'Tops');
   assert.deepEqual([converted.packQuantity, converted.packUnit, converted.priceSatang], [1000, 'ก.', 1950]);
-  assert.ok(result.incomplete.some(({ message }) => message.includes('no aliases')));
+  assert.deepEqual(result.data.menuAliases[0], { menu_id: 'T01', alias: 'Alias 1' });
   assert.ok(result.incomplete.some(({ message }) => message.includes('no dish_type')));
   assert.ok(result.incomplete.some(({ message }) => message.includes('no quality_tier')));
 });
@@ -169,6 +171,19 @@ test('accepts names that state the item size, the total size, or no single size'
   const result = validateData(files);
   assert.deepEqual(result.errors, []);
   assert.equal(result.counts.eligibleProducts, 44);
+});
+
+test('reports unknown menus, duplicate aliases, and menus without an alias', () => {
+  const files = makeDataset();
+  files['menu_aliases.csv'] = encodeTable(headers['menu_aliases.csv'], [
+    { menu_name: 'Synthetic menu 1', alias: 'Same' },
+    { menu_name: 'Synthetic menu 2', alias: 'Same' },
+    { menu_name: 'Not a menu', alias: 'Other' },
+  ]);
+  const result = validateData(files);
+  assert.ok(result.errors.some(({ file, row, message }) => file === 'menu_aliases.csv' && row === 3 && message.includes('Duplicate alias')));
+  assert.ok(result.errors.some(({ file, row, message }) => file === 'menu_aliases.csv' && row === 4 && message.includes('Unknown menu_name')));
+  assert.equal(result.incomplete.filter(({ message }) => message.includes('has no alias')).length, 39);
 });
 
 test('accepts the zero-based line number used in the source recipes CSV', () => {

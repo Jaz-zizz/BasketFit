@@ -30,6 +30,7 @@ export function buildSeedSql(data, schemaSql) {
     ...data.menus.map((menu) => insert('menus', {
       menu_id: menu.menu_id, name: menu.name, cuisine: menu.cuisine, dish_type: null, review_status: menu.review_status,
     })),
+    ...data.menuAliases.map((row) => insert('menu_aliases', { menu_id: row.menu_id, alias: row.alias })),
     ...data.variants.map((variant) => insert('variants', {
       variant_id: variant.variant_id, menu_id: variant.menu_id, variant_type: variant.variant_type,
       variant_name: variant.variant_name, servings: Number(variant.servings),
@@ -61,8 +62,8 @@ async function main() {
   }
   await mkdir(path.dirname(OUTPUT_FILE), { recursive: true });
   await writeFile(OUTPUT_FILE, buildSeedSql(result.data, await readFile(SCHEMA_FILE, 'utf8')));
-  const { menus, variants, ingredients, recipes, products } = result.data;
-  console.log(`SEED menus=${menus.length} variants=${variants.length} ingredients=${ingredients.length} recipe_items=${recipes.length} products=${products.length}`);
+  const { menus, menuAliases, variants, ingredients, recipes, products } = result.data;
+  console.log(`SEED menus=${menus.length} aliases=${menuAliases.length} variants=${variants.length} ingredients=${ingredients.length} recipe_items=${recipes.length} products=${products.length}`);
   console.log(`LOCAL TEST DATA ONLY: ${result.incomplete.length} INCOMPLETE issue(s) remain; not approved for Cloudflare`);
 }
 

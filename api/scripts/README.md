@@ -13,7 +13,7 @@ The default input is the repository-root `data/` directory. To check another dir
 npm run check-data -- /path/to/data
 ```
 
-The checker reads `menus.csv`, `variants.csv`, `ingredients.csv`, `recipes.csv`, and `prices-all-2026-12-22.csv`, the single price source for Lotus's, Big C, and Tops. When a new price round replaces the file, update `PRICE_FILE` in `check-data.mjs`. It does not read `products.csv` or `data/raw/`, edit CSVs, or write to a database. `build-seed.mjs` reuses its results to write local test data; see `api/README.md`. Tests use synthetic in-memory CSV fixtures.
+The checker reads `menus.csv`, `menu_aliases.csv`, `variants.csv`, `ingredients.csv`, `recipes.csv`, and `prices-all-2026-12-22.csv`, the single price source for Lotus's, Big C, and Tops. When a new price round replaces the file, update `PRICE_FILE` in `check-data.mjs`. It does not read `products.csv` or `data/raw/`, edit CSVs, or write to a database. `build-seed.mjs` reuses its results to write local test data; see `api/README.md`. Tests use synthetic in-memory CSV fixtures.
 
 ## Results and diagnostics
 
@@ -31,6 +31,7 @@ Headers and their order must match these source files exactly:
 
 ```text
 menus.csv: menu_id,name,cuisine,variant_count,review_status
+menu_aliases.csv: menu_name,alias
 variants.csv: variant_id,menu_id,variant_type,variant_name,servings,cook_time_min,steps,review_status
 ingredients.csv: ingredient_name,is_basic_seasoning,units_used,product_name,notes
 recipes.csv: variant_id,line_no,ingredient_name,quantity,unit,is_basic_seasoning,review_status,reviewed_by
@@ -45,4 +46,4 @@ The checker validates unique menu and variant IDs, menu-to-variant counts, recip
 
 A pack is `pack_qty` × `pack_count` in `pack_unit`, and is eligible only when all three are explicit and positive. When `product_name` states exactly one size, a different `pack_qty` is an `ERROR`; this catches unit slips such as 150 ก. stored as `150000`. Rows with `sold_by_weight=1` are not eligible. The checker converts `kg` to `g`, `L` to `ml`, and `cc` to `ml` for compatibility checks; discrete units count only when their spelling exactly matches `units_used`. It does not infer missing values. Such product rows remain incomplete. Product ingredient names that do not exactly match the ingredient master remain incomplete and do not count as price coverage.
 
-Aliases, `dish_type`, and `quality_tier` are not present in the v4 source files, so the checker reports them as unresolved. Leave out products a store does not sell; a row with a blank price is incomplete. The checker reports a canonical ingredient only when it has no eligible product at any allowed store. A priced row with missing or ambiguous pack data remains incomplete. No source value is repaired or rewritten.
+`menu_name` in `menu_aliases.csv` must match a menu exactly, and each alias must be unique. `dish_type` and `quality_tier` are not present in the source files, so the checker reports them as unresolved. Leave out products a store does not sell; a row with a blank price is incomplete. The checker reports a canonical ingredient only when it has no eligible product at any allowed store. A priced row with missing or ambiguous pack data remains incomplete. No source value is repaired or rewritten.
