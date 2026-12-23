@@ -2,10 +2,13 @@ import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, 
 
 const NETWORK_ERROR = 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง';
 const RECALCULATE_DELAY_MS = 250;
+const REPORT_TEXT = {
+  none: 'แจ้งราคาไม่ตรง', sending: 'กำลังแจ้ง…', sent: 'แจ้งแล้ว ขอบคุณ', failed: 'แจ้งไม่สำเร็จ กดเพื่อลองใหม่',
+};
 const CUISINES = [['thai', 'อาหารไทย'], ['international', 'อาหารต่างชาติ']];
 
 const $ = (id) => document.getElementById(id);
-const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, mode: 'cheapest', owned: new Set() };
+const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, mode: 'cheapest', owned: new Set(), reports: new Map() };
 let listRequest = null;
 let listTimer = null;
 
@@ -19,11 +22,11 @@ function element(tag, { text, className, ...attributes } = {}, children = []) {
 }
 
 // Server errors carry a Thai message meant for users; anything else becomes a generic one.
-async function getJson(path, signal) {
+async function getJson(path, signal, options = {}) {
   let response;
   let body;
   try {
-    response = await fetch(path, { signal });
+    response = await fetch(path, { signal, ...options });
     body = await response.json();
   } catch (error) {
     if (error.name === 'AbortError') throw error;
@@ -107,6 +110,38 @@ function ownedCheckbox(item, checked) {
   ]);
 }
 
+function showReportStatus(button) {
+  const status = state.reports.get(button.dataset.report) ?? 'none';
+  button.textContent = REPORT_TEXT[status];
+  // aria-disabled keeps keyboard focus on the button, unlike disabled.
+  button.setAttribute('aria-disabled', String(status === 'sending' || status === 'sent'));
+}
+
+function reportButton({ ingredientName, productUrl }) {
+  const body = JSON.stringify({ ingredientName, productUrl });
+  const button = element('button', { type: 'button', className: 'report', 'data-report': body, 'aria-live': 'polite' });
+  showReportStatus(button);
+  button.addEventListener('click', () => {
+    if (button.getAttribute('aria-disabled') !== 'true') sendReport(body);
+  });
+  return button;
+}
+
+async function sendReport(body) {
+  const setStatus = (status) => {
+    state.reports.set(body, status);
+    // The list may have been rebuilt while the report was being sent.
+    for (const button of document.querySelectorAll('[data-report]')) if (button.dataset.report === body) showReportStatus(button);
+  };
+  setStatus('sending');
+  try {
+    await getJson('/api/price-reports', undefined, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+    setStatus('sent');
+  } catch {
+    setStatus('failed');
+  }
+}
+
 function shoppingItem(item) {
   return element('li', {}, [
     element('strong', { text: `${item.ingredientName} (ใช้ ${formatQuantity(item.neededQuantity, item.unit)})` }),
@@ -121,7 +156,7 @@ function shoppingItem(item) {
       externalLink(`ดูสินค้าที่ ${item.store}`, item.productUrl),
       ` · ราคา ณ วันที่ ${formatDate(item.collectedDate)}`,
     ]),
-    ownedCheckbox(item, false),
+    element('div', { className: 'item-actions' }, [ownedCheckbox(item, false), reportButton(item)]),
   ]);
 }
 

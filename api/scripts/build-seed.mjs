@@ -6,7 +6,7 @@ import { checkDataDirectory } from './check-data.mjs';
 const DATA_DIRECTORY = fileURLToPath(new URL('../../data/', import.meta.url));
 const SCHEMA_FILE = fileURLToPath(new URL('../schema.sql', import.meta.url));
 const OUTPUT_FILE = fileURLToPath(new URL('../.wrangler/seed.local.sql', import.meta.url));
-// Children first, so foreign keys never point at a dropped table.
+// Children first, so foreign keys never point at a dropped table. price_reports is left out on purpose: it is not from the CSV files.
 const TABLES = ['products', 'recipe_items', 'menu_aliases', 'variants', 'ingredients', 'menus'];
 
 function literal(value) {

@@ -214,6 +214,12 @@ button {
   font-weight: 650;
 }
 
+.privacy {
+  margin: -8px 0 20px;
+  color: #52615a;
+  line-height: 1.5;
+}
+
 .status {
   margin: 12px 0;
   color: #52615a;
@@ -319,6 +325,29 @@ button {
   color: #176b45;
   font-size: 0.85rem;
   font-weight: 650;
+}
+
+.item-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.report {
+  border-color: transparent;
+  padding: 8px 0;
+  background: none;
+  color: #52615a;
+  font-size: 0.9rem;
+  text-decoration: underline;
+}
+
+.report[aria-disabled="true"] {
+  text-decoration: none;
+  cursor: default;
 }
 
 .owned-check {
