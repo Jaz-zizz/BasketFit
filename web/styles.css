@@ -272,6 +272,24 @@ button {
   overflow-wrap: anywhere;
 }
 
+.store-group {
+  margin-top: 24px;
+}
+
+.store-group h3 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 12px;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: #eef7f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.store-group h3 a,
 .shopping-items a {
   display: inline-flex;
   align-items: center;

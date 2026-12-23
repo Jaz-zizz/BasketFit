@@ -1,4 +1,4 @@
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore } from './format.mjs';
 
 const NETWORK_ERROR = 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง';
 const RECALCULATE_DELAY_MS = 250;
@@ -86,6 +86,10 @@ function changeMenu() {
   updateList();
 }
 
+function externalLink(text, href) {
+  return element('a', { text, href, target: '_blank', rel: 'noopener noreferrer' });
+}
+
 function shoppingItem(item) {
   return element('li', {}, [
     element('strong', { text: `${item.ingredientName} (ใช้ ${formatQuantity(item.neededQuantity, item.unit)})` }),
@@ -96,9 +100,19 @@ function shoppingItem(item) {
       className: 'detail',
     }),
     element('span', { className: 'detail' }, [
-      element('a', { text: item.store, href: item.productUrl, target: '_blank', rel: 'noopener noreferrer' }),
+      externalLink(`ดูสินค้าที่ ${item.store}`, item.productUrl),
       ` · ราคา ณ วันที่ ${formatDate(item.collectedDate)}`,
     ]),
+  ]);
+}
+
+function storeGroup({ store, url, items, subtotalSatang }) {
+  return element('section', { className: 'store-group' }, [
+    element('h3', {}, [
+      externalLink(store, url),
+      element('span', { text: `${items.length} อย่าง รวม ${formatBaht(subtotalSatang)}` }),
+    ]),
+    element('ul', { className: 'shopping-items' }, items.map(shoppingItem)),
   ]);
 }
 
@@ -120,7 +134,8 @@ function renderTotal({ totalSatang, budgetSatang }) {
 function renderList(list) {
   const variant = list.variants.find(({ variantId }) => variantId === list.variantId);
   renderTotal(list);
-  const nodes = [element('ul', { className: 'shopping-items' }, list.items.map(shoppingItem))];
+  const groups = groupByStore(list.items);
+  const nodes = groups.map(storeGroup);
   if (list.variants.length > 1) nodes.unshift(element('p', { text: `วิธีทำ: ${variant.name}`, className: 'status' }));
   if (list.pantryItems.length > 0) {
     nodes.push(
@@ -133,7 +148,7 @@ function renderList(list) {
   }
   $('list-items').replaceChildren(...nodes);
   $('list-result').hidden = false;
-  $('list-status').textContent = `ต้องซื้อ ${list.items.length} อย่าง สำหรับ 1 จาน`;
+  $('list-status').textContent = `ต้องซื้อ ${list.items.length} อย่าง จาก ${groups.length} ร้าน สำหรับ 1 จาน`;
 }
 
 function updateList() {

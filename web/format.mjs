@@ -24,6 +24,22 @@ export function formatProduct({ productName, ingredientName, brand }) {
   return productName === ingredientName ? `${productName} ยี่ห้อ ${brand}` : productName;
 }
 
+// Same store order as the tie-break rule in api/src/shopping-list.js.
+const STORES = [
+  { store: "Lotus's", url: 'https://www.lotuss.com/' },
+  { store: 'Big C', url: 'https://www.bigc.co.th/' },
+  { store: 'Tops', url: 'https://www.tops.co.th/' },
+];
+
+export function groupByStore(items) {
+  return STORES
+    .map(({ store, url }) => {
+      const storeItems = items.filter((item) => item.store === store);
+      return { store, url, items: storeItems, subtotalSatang: storeItems.reduce((sum, item) => sum + item.costSatang, 0) };
+    })
+    .filter((group) => group.items.length > 0);
+}
+
 export function filterMenus(menus, { query = '', cuisine = 'all' } = {}) {
   const needle = query.trim().toLowerCase();
   return menus
