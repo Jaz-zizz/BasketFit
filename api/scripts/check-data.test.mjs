@@ -1,16 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseCsv, validateData } from './check-data.mjs';
+import { parseCsv, PRICE_FILE, validateData } from './check-data.mjs';
 
 const headers = {
   'menus.csv': ['menu_id', 'name', 'cuisine', 'variant_count', 'review_status'],
   'variants.csv': ['variant_id', 'menu_id', 'variant_type', 'variant_name', 'servings', 'cook_time_min', 'steps', 'review_status'],
   'ingredients.csv': ['ingredient_name', 'is_basic_seasoning', 'units_used', 'product_name', 'notes'],
   'recipes.csv': ['variant_id', 'line_no', 'ingredient_name', 'quantity', 'unit', 'is_basic_seasoning', 'review_status', 'reviewed_by'],
-  'products.csv': ['ingredient_name', 'brand', 'pack_size', 'price', 'collected_date', 'product_url'],
-  'raw/lotuss_prices_new_2026-12-16.csv': ['ingredient_name', 'product_name', 'brand', 'pack_size', 'price', 'product_url', 'collected_date', 'note'],
-  'raw/bigc_prices_2026-12-16.csv': ['ingredient_name', 'product_name', 'brand', 'pack_size', 'price', 'product_url', 'collected_date', 'note'],
-  'raw/tops_prices_2026-12-16.csv': ['ingredient_name', 'product_name', 'brand', 'pack_size', 'price', 'product_url', 'collected_date', 'note'],
+  [PRICE_FILE]: ['store', 'ingredient_name', 'product_name', 'brand', 'pack_qty', 'pack_unit', 'pack_count', 'sold_by_weight', 'price', 'is_promo', 'in_stock', 'match', 'product_url', 'collected_date', 'collected_by', 'note'],
 };
 
 function encodeCell(value) {
@@ -20,6 +17,17 @@ function encodeCell(value) {
 
 function encodeTable(columns, rows) {
   return [columns.join(','), ...rows.map((row) => columns.map((column) => encodeCell(row[column] ?? '')).join(','))].join('\n');
+}
+
+const STORE_URLS = { "Lotus's": 'https://www.lotuss.com/item', 'Big C': 'https://www.bigc.co.th/item', Tops: 'https://www.tops.co.th/item' };
+
+function makeProduct(overrides = {}) {
+  const store = overrides.store ?? "Lotus's";
+  return {
+    store, ingredient_name: 'Synthetic ingredient 1', product_name: 'Synthetic product', brand: 'Synthetic brand',
+    pack_qty: '500', pack_unit: 'ก.', pack_count: '1', sold_by_weight: '', price: '12.50', match: 'exact',
+    product_url: STORE_URLS[store], collected_date: '2026-12-16', collected_by: 'Fixture author', ...overrides,
+  };
 }
 
 function makeDataset() {
@@ -33,16 +41,14 @@ function makeDataset() {
     data['variants.csv'].push({ variant_id: variantId, menu_id: menuId, variant_type: 'homemade', variant_name: 'Homemade', servings: '1', cook_time_min: '15', steps: 'Mix and cook', review_status: 'reviewed' });
     data['ingredients.csv'].push({ ingredient_name: ingredientName, is_basic_seasoning: '0', units_used: 'ก.', product_name: ingredientName, notes: '' });
     data['recipes.csv'].push({ variant_id: variantId, line_no: '1', ingredient_name: ingredientName, quantity: '25', unit: 'ก.', is_basic_seasoning: '0', review_status: 'reviewed', reviewed_by: 'Fixture author' });
-    data['products.csv'].push({ ingredient_name: ingredientName, brand: 'Synthetic brand', pack_size: '500 ก.', price: '12.50', collected_date: '2026-12-16', product_url: `https://www.lotuss.com/${index}` });
+    data[PRICE_FILE].push(makeProduct({ ingredient_name: ingredientName, product_url: `https://www.lotuss.com/${index}` }));
   }
   return Object.fromEntries(Object.entries(data).map(([file, rows]) => [file, encodeTable(headers[file], rows)]));
 }
 
-function addRawProduct(files, sourceFile, row) {
-  const existing = parseCsv(files[sourceFile]);
-  const rows = existing.rows.map(({ values }) => Object.fromEntries(headers[sourceFile].map((header, index) => [header, values[index]])));
-  rows.push(row);
-  files[sourceFile] = encodeTable(headers[sourceFile], rows);
+function addProduct(files, overrides) {
+  const rows = parseCsv(files[PRICE_FILE]).rows.map(({ values }) => Object.fromEntries(headers[PRICE_FILE].map((header, index) => [header, values[index]])));
+  files[PRICE_FILE] = encodeTable(headers[PRICE_FILE], [...rows, makeProduct(overrides)]);
 }
 
 test('parses escaped quotes, commas, quoted newlines, and physical source lines', () => {
@@ -60,20 +66,12 @@ test('rejects malformed quoted fields', () => {
   assert.throws(() => parseCsv('a,b\nnot"quoted,value'), /Unexpected quote/);
 });
 
-test('adapts the exact v4 source headers and maps price sources to the three allowed stores', () => {
+test('reads all three stores from the single price file and ignores the older price files', () => {
   const files = makeDataset();
-  addRawProduct(files, 'raw/lotuss_prices_new_2026-12-16.csv', {
-    ingredient_name: 'Synthetic ingredient 1', product_name: 'Lotus product', brand: 'Lotus brand', pack_size: '1 กก.', price: '20',
-    product_url: 'https://www.lotuss.com/item', collected_date: '2026-12-16', note: '',
-  });
-  addRawProduct(files, 'raw/bigc_prices_2026-12-16.csv', {
-    ingredient_name: 'Synthetic ingredient 1', product_name: 'Big C product', brand: 'Big C brand', pack_size: '1,000 กรัม', price: '21.00',
-    product_url: 'https://www.bigc.co.th/item', collected_date: '2026-12-16', note: '',
-  });
-  addRawProduct(files, 'raw/tops_prices_2026-12-16.csv', {
-    ingredient_name: 'Synthetic ingredient 1', product_name: 'Tops product', brand: 'Tops brand', pack_size: '1 kg', price: '19.50',
-    product_url: 'https://www.tops.co.th/item', collected_date: '2026-12-16', note: '',
-  });
+  addProduct(files, { pack_qty: '1', pack_unit: 'กก.', price: '20' });
+  addProduct(files, { store: 'Big C', pack_qty: '1000', pack_unit: 'กรัม', price: '21.00' });
+  addProduct(files, { store: 'Tops', pack_qty: '1', pack_unit: 'kg', price: '19.50' });
+  files['products.csv'] = 'must,not,be,used';
   files['raw/makro_prices_2026-12-16.csv'] = 'must,not,be,used';
 
   const result = validateData(files);
@@ -103,12 +101,11 @@ function makeElevenLineRecipe(seasoningCount) {
     is_basic_seasoning: index < seasoningCount ? '1' : '0', review_status: 'reviewed', reviewed_by: 'Fixture author',
   }));
   const products = ingredients.map((ingredient, index) => ({
-    ingredient_name: ingredient.ingredient_name, brand: 'Synthetic brand', pack_size: '100 ก.', price: '10',
-    collected_date: '2026-12-16', product_url: `https://www.lotuss.com/extra/${index}`,
+    ...makeProduct({ ingredient_name: ingredient.ingredient_name, product_url: `https://www.lotuss.com/extra/${index}` }),
   }));
   files['ingredients.csv'] = encodeTable(headers['ingredients.csv'], [...parseCsv(files['ingredients.csv']).rows.map(({ values }) => Object.fromEntries(headers['ingredients.csv'].map((header, index) => [header, values[index]]))), ...ingredients]);
   files['recipes.csv'] = encodeTable(headers['recipes.csv'], [...parseCsv(files['recipes.csv']).rows.map(({ values }) => Object.fromEntries(headers['recipes.csv'].map((header, index) => [header, values[index]]))), ...recipes]);
-  files['products.csv'] = encodeTable(headers['products.csv'], [...parseCsv(files['products.csv']).rows.map(({ values }) => Object.fromEntries(headers['products.csv'].map((header, index) => [header, values[index]]))), ...products]);
+  files[PRICE_FILE] = encodeTable(headers[PRICE_FILE], [...parseCsv(files[PRICE_FILE]).rows.map(({ values }) => Object.fromEntries(headers[PRICE_FILE].map((header, index) => [header, values[index]]))), ...products]);
   return files;
 }
 
@@ -125,45 +122,50 @@ test('rejects a variant with more than 10 primary ingredients', () => {
   assert.ok(result.errors.some(({ message }) => message.includes('Variant "T01-H" has 11 primary ingredients; the maximum is 10')));
 });
 
-test('reports unresolved names and priced rows with missing or ambiguous cost fields; skips unavailable raw rows', () => {
+test('reports unresolved names and rows without a usable fixed pack', () => {
   const files = makeDataset();
-  addRawProduct(files, 'raw/lotuss_prices_new_2026-12-16.csv', {
-    ingredient_name: 'Unknown exact spelling', product_name: 'Variable item', brand: 'Brand', pack_size: 'ชั่งน้ำหนัก (กก.)', price: '149.00/Kg',
-    product_url: 'https://www.lotuss.com/item', collected_date: '2026-12-16', note: '',
-  });
-  addRawProduct(files, 'raw/bigc_prices_2026-12-16.csv', {
-    ingredient_name: 'Synthetic ingredient 1', product_name: 'Missing details', brand: 'Brand', pack_size: '', price: '',
-    product_url: 'https://www.bigc.co.th/item', collected_date: '2026-12-16', note: '',
-  });
-  addRawProduct(files, 'raw/bigc_prices_2026-12-16.csv', {
-    ingredient_name: 'Synthetic ingredient 1', product_name: 'Missing pack size', brand: 'Brand', pack_size: '', price: '13.00',
-    product_url: 'https://www.bigc.co.th/item-2', collected_date: '2026-12-16', note: '',
-  });
-  addRawProduct(files, 'raw/tops_prices_2026-12-16.csv', {
-    ingredient_name: 'Synthetic ingredient 1', product_name: 'Ambiguous package', brand: 'Brand', pack_size: '1 ซอง (210 ก.)', price: '12',
-    product_url: 'https://www.tops.co.th/item', collected_date: '2026-12-16', note: '',
-  });
+  addProduct(files, { ingredient_name: 'Unknown exact spelling' });
+  addProduct(files, { pack_qty: '1', sold_by_weight: '1' });
+  addProduct(files, { store: 'Big C', pack_qty: '' });
+  addProduct(files, { store: 'Big C', price: '' });
+  addProduct(files, { store: 'Tops', pack_qty: '1', pack_unit: 'ซอง' });
 
   const result = validateData(files);
   assert.equal(result.status, 'INCOMPLETE');
   assert.deepEqual(result.errors, []);
-  assert.ok(result.incomplete.some(({ file, message }) => file.startsWith('raw/') && message.includes('does not exactly match')));
-  assert.ok(result.incomplete.some(({ message }) => message.includes('Variable-weight price per kg')));
-  assert.ok(result.incomplete.some(({ message }) => message.includes('Pack size is missing')));
-  assert.equal(result.incomplete.some(({ message }) => message.includes('Price is missing')), false);
-  assert.ok(result.incomplete.some(({ message }) => message.includes('Variable-weight pack size')));
-  assert.ok(result.incomplete.some(({ message }) => message.includes('Pack unit cannot be resolved')));
+  assert.equal(result.counts.eligibleProducts, 40);
+  for (const expected of ['does not exactly match', 'Sold by weight', 'is missing or unsupported', 'Price is missing', 'Pack unit cannot be resolved']) {
+    assert.ok(result.incomplete.some(({ file, message }) => file === PRICE_FILE && message.includes(expected)), expected);
+  }
 });
 
-test('rejects malformed comma grouping instead of reading it as a package amount', () => {
+test('does not accept scientific notation or grouped digits as a pack quantity', () => {
   const files = makeDataset();
-  addRawProduct(files, 'raw/lotuss_prices_new_2026-12-16.csv', {
-    ingredient_name: 'Synthetic ingredient 1', product_name: 'Malformed size', brand: 'Brand', pack_size: '1,2 ก.', price: '12.00',
-    product_url: 'https://www.lotuss.com/malformed-size', collected_date: '2026-12-16', note: '',
-  });
+  addProduct(files, { pack_qty: '1e+06' });
+  addProduct(files, { pack_qty: '1,2' });
   const result = validateData(files);
   assert.equal(result.counts.eligibleProducts, 40);
-  assert.ok(result.incomplete.some(({ message }) => message.includes('Pack size "1,2 ก." is ambiguous or unsupported')));
+  assert.equal(result.incomplete.filter(({ message }) => message.includes('is missing or unsupported')).length, 2);
+});
+
+test('rejects a pack quantity that contradicts the size in the product name', () => {
+  const files = makeDataset();
+  addProduct(files, { product_name: 'Garlic 150 ก.', pack_qty: '150000' });
+  addProduct(files, { product_name: 'Rice 5 กก.', pack_qty: '5' });
+  const result = validateData(files);
+  assert.equal(result.status, 'ERROR');
+  assert.equal(result.errors.filter(({ message }) => message.includes('does not match the size in product_name')).length, 2);
+});
+
+test('accepts names that state the item size, the total size, or no single size', () => {
+  const files = makeDataset();
+  addProduct(files, { product_name: 'Rice 5 กก.', pack_qty: '5000' });
+  addProduct(files, { product_name: 'Noodles 55 ก. pack', pack_qty: '55', pack_count: '10' });
+  addProduct(files, { product_name: 'Noodles 550 ก. pack', pack_qty: '55', pack_count: '10' });
+  addProduct(files, { product_name: 'Combo 100 ก. + 20 ก.', pack_qty: '120' });
+  const result = validateData(files);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.counts.eligibleProducts, 44);
 });
 
 test('accepts the zero-based line number used in the source recipes CSV', () => {
@@ -185,34 +187,26 @@ test('accepts discrete pack units only when they exactly match the ingredient un
     variant_id: 'T01-H', line_no: '2', ingredient_name: ingredient.ingredient_name, quantity: '1', unit: 'ซอง',
     is_basic_seasoning: '0', review_status: 'reviewed', reviewed_by: 'Fixture author',
   };
-  const product = {
-    ingredient_name: ingredient.ingredient_name, brand: 'Synthetic brand', pack_size: '10 ซอง', price: '15.00',
-    collected_date: '2026-12-16', product_url: 'https://www.lotuss.com/sachets',
-  };
-  for (const [file, row] of [['ingredients.csv', ingredient], ['recipes.csv', recipe], ['products.csv', product]]) {
+  const product = makeProduct({ ingredient_name: ingredient.ingredient_name, pack_qty: '10', pack_unit: 'ซอง' });
+  for (const [file, row] of [['ingredients.csv', ingredient], ['recipes.csv', recipe], [PRICE_FILE, product]]) {
     const existing = parseCsv(files[file]).rows.map(({ values }) => Object.fromEntries(headers[file].map((header, index) => [header, values[index]])));
     files[file] = encodeTable(headers[file], [...existing, row]);
   }
-  addRawProduct(files, 'raw/tops_prices_2026-12-16.csv', {
-    ingredient_name: ingredient.ingredient_name, product_name: 'Malformed sachet size', brand: 'Brand', pack_size: '1,2 ซอง', price: '12.00',
-    product_url: 'https://www.tops.co.th/malformed-sachet-size', collected_date: '2026-12-16', note: '',
-  });
+  addProduct(files, { store: 'Tops', ingredient_name: ingredient.ingredient_name, pack_unit: 'ถุง' });
 
   const result = validateData(files);
   assert.equal(result.errors.length, 0);
   assert.equal(result.counts.eligibleProducts, 41);
-  assert.ok(result.incomplete.some(({ message }) => message.includes('Pack size "1,2 ซอง" is ambiguous or unsupported')));
-  assert.equal(result.incomplete.some(({ message }) => message.includes('Pack unit cannot be resolved')), false);
+  assert.equal(result.incomplete.filter(({ message }) => message.includes('Pack unit cannot be resolved')).length, 1);
 });
 
 test('rejects a product URL whose host conflicts with its source store', () => {
   const files = makeDataset();
-  addRawProduct(files, 'raw/bigc_prices_2026-12-16.csv', {
-    ingredient_name: 'Synthetic ingredient 1', product_name: 'Wrong store link', brand: 'Brand', pack_size: '500 ก.', price: '12',
-    product_url: 'https://www.lotuss.com/item', collected_date: '2026-12-16', note: '',
-  });
+  addProduct(files, { store: 'Big C', product_url: 'https://www.lotuss.com/item' });
+  addProduct(files, { store: 'Makro', product_url: 'https://www.makro.pro/item' });
   const result = validateData(files);
   assert.ok(result.errors.some(({ message }) => message.includes('host does not match source store Big C')));
+  assert.ok(result.errors.some(({ message }) => message.includes('Store must be one of')));
 });
 
 test('does not treat reviewed CSV values as QA sign-off when checklist items remain unchecked', () => {
@@ -234,26 +228,26 @@ test('reports the exact source line for a master-flag mismatch', () => {
   assert.ok(result.errors.some(({ file, row, message }) => file === 'recipes.csv' && row === 178 && message.includes('does not match')));
 });
 
-test('requires exact source headers and core files but reports absent raw price sources as incomplete', () => {
+test('requires exact source headers and core files, including the price file', () => {
   const files = makeDataset();
   files['menus.csv'] = files['menus.csv'].replace('menu_id,name', 'name,menu_id');
   delete files['variants.csv'];
-  delete files['raw/tops_prices_2026-12-16.csv'];
+  delete files[PRICE_FILE];
   const result = validateData(files);
   assert.equal(result.status, 'ERROR');
   assert.equal(result.exitCode, 1);
   assert.ok(result.errors.some(({ file, message }) => file === 'menus.csv' && message.includes('Header must be exactly')));
   assert.ok(result.errors.some(({ file, message }) => file === 'variants.csv' && message.includes('missing')));
-  assert.ok(result.incomplete.some(({ file, message }) => file === 'raw/tops_prices_2026-12-16.csv' && message.includes('missing')));
+  assert.ok(result.errors.some(({ file, message }) => file === PRICE_FILE && message.includes('missing')));
 });
 
 test('rejects invalid prices, dates, URLs, and inconsistent recipe units', () => {
   const files = makeDataset();
-  const products = parseCsv(files['products.csv']).rows.map(({ values }) => Object.fromEntries(headers['products.csv'].map((header, index) => [header, values[index]])));
+  const products = parseCsv(files[PRICE_FILE]).rows.map(({ values }) => Object.fromEntries(headers[PRICE_FILE].map((header, index) => [header, values[index]])));
   products[0].price = '12.345';
   products[1].collected_date = '2026-02-30';
   products[2].product_url = 'http://lotuss.example/item';
-  files['products.csv'] = encodeTable(headers['products.csv'], products);
+  files[PRICE_FILE] = encodeTable(headers[PRICE_FILE], products);
   const recipes = parseCsv(files['recipes.csv']).rows.map(({ values }) => Object.fromEntries(headers['recipes.csv'].map((header, index) => [header, values[index]])));
   recipes[3].unit = 'มล.';
   files['recipes.csv'] = encodeTable(headers['recipes.csv'], recipes);

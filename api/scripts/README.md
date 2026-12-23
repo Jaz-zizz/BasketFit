@@ -13,7 +13,7 @@ The default input is the repository-root `data/` directory. To check another dir
 npm run check-data -- /path/to/data
 ```
 
-The checker reads the five top-level source CSVs and the Lotus's, Big C, and Tops raw price CSVs under `data/raw/`. It does not read the Makro file, edit CSVs, create a seed, or write to a database. Tests use synthetic in-memory CSV fixtures.
+The checker reads `menus.csv`, `variants.csv`, `ingredients.csv`, `recipes.csv`, and `prices-all-2026-12-22.csv`, the single price source for Lotus's, Big C, and Tops. When a new price round replaces the file, update `PRICE_FILE` in `check-data.mjs`. It does not read `products.csv` or `data/raw/`, edit CSVs, create a seed, or write to a database. Tests use synthetic in-memory CSV fixtures.
 
 ## Results and diagnostics
 
@@ -34,18 +34,15 @@ menus.csv: menu_id,name,cuisine,variant_count,review_status
 variants.csv: variant_id,menu_id,variant_type,variant_name,servings,cook_time_min,steps,review_status
 ingredients.csv: ingredient_name,is_basic_seasoning,units_used,product_name,notes
 recipes.csv: variant_id,line_no,ingredient_name,quantity,unit,is_basic_seasoning,review_status,reviewed_by
-products.csv: ingredient_name,brand,pack_size,price,collected_date,product_url
-raw/lotuss_prices_new_2026-12-16.csv: ingredient_name,product_name,brand,pack_size,price,product_url,collected_date,note
-raw/bigc_prices_2026-12-16.csv: ingredient_name,product_name,brand,pack_size,price,product_url,collected_date,note
-raw/tops_prices_2026-12-16.csv: ingredient_name,product_name,brand,pack_size,price,product_url,collected_date,note
+prices-all-2026-12-22.csv: store,ingredient_name,product_name,brand,pack_qty,pack_unit,pack_count,sold_by_weight,price,is_promo,in_stock,match,product_url,collected_date,collected_by,note
 ```
 
-The checker maps `products.csv` and the Lotus's raw file to Lotus's. It maps each other raw file to its named store. It normalizes cuisine `T` and `F` in memory only. It matches product ingredient names exactly and never guesses aliases.
+The `store` column must be `Lotus's`, `Big C`, or `Tops`. The checker normalizes cuisine `T` and `F` in memory only. It matches product ingredient names exactly and never guesses aliases.
 
 ## Validation and unresolved source data
 
 The checker validates unique menu and variant IDs, menu-to-variant counts, recipe references, positive recipe quantities, recipe units, seasoning flags, ISO collection dates, positive prices, and HTTPS product URLs. It also enforces the 40-menu, 20-Thai, 20-international, and 100-ingredient bounds.
 
-Pack sizes are eligible only when a single positive amount and unit are explicit. The checker converts `kg` to `g`, `L` to `ml`, and `cc` to `ml` for compatibility checks; discrete units count only when their spelling exactly matches `units_used`. It does not infer a size from nested labels, variable-weight prices, or missing values. Such product rows remain incomplete. Product ingredient names that do not exactly match the ingredient master remain incomplete and do not count as price coverage.
+A pack is `pack_qty` × `pack_count` in `pack_unit`, and is eligible only when all three are explicit and positive. When `product_name` states exactly one size, a different `pack_qty` is an `ERROR`; this catches unit slips such as 150 ก. stored as `150000`. Rows with `sold_by_weight=1` are not eligible. The checker converts `kg` to `g`, `L` to `ml`, and `cc` to `ml` for compatibility checks; discrete units count only when their spelling exactly matches `units_used`. It does not infer missing values. Such product rows remain incomplete. Product ingredient names that do not exactly match the ingredient master remain incomplete and do not count as price coverage.
 
-Aliases, `dish_type`, and `quality_tier` are not present in the v4 source files, so the checker reports them as unresolved. A raw row with blank price is treated as unavailable for that store, not as an error; the checker reports a canonical ingredient only when it has no eligible product at any allowed store. A priced row with missing or ambiguous pack data remains incomplete. No source value is repaired or rewritten.
+Aliases, `dish_type`, and `quality_tier` are not present in the v4 source files, so the checker reports them as unresolved. Leave out products a store does not sell; a row with a blank price is incomplete. The checker reports a canonical ingredient only when it has no eligible product at any allowed store. A priced row with missing or ambiguous pack data remains incomplete. No source value is repaired or rewritten.

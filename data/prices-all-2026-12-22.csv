@@ -1,0 +1,277 @@
+store,ingredient_name,product_name,brand,pack_qty,pack_unit,pack_count,sold_by_weight,price,is_promo,in_stock,match,product_url,collected_date,collected_by,note
+Big C,กระเทียม,ต้นตะวัน กระเทียมไทยแกะกลีบ 150 ก.,ต้นตะวัน,150,ก.,1,,29.00,,,exact,https://www.bigc.co.th/product/tontawan-garlic-clove-150-g.43690,2026-12-19,นางฟ้า,
+Big C,กะทิกล่อง,อร่อยดี กะทิ 100% ยูเอชที 500 มล.,อร่อยดี กะทิ,500,มล.,1,,55.00,,,exact,https://www.bigc.co.th/product/aroy-d-coconut-uht100-500-ml.1662,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,กะปิ,บิ๊กซี กะปิแห้ง กระปุก 150 ก.,บิ๊กซี กะปิแห้ง,150,ก.,1,,49,,,exact,https://www.bigc.co.th/product/dried-sweet-shrimp-paste-150-g.96563,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,กะหล่ำปลี,กะหล่ำปลี,-,1,ก.,1,1,27,,,exact,https://www.bigc.co.th/product/cabbage-per-kg-0213173.33258,2026-12-16,นางฟ้า,live 22 ธ.ค. = 27/กก.
+Big C,กิมจิ,ซีเจ ฟู้ดส์ บิบิโก กิมจิผักกาดขาวหั่น 450 ก.,ซีเจ ฟู้ดส์,450,ก.,1,,159.00,,,exact,https://www.bigc.co.th/product/cj-foods-bibigo-sliced-cabbage-kimchi-450-g.8482005,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,กุ้งแช่แข็ง,พีทีเอ็น กูร์เมต์ กุ้งขาวไว้หางต้มแช่แข็ง 1000 ก.,พีทีเอ็น กูร์เมต์,1000,ก.,1,,463,,,exact,https://www.bigc.co.th/product/ptn-gourmet-frozen-cooked-tail-on-whiteleg-shrimp-1000-g.3860836,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,กุ้งแห้ง,เจดราย ซีฟู๊ดส์ กุ้งแห้งแก้ว 70 ก.,เจดราย ซีฟู๊ดส์,70,ก.,1,,149.00,,,exact,https://www.bigc.co.th/product/dried-shrimps-70-g.83740,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ก้อนแกงกะหรี่ญี่ปุ่น,เคอร์รี่ ยะ แกงกะหรี่รสไก่พร้อมปรุง 180 ก.,เคอร์รี่ ยะ,180,ก.,1,,89.00,,,exact,https://www.bigc.co.th/product/curry-ya-curry-chicken-in-retort-pouch-180-g.4105533,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ขนมปัง,ฟาร์มเฮ้าส์ ขนมปังโฮลวีท 250 ก.,ฟาร์มเฮ้าส์ ขนมปังโฮลวีท,250,ก.,1,,24.00,,,exact,https://www.bigc.co.th/product/farmhouse-wholewheat-bread-250-g.24950,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ขิง,ตราบ้านสมุนไพร ขิงผงสำเร็จรูป 224 ก.,ตราบ้านสมุนไพร ขิงผงสำเร็จรูป,224,ก.,1,,83,,,exact,https://www.bigc.co.th/product/herbal-house-brand-ginger-powder-224-g-bag.2172,2026-12-16,นางฟ้า,สินค้าใกล้เคียง: ขิงผงสำเร็จรูป
+Big C,ข่า,บิ๊กซี ข่า 200 ก.,บิ๊กซี,200,ก.,1,,35.00,,,exact,https://www.bigc.co.th/product/big-c-galangal-200-g.13952935,2026-12-19,นางฟ้า,ราคาต่อชิ้น
+Big C,ข้าวคั่วป่น,ตรามือที่ 1 ข้าวคั่วป่น 70 ก.,ตรามือที่ 1,70,ก.,1,,45,,,exact,https://www.bigc.co.th/product/hand-brand-no-1-roasted-rice-90-g.11480,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,ข้าวหอมมะลิ,มาบุญครอง ข้าวหอมมะลิ 100% ถุงแดง 5 กก.,มาบุญครอง ข้าวหอมมะลิ,5000,ก.,1,,219.00,,,exact,https://www.bigc.co.th/product/mahboonkrong-jasmine-rice-100-size-5-kg.680,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ข้าวเหนียว,ข้าวเหนียวเขี้ยวงู 1 กก.,-,1000,ก.,1,,45,,,exact,https://www.bigc.co.th/category/sticky-rice-glutinous-rice,2026-12-16,นางฟ้า,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
+Big C,คะน้า,ผักเบบี้คะน้าฮ่องกง 100 ก.,ผักเบบี้คะน้าฮ่องกง 100,100,ก.,1,,21,,,exact,https://www.bigc.co.th/product/hong-kong-gai-lan.44691,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,ชีสสไลซ์,เชสเดล ชีส สไลซ์ 125 ก.,เชสเดล ชีส,125,ก.,1,,89.00,,,exact,https://www.bigc.co.th/product/chesdale-natural-cheese-slices-125-g.25465,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ชีสโมซาเรลลา,อิมพีเรียล มอสซาเรลล่าเชรดเดดชีส 150 ก.,อิมพีเรียล,150,ก.,1,,135,,,exact,https://www.bigc.co.th/product/imperial-shredded-mozzerella-cheese-150-g.25412,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ซอสคัตสึ,คิคโคแมน ซอสคัตสึและยากิโซบะ 150 มล.,คิคโคแมน,150,มล.,1,,38.00,,,exact,https://www.bigc.co.th/product/kikkoman-katsu-yakisoba-sauce-150-ml.7956586,2026-12-19,นางฟ้า,โปร (ปกติ 45)
+Big C,ซอสผัดฉ่า,โลโบ เครื่องปรุงผัดฉ่า 50 ก.,โลโบ,50,ก.,1,,23.00,,,exact,https://www.bigc.co.th/product/lobo-pad-cha-seasoning-paste-50-g.1857,2026-12-19,นางฟ้า,
+Big C,ซอสผัดไทย,เจ๊เล็ก ซอสผัดไทย 590 ก.,เจ๊เล็ก ซอสผัดไทย,590,ก.,1,,59.00,,,exact,https://www.bigc.co.th/product/j-lek-pad-thai-sauce-590-g.97231,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ซอสพาสต้ามะเขือเทศ,พรีโก้ ซอสพาสต้ามะเขือเทศผสมกระเทียมและโหระพา 300 ก.,พรีโก้ ซอสพาสต้ามะเขือเทศผสมกระเทียมและโหระพา,300,ก.,1,,69,,,exact,https://www.bigc.co.th/product/prego-garlic-thyme-sauce-300-g.1672,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,ซอสหม่าล่า,เพียวฟู้ดส์ ซอสหม่าล่า 100 ก.,เพียวฟู้ดส์ ซอสหม่าล่า,100,ก.,1,,53.00,,,exact,https://www.bigc.co.th/product/mala-sauce-100-g-8853165023344.2463288,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ซอสหอยนางรม,แม่ครัว ซอสหอยนางรม 600 มล.,แม่ครัว ซอสหอยนางรม,600,มล.,1,,52.00,,,exact,https://www.bigc.co.th/product/maekrua-oyster-sauce-600-ml.18138,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ซอสเทริยากิ,คิคโคแมน ซอสเทริยากิ เจแปนนิสกริล 250 มล.,คิคโคแมน,250,มล.,1,,142,,,exact,https://www.bigc.co.th/p/imported-product,2026-12-16,นางฟ้า,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
+Big C,ซอสโชยูญี่ปุ่น,ทาคูมิ อายิ โชยุญี่ปุ่น 100 มล.,ทาคูมิ อายิ,100,มล.,1,,20,,,exact,https://www.bigc.co.th/product/tukumi-japanese-soyu-100-ml.1783,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ซีอิ๊วขาว,เด็กสมบูรณ์ ซีอิ๊วขาวสูตร 1 600 มล.,เด็กสมบูรณ์ ซีอิ๊วขาวสูตร,600,มล.,1,,39,,,exact,https://www.bigc.co.th/product/deksomboon-brand-white-sauce-recipe-1-600cc.4319,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,ซีอิ๊วดำ,เด็กสมบูรณ์ ซีอิ๊วดำ สูตร 1 970 ก.,เด็กสมบูรณ์ ซีอิ๊วดำ,970,ก.,1,,59.00,,,exact,https://www.bigc.co.th/product/healthy-boy-black-soy-sauce-a-970-g.32141,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ตะไคร้,ตะไคร้,-,1,ก.,1,1,70.00,,,exact,https://www.bigc.co.th/product/lemongrass-0251616.80740,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ต้นหอม,ต้นหอม,ต้นหอม -,1,ก.,1,1,125.00,,,exact,https://www.bigc.co.th/product/scallion-0,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ต๊อก,เอ้าโฮม แป้งต๊อกป๊อกกิ แบบแท่ง 500 ก.,เอ้าโฮม,500,ก.,1,,96.00,,0,exact,https://www.bigc.co.th/product/ourhome-topokki-500g.93034,2026-12-19,นางฟ้า,"ราคาโชว์แต่สถานะ ""สินค้าจะมีเร็วๆนี้"""
+Big C,ต๊อกโปกิสำเร็จรูป,ต๊อกโบกีสำเร็จรูป โยโปกิ รสเผ็ด,ต๊อกโบกีสำเร็จรูป โยโปกิ,1,ก.,1,1,80,,,exact,https://www.bigc.co.th/product/spicy-topokki.12250,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,ถั่วงอก,ถั่วงอกปลอดสารพิษ 200 ก.,ถั่วงอกปลอดสารพิษ 200,200,ก.,1,,22.00,,,exact,https://www.bigc.co.th/product/bean-sprouts-200-g.26553,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ถั่วลิสง,บิ๊กซี แฮปปี้ ไพรซ์ โปร ถั่วลิสงดิบเลาะเปลือก 500 ก.,บิ๊กซี แฮปปี้,500,ก.,1,,33,,,exact,https://www.bigc.co.th/product/big-c-happy-price-pro-peeled-peanuts-500-g.95530,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,น้ำจิ้มสุกี้,เจ๊เล็ก น้ำจิ้มสุกี้ 240 ก.,เจ๊เล็ก น้ำจิ้มสุกี้,240,ก.,1,,8,,,exact,https://www.bigc.co.th/product/j-lek-sukiyaki-dipping-sauce-240-g.2422091,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,น้ำตาลทราย,มิตรผล น้ำตาลทรายขาวบริสุทธิ์ 1 กก.,มิตรผล น้ำตาลทรายขาวบริสุทธิ์,1000,ก.,1,,27,,,exact,https://www.bigc.co.th/product/mitrphol-sugar-white-color-1-kg.562,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,น้ำตาลปี๊บ,มิตรผล น้ำตาลปี๊บ 1 กก.,มิตรผล น้ำตาลปี๊บ,1000,ก.,1,,17,,,exact,https://www.bigc.co.th/product/mitrphol-cane-sugar-mixed-with-coconut-sugar-1-kg.1333635,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,น้ำปลา,ทิพรส น้ำปลาแท้ 700 มล. แพ็ค 12,ทิพรส น้ำปลาแท้,700,มล.,1,,340.00,,,exact,https://www.bigc.co.th/product/tiparos-fish-sauce-700-ml-pack-12.77539,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,น้ำพริกเผา,ฉั่วฮะเส็ง น้ำพริกเผา 228 ก.,ฉั่วฮะเส็ง น้ำพริกเผา,228,ก.,1,,65.00,,,exact,https://www.bigc.co.th/product/chua-hah-seng-brand-chili-paste-228-g.12057,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,น้ำแกงเขียวหวานสำเร็จรูป,โลโบน้ำพริกแกงเขียวหวาน 50 ก.,โลโบน้ำพริกแกงเขียวหวาน 50,50,ก.,1,,20.00,,,exact,https://www.bigc.co.th/product/lobo-green-curry-paste-50g-m.4476,2026-12-16,นางฟ้า,สินค้าใกล้เคียง: น้ำพริกแกงเขียวหวานสำเร็จรูป (โลโบ)
+Big C,ปลากระป๋อง,โรซ่า ปลาแมคเคอเรลในซอสมะเขือเทศฝาดึง 185 ก.,โรซ่า,185,ก.,1,,23,,,exact,https://www.bigc.co.th/category/canned-food,2026-12-16,นางฟ้า,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
+Big C,ปลาแช่แข็ง,บิ๊กซี แฮปปี้ ไพรซ์ โปร แซลมอนแอตแลนติกหั่นแช่แข็ง 120 ก.,บิ๊กซี แฮปปี้,120,ก.,1,,99.00,,,exact,https://www.bigc.co.th/product/big-c-happy-price-pro-frozen-norwegian-salmon-fillet-120-g.61090,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ปูม้า,ปูม้า,-,1,ก.,1,1,449.00,,,exact,https://www.bigc.co.th/product/blue-swimming-crab-per-kg.26781,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ปูอัด,คานิ ปูอัดแท่ง 500 ก.,คานิ ปูอัดแท่ง,500,ก.,1,,67,,,exact,https://www.bigc.co.th/product/kani-fresh-crab-stick-500-g.25935,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,ผงพะโล้,ตรามะเขือพวง ผงพะโล้แบบซอง 50 ก.,ตรามะเขือพวง,50,ก.,1,,45,,,exact,https://www.bigc.co.th/category/msg-seasoning,2026-12-16,นางฟ้า,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
+Big C,ผักกาดขาว,ผักกาดขาวปลี,-,1,ก.,1,1,29,,,exact,https://www.bigc.co.th/shop/we-are-fresh,2026-12-16,นางฟ้า,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
+Big C,ผักชี,ผักชีไทย,-,1,ก.,1,1,200.00,,,exact,https://www.bigc.co.th/product/coriander-0251612.80751,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ผักบุ้ง,ผักบุ้งจีน,-,1,ก.,1,1,50,,0,exact,https://www.bigc.co.th/product/chinese-water-spinach-kg.80741,2026-12-16,นางฟ้า,"จากหน้าสินค้า Big C (web_extract) | live: ""สินค้าจะมีเร็วๆนี้"" — ยังซื้อไม่ได้"
+Big C,พริกขี้หนู,ศาลาแม่บ้าน พริกขี้หนู หม่าล่าเจียว 40 ก.,ศาลาแม่บ้าน พริกขี้หนู,40,ก.,1,,41.00,,,exact,https://www.bigc.co.th/product/sala-maeban-mala-jiao-chili-40-g.83032,2026-12-16,นางฟ้า,สินค้าใกล้เคียง: พริกขี้หนูหม่าล่าเจียว 40 ก.
+Big C,พริกแกงเขียวหวาน,โลโบน้ำพริกแกงเขียวหวาน 50 ก.,โลโบน้ำพริกแกงเขียวหวาน 50,50,ก.,1,,25,,,exact,https://www.bigc.co.th/product/lobo-green-curry-paste-50g-m.4476,2026-12-16,นางฟ้า,สินค้าใกล้เคียง: น้ำพริกแกงเขียวหวาน (โลโบ)
+Big C,พริกแกงแดง,จะโหรม พริกแกงผัดเผ็ด 100 ก.,จะโหรม,100,ก.,1,,30.00,,,exact,https://www.bigc.co.th/product/jarome-spicy-fried-curry-paste-100-g.3660278,2026-12-19,นางฟ้า,
+Big C,พริกไทยป่น,ตรามือที่1 พริกไทยป่น 500 ก.,ตรามือที่1,500,ก.,1,,467,,,exact,https://www.bigc.co.th/product/hand-brand-no-1-grounded-white-pepper-500-g.11451,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,มะนาว,มะนาว ลูกละ,มะนาว,1,ก.,1,1,6.00,,,exact,https://www.bigc.co.th/product/0213492-lime.26482,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,มะม่วงสุก,มะม่วงเขียวเสวย,-,1,ก.,1,1,85,,,exact,https://www.bigc.co.th/product/keow-savoy-mango-0210975.26142,2026-12-16,นางฟ้า,สินค้าใกล้เคียง: มะม่วงเขียวเสวย (ไม่ระบุสุก)
+Big C,มะละกอดิบ,มะละกอดิบ,-,1,ก.,1,1,45.00,,,exact,https://www.bigc.co.th/product/raw-papaya.26484,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,มะเขือเทศ,มะเขือเทศท้อ,-,1,ก.,1,1,120.00,,,exact,https://www.bigc.co.th/product/beef-tomato.26480,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,มะเขือเปราะ,มะเขือเปราะ แพ็คละ,มะเขือเปราะ,1,ก.,1,1,22.00,,,exact,https://www.bigc.co.th/product/round-eggplant.26540,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,มันฝรั่ง,มันฝรั่ง,-,1,ก.,1,1,47.00,,,exact,https://www.bigc.co.th/product/raw-potato-per-kg.64749,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,มาม่าต้มยำกุ้ง,มาม่า คัพ บะหมี่กึ่งสำเร็จรูป รสต้มยำกุ้ง 60 ก. แพ็ค 6,มาม่า คัพ,60,ก.,1,,72,,,exact,https://www.bigc.co.th/product/mama-instant-cup-noodles-shrimo-flavor-tomyum-65-g-pack-6.633,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,มิริน,คิคโคแมน อะยิ-มิริน 500 มล.,คิคโคแมน,500,มล.,1,,228.00,,,exact,https://www.bigc.co.th/product/kikkoman-aji-mirin-sweet-cooking-rice-seasoning-500-ml.8017776,2026-12-19,นางฟ้า,วัตถุดิบถูกตัดออกจากสูตรแล้ว (ใช้น้ำตาลแทน) — เก็บราคาไว้อ้างอิง
+Big C,ยีสต์,เพอร์เฟค ยีสต์สำเร็จ 34 ก.,เพอร์เฟค ยีสต์สำเร็จ,34,ก.,1,,55.00,,,exact,https://www.bigc.co.th/product/perfect-instant-yeast-34g.84932,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,รามยอนเกาหลี,บิบิโก รามยอนแบบแห้ง รสไก่สไตล์เกาหลี 122 ก.,บิบิโก รามยอนแบบแห้ง,122,ก.,1,,39,,,exact,https://www.bigc.co.th/product/bibigo-k-chicken-flavor-stir-fried-ramyun-122-g.8856514,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,ลูกชิ้นหมู,โฮเด้ง ลูกชิ้นหมู 100 ก.,โฮเด้ง ลูกชิ้นหมู,100,ก.,1,,49.00,,,exact,https://www.bigc.co.th/product/hodeng-pork-balls-100-g.58760,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,วุ้นเส้น,ต้นสน วุ้นเส้น 40 ก. แพ็ก 10,ต้นสน วุ้นเส้น,40,ก.,1,,88.00,,,exact,https://www.bigc.co.th/product/pine-brand-bean-vermicelli-size-40-g-pack-10.1591,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,สปาเก็ตตี้,บัลดุชี่ เส้นสปาเก็ตตี้เบอร์ 4 500 ก.,บัลดุชี่ เส้นสปาเก็ตตี้เบอร์,500,ก.,1,,65,,,exact,https://www.bigc.co.th/product/balducci-spaghetti-500-g.8139,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,สาหร่ายแห้ง,ต้นตะวัน สาหร่ายอบแห้ง 10 ก.,ต้นตะวัน,10,ก.,1,,35.00,,,exact,https://www.bigc.co.th/product/tontawan-dried-seaweed-no-112-15-g.33008,2026-12-19,นางฟ้า,
+Big C,หมูสับ,ก.แสนไทย หมูสับเกาลูน 1 กก.,ก.แสนไทย หมูสับเกาลูน,1000,ก.,1,,151,,,exact,https://www.bigc.co.th/product/k-santhai-kaploon-minced-pork-1-kg.27134,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,หมูสามชั้น,หมูสามชั้น,-,1,ก.,1,1,199,0,1,exact,https://www.bigc.co.th/product/pork-belly-per-kg.33250,2026-12-16,นางฟ้า,⚠️ snippet เก่า 172 — live 22 ธ.ค. = 199/กก.
+Big C,หมูสไลซ์,สันคอหมูสไลซ์แช่แข็ง 1000 ก.,สันคอหมูสไลซ์แช่แข็ง 1000,1000,ก.,1,,182,,,exact,https://www.bigc.co.th/product/frozen-pork-collar-slice-1000-g.56028,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,หอมแดง,บิ๊กซี หอมแขก 200 ก.,บิ๊กซี,200,ก.,1,,37.00,,,exact,https://www.bigc.co.th/product/big-c-california-red-onion-200-g.26907,2026-12-19,นางฟ้า,
+Big C,หอมใหญ่,หัวหอมใหญ่,-,1,ก.,1,1,89.00,,,exact,https://www.bigc.co.th/product/onion-0213567.26485,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,อกไก่,อกไก่,-,1,ก.,1,1,83,1,1,exact,https://www.bigc.co.th/product/fresh-chicken-breast-per-kg.58860,2026-12-16,นางฟ้า,โปร หมดเขต 23/12/69 (ปกติ 84) — เทียบ live 22 ธ.ค. ✓
+Big C,อุด้ง,ซากุระ บะหมี่อุด้งพร้อมผงปรุงรส 180 ก.,ซากุระ,180,ก.,1,,47,,,exact,https://www.bigc.co.th/shop/we-are-fresh,2026-12-16,นางฟ้า,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
+Big C,เกลือ,ปรุงทิพย์ เกลือ 120 ก.,ปรุงทิพย์ เกลือ,120,ก.,1,,10.00,,,exact,https://www.bigc.co.th/product/prung-thip-salt-120-g.11425,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,เกล็ดขนมปัง,ฟาร์มเฮ้าส์ เกล็ดขนมปังสูตรพิเศษ 200 ก.,ฟาร์มเฮ้าส์ เกล็ดขนมปังสูตรพิเศษ,200,ก.,1,,35.00,,,exact,https://www.bigc.co.th/product/farmhouse-bread-crumbs-200-g.58935,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,เต้าหู้ไข่,ซีพี เต้าหู้ไข่ไก่ 120 ก.,ซีพี เต้าหู้ไข่ไก่,120,ก.,1,,11.00,,,exact,https://www.bigc.co.th/product/cp-egg-tofu-120-g.25535,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,เต้าเจี้ยว,เด็กสมบูรณ์ เต้าเจี้ยวสูตร 1 ขนาด 800 ก.,เด็กสมบูรณ์ เต้าเจี้ยวสูตร,800,ก.,1,,40.00,,,exact,https://www.bigc.co.th/product/healthy-boy-soybean-paste-800-g.800,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,เนยสด,อลาวรี่ เนยสดเค็ม 200 ก.,อลาวรี่ เนยสดเค็ม,200,ก.,1,,129.00,,,exact,https://www.bigc.co.th/product/allowrie-salted-butter-200-g-8850332161113.25254,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,เนื้อสไลซ์,วี อาร์ เฟร็ช เนื้อน่องสไลซ์โคขุน 150 ก.,วี อาร์ เฟร็ช,150,ก.,1,,105,,,exact,https://www.bigc.co.th/product/we-are-fresh-sliced-beef-shank-150-g.9129700,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,เบคอน,ซีพี เบคอน 200 ก.,ซีพี เบคอน,200,ก.,1,,169.00,,,exact,https://www.bigc.co.th/product/cp-bacon-200-g.25648,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,เส้นจันท์,เหรียญทอง เส้นจันท์เส้นเล็กอบแห้ง 500 ก.,เหรียญทอง เส้นจันท์เส้นเล็กอบแห้ง,500,ก.,1,,29,,,exact,https://www.bigc.co.th/product/riean-thong-thin-chan-noodles-500-g.3754807,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,เส้นใหญ่,เส้นสด ก๋วยเตี๋ยวเส้นใหญ่ 1 กก.,เส้นสด ก๋วยเตี๋ยวเส้นใหญ่,1000,ก.,1,,46,,,exact,https://www.bigc.co.th/product/wide-rice-noodles-1-kg.85441,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,เห็ดเข็มทอง,เห็ดเข็มทอง 200 ก.,เห็ดเข็มทอง 200,200,ก.,1,,14.00,,,exact,https://www.bigc.co.th/product/enokitake-mushroom-200-g.27495,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,แกงกะหรี่สำเร็จรูป,เคอร์รี่ ยะ แกงกะหรี่รสไก่พร้อมปรุง 180 ก.,เคอร์รี่ ยะ,180,ก.,1,,68,,,exact,https://www.bigc.co.th/product/curry-ya-curry-chicken-in-retort-pouch-180-g.4105533,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,แครอท,แครอท,-,1,ก.,1,1,25.00,,,exact,https://www.bigc.co.th/product/carrot-per-kg.48855,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,แตงกวา,แตงกวา แพ็คละ,แตงกวา,1,ก.,1,1,19.00,,,exact,https://www.bigc.co.th/product/cucumber-per-pack-2000004838928.26524,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,แป้งมัน,ปลาไทย 5 ดาว แป้งมันสำปะหลัง 500 ก.,ปลาไทย 5,500,ก.,1,,40.00,,,exact,https://www.bigc.co.th/product/fish-brand-high-qualty-tapioca-starch-500-g.13898,2026-12-16,นางฟ้า,จากหน้าสินค้า Big C (web_extract)
+Big C,แป้งอเนกประสงค์,แป้งอเนกประสงค์ 500 ก.,-,500,ก.,1,,79,,,exact,https://www.bigc.co.th/category/flour,2026-12-16,นางฟ้า,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
+Big C,แป้งเท็มปุระ,ครัววังทิพย์ แป้งทอดกรอบ 80 ก.,ครัววังทิพย์,80,ก.,1,,12,,,substitute,https://www.bigc.co.th/product/kruawangthip-tempura-batter-80g.90685,2026-12-16,นางฟ้า,สินค้าใกล้เคียง: แป้งทอดกรอบ (เท็มปุระ)
+Big C,แผ่นแป้งเกี๊ยว,วี อาร์ เฟร็ช แผ่นเกี๊ยว 100 ก.,วี อาร์ เฟร็ช,100,ก.,1,,11,,,exact,https://www.bigc.co.th/product/big-c-wanton-sheets-100-g.25570,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,แฮม,ซีพี แฮมหมู 200 ก.,ซีพี,200,ก.,1,,139,,,exact,https://www.bigc.co.th/category/ham-salami,2026-12-16,นางฟ้า,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
+Big C,โคชูจัง,ชองจองวอน ซุนชาง โกชูจัง น้ำจิ้มพริกเกาหลี 500 ก.,ชองจองวอน,500,ก.,1,,155,,,exact,https://www.bigc.co.th/product/chungjungwon-sunchang-gochujand-korean-red-pepper-paste-500-g.4163424,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ใบกะเพรา,ใบกะเพรา,-,1,ก.,1,1,110.00,,,exact,https://www.bigc.co.th/product/holy-basil-0251611.80749,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ใบมะกรูด,ใบมะกรูด 30 ก.,ใบมะกรูด 30,30,ก.,1,,17.00,,,exact,https://www.bigc.co.th/product/kaffir-lime-leaf-30-g.83738,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ใบเตย,เบสท์ โอเดอร์ กลิ่นใบเตย 30 มล.,เบสท์ โอเดอร์,30,มล.,1,,19.00,,,substitute,https://www.bigc.co.th/product/best-odour-pandan-flavor-30-ml.70313,2026-12-19,นางฟ้า,กลิ่นสังเคราะห์ — PO ยืนยันใช้ได้
+Big C,ไข่ไก่,วี อาร์ เฟร็ช ไข่ไก่คละขนาด เบอร์ 2+3 แพ็ค 10,วี อาร์,1,ก.,1,1,55.00,,,exact,https://www.bigc.co.th/product/we-are-fresh-eggs-assorted-sizes-no-2-3-pack-10.3702659,2026-12-16,นางฟ้า,จากผลการค้นหาหน้าสินค้า Big C (snippet)
+Big C,ไส้กรอก,ซูเปอร์เชฟ ไส้กรอกไก่หนังกรอบ 500 ก.,ซูเปอร์เชฟ,500,ก.,1,,78,,,exact,https://www.bigc.co.th/category/sausage,2026-12-16,นางฟ้า,ราคาจาก snippet หน้าหมวดสินค้า Big C (อาจเป็นราคาโปรโมชัน)
+Lotus's,กระชาย,PRIVE กระชาย 100 ก.,PRIVE,100,ก.,1,,29.00,,,exact,https://www.lotuss.com/th/product/75764474,2026-12-22,นางฟ้า,
+Lotus's,กระเทียม,กระเทียม,ไม่ระบุยี่ห้อ,400,ก.,1,,49.00,,,exact,https://www.lotuss.com/th/product/tesco-thai-garlic-400g-50607877,2026-12-15,นางฟ้า,
+Lotus's,กะทิกล่อง,กะทิกล่อง,เรียลไทย,250,มล.,1,,33.00,,,exact,https://www.lotuss.com/th/category/dried-food-and-ingredients-1/seasoning-and-spices/coconut-milk,2026-12-15,นางฟ้า,
+Lotus's,กะปิ,HAPPYCHOICE SWEET SHRIMP PASTE 205 G,HAPPY CHOICE,205,ก.,1,,60.00,,,exact,https://www.lotuss.com/en/product/75578825,2026-12-16,นางฟ้า,เป็นกะปิหวาน
+Lotus's,กะหล่ำปลี,กะหล่ำปลี,ผักสดหน้าร้าน,1,ก.,1,1,40.00,,,exact,https://www.lotuss.com/th/product/cabbage-35,2026-12-15,นางฟ้า,
+Lotus's,กิมจิ,กิมจิ,จงกา,200,ก.,1,,65.00,,,exact,https://shopping.lotuss.com/th/product/jongga-napa-cabbage-mat-kimchi-200-g-51584549,2026-12-15,นางฟ้า,
+Lotus's,กุ้งแช่แข็ง,กุ้งแช่แข็ง,ไม่ระบุยี่ห้อ (แช่แข็ง),250,ก.,1,,109.00,,,exact,https://www.lotuss.com/th/product/75682686,2026-12-15,นางฟ้า,
+Lotus's,กุ้งแห้ง,โลตัส กุ้งขาวแห้ง 40 กรัม,LOTUSS,40,ก.,1,,59.00,,,exact,https://www.lotuss.com/th/product/52594173,2026-12-16,นางฟ้า,
+Lotus's,ก้อนแกงกะหรี่ญี่ปุ่น,ก้อนแกงกะหรี่ญี่ปุ่น,เฮาส์ เวอร์มองต์,115,ก.,1,,115.00,,,exact,https://www.lotuss.com/en/smartx/brand/house,2026-12-15,นางฟ้า,
+Lotus's,ขนมปังแซนด์วิช,ฟาร์มเฮ้าส์ขนมปังแซนวิช 480 กรัม (DB),FARMHOUSE,480,ก.,1,,40.00,,,exact,https://shopping.lotuss.com/th/product/farmhouse-sliced-bread-480g-744921,2026-12-16,นางฟ้า,
+Lotus's,ขิง,ขิง,ผักสดหน้าร้าน,1,ก.,1,1,99.00,,,exact,https://www.lotuss.com/th/product/matured-ginger-20685491,2026-12-15,นางฟ้า,
+Lotus's,ข่า,โลตัส ข่า 200 ก.,โลตัส,200,ก.,1,,15.00,,,exact,https://www.lotuss.com/th/product/75781266,2026-12-19,นางฟ้า,ราคาต่อแพ็ค
+Lotus's,ข้าวคั่วป่น,โลตัสข้าวคั่วป่นขวด 90 กรัม,LOTUSS,90,ก.,1,,43.00,,,exact,https://shopping.lotuss.com/th/product/lotuss-roasted-rice-90g-70105901,2026-12-16,นางฟ้า,
+Lotus's,ข้าวหอมมะลิ,ข้าวหอมมะลิ,แสนดี,5000,ก.,1,,145.00,,,exact,https://shopping.lotuss.com/th/product/75612924,2026-12-15,นางฟ้า,
+Lotus's,ข้าวเหนียว,โลตัสข้าวเหนียวขาว10% 2กก.,LOTUSS,2000,ก.,1,,113.00,,,exact,https://shopping.lotuss.com/th/product/lotuss-glutinous-rice-2kg-11951400,2026-12-16,นางฟ้า,
+Lotus's,คะน้า,คะน้า,ผักสดหน้าร้าน,1,ก.,1,1,110.00,,,exact,https://www.lotuss.com/en/product/lotuss-kale-kg-26656353,2026-12-15,นางฟ้า,
+Lotus's,ชีสสไลซ์,ชีสสไลซ์,ดาห์เลีย,10,แผ่น,1,,89.00,,,exact,https://www.lotuss.com/th/brand/dahlia,2026-12-15,นางฟ้า,
+Lotus's,ชีสโมซาเรลลา,เพรสซิเดนท์ มอสซาเรลล่าชีส 10 แผ่น 200 กรัม,PRESIDENT,200,ก.,1,,175.00,,,exact,https://www.lotuss.com/en/product/president-mozzarella-processed-cheese-12-slices-26493462,2026-12-16,นางฟ้า,ราคาโปรโมชั่น ปกติ ฿185.00
+Lotus's,ซอสคัตสึ,YAMAMORI TONKATSU SAUCE 220ML,YAMAMORI,220,มล.,1,,75.00,,,exact,https://www.lotuss.com/en/smartx/product/52284618,2026-12-16,นางฟ้า,
+Lotus's,ซอสผัดฉ่า,กนกวรรณ ซอสผัดฉ่า 50 ก.,กนกวรรณ,50,ก.,1,,20.00,,,exact,https://www.lotuss.com/th/product/75607300,2026-12-19,นางฟ้า,
+Lotus's,ซอสผัดไทย,ซอสผัดไทย,โลโบ,120,ก.,1,,31.00,,,exact,https://www.lotuss.com/th/product/lobo-pad-thai-stirfry-sauce-120g-23536705,2026-12-15,นางฟ้า,
+Lotus's,ซอสพาสต้ามะเขือเทศ,ซอสพาสต้ามะเขือเทศ,พรีโก้,350,ก.,1,,110.00,,,exact,https://www.lotuss.com/th/product/51935924,2026-12-15,นางฟ้า,
+Lotus's,ซอสหม่าล่า,ซอสหม่าล่า,ไห่ตี้เหลา,220,ก.,1,,95.00,,,exact,https://www.lotuss.com/th/brand/haidilao,2026-12-15,นางฟ้า,
+Lotus's,ซอสหอยนางรม,ซอสหอยนางรม,เมกาเชฟ,240,ก.,1,,32.00,,,exact,https://www.lotuss.com/en/category/dried-food-and-ingredients/cooking-sauce/oyster-sauce,2026-12-15,นางฟ้า,
+Lotus's,ซอสเทริยากิ,ซอสเทริยากิ,ทาคูมิอายิ,200,มล.,1,,38.00,,,exact,https://www.lotuss.com/th/product/takumi-aji-seasoning-sauce-teriyaki-sauce-200ml-20619308,2026-12-15,นางฟ้า,
+Lotus's,ซีอิ๊วขาว,ซีอิ๊วขาว,โลตัส,300,มล.,1,,20.00,,,exact,https://www.lotuss.com/en/category/dried-food-and-ingredients-1/cooking-sauce/soy-sauce,2026-12-15,นางฟ้า,
+Lotus's,ซีอิ๊วดำ,ซีอิ๊วดำ,เด็กสมบูรณ์,400,ก.,1,,28.00,,,exact,https://www.lotuss.com/en/product/healthy-boy-brand-black-soy-sauce-400g-23291168,2026-12-15,นางฟ้า,
+Lotus's,ต้นหอม,ต้นหอม,ผักสดหน้าร้าน,1,ก.,1,1,190.00,,,exact,https://www.lotuss.com/en/product/spring-onion-26656337,2026-12-15,นางฟ้า,
+Lotus's,ต๊อก,ต๊อก,จงกา,500,ก.,1,,115.00,,,exact,https://www.lotuss.com/th/product/52259605,2026-12-15,นางฟ้า,
+Lotus's,ต๊อกโปกิสำเร็จรูป,ต๊อกโปกิสำเร็จรูป,ซูกิชิ,1,ถุง,1,,69.00,,,exact,https://www.lotuss.com/th/product/tokki-gogo-tokpokki-180g-51069244,2026-12-15,นางฟ้า,
+Lotus's,ถั่วงอก,ถั่วงอก,โลตัส,200,ก.,1,,22.00,,,exact,https://www.lotuss.com/en/product/52426978,2026-12-15,นางฟ้า,
+Lotus's,ถั่วลิสง,NUTWALKER ROASTED UNSALTED PEANUTS 454 G,NUT WALKER,454,ก.,1,,98.00,,,exact,https://www.lotuss.com/en/product/51658590,2026-12-16,นางฟ้า,ราคาโปรโมชั่น ปกติ ฿109.00 (ถั่วลิสงอบไม่ใส่เกลือ)
+Lotus's,นมจืด,นมจืด,หนองโพ,900,มล.,1,,51.00,,,exact,https://www.lotuss.com/th/category/fresh-and-uht-milk?sort=relevance%3ADESC,2026-12-15,นางฟ้า,
+Lotus's,น้ำจิ้มสุกี้,น้ำจิ้มสุกี้,โลตัส,1000,ก.,1,,50.00,,,exact,https://www.lotuss.com/th/product/51553158,2026-12-15,นางฟ้า,
+Lotus's,น้ำตาลทราย,น้ำตาลทราย,วังขนาย,1000,ก.,1,,27.00,,,exact,https://www.lotuss.com/en/category/dried-food-and-ingredients-1/seasoning-and-spices/sugar,2026-12-15,นางฟ้า,
+Lotus's,น้ำตาลปี๊บ,มิตรผล น้ำตาลปี๊บอ้อยผสมน้ำตาลมะพร้าว 1 กก,MITR PHOL,1000,ก.,1,,43.00,,,exact,https://www.lotuss.com/th/product/mitrphol-cane-mi-ed-coconut-sugar-1kg-51559125,2026-12-16,นางฟ้า,น้ำตาลปี๊บอ้อยผสมน้ำตาลมะพร้าว
+Lotus's,น้ำปลา,น้ำปลา,ทิพรส,300,มล.,1,,18.00,,,exact,https://www.lotuss.com/th/product/tiparos-fish-sauce-300ml-1071890,2026-12-15,นางฟ้า,
+Lotus's,น้ำพริกเผา,ฉั่วฮะเส็งน้ำพริกเผาสูตร1 900 กรัม,CHUA HAH SENG,900,ก.,1,,112.00,,,exact,https://www.lotuss.com/th/product/triangle-chua-hah-seng-chillies-paste-900g-51281775,2026-12-16,นางฟ้า,ราคาโปรโมชั่น ปกติ ฿121.00
+Lotus's,น้ำมันพืช,น้ำมันพืช,ทับทิม,1000,มล.,1,,49.00,,,exact,https://www.lotuss.com/th/category/dried-food-and-ingredients-1/cooking-oils/palm-oil,2026-12-15,นางฟ้า,
+Lotus's,น้ำแกงเขียวหวานสำเร็จรูป,น้ำแกงเขียวหวานสำเร็จรูป,รอยไทย,500,มล.,1,,79.00,,,exact,https://www.lotuss.com/en/product/roi-thai-green-curry-soup-500ml-20484763,2026-12-15,นางฟ้า,
+Lotus's,ปลาแช่แข็ง,ปลากะพงขาวทะเลหั่นชิ้น,NO BRAND (โลตัส),1000,ก.,1,1,559.00,,,substitute,https://www.lotuss.com/th/product/52475412,2026-12-21,นางฟ้า,ราคา/กก. — สด/แช่เย็น ไม่ใช่แช่แข็ง (แทนแซลมอน BigC)
+Lotus's,ปลาแช่แข็ง (ดอรี่/ดอก),แพนส์ ปลาดอรี่หั่นชิ้นแช่แข็ง 350 กรัม,PANFOOD,350,ก.,1,,72.00,,,exact,https://www.lotuss.com/th/product/52550565,2026-12-16,นางฟ้า,
+Lotus's,ปูม้า,ขจร ปูม้าตัดแต่งแช่แข็ง 500 ก.,ขจร,500,ก.,1,,145.00,,,exact,https://www.lotuss.com/th/product/75603632,2026-12-21,นางฟ้า,แช่แข็ง
+Lotus's,ปูอัด,ปูอัด,โออิชิ อีทโตะ,250,ก.,1,,89.00,,,exact,https://www.lotuss.com/th/product/oishi-eato-kamaboko-crab-stick-imitation-crab-stick-250g-18412769,2026-12-15,นางฟ้า,
+Lotus's,ผงพะโล้,ผงพะโล้,รสดีเมนู,1,ซอง,1,,17.00,,,exact,https://www.lotuss.com/th/product/ros-dee-menu-palo-chinese-five-spices-stew-powder-60g-26318970,2026-12-15,นางฟ้า,
+Lotus's,ผักกาดขาว,ผักกาดขาว,ผักสดหน้าร้าน,1,ก.,1,1,55.00,,,exact,https://www.lotuss.com/th/product/white-cabbage-469,2026-12-15,นางฟ้า,
+Lotus's,ผักชี,ผักชี,โลตัส (แพ็ครวมกับต้นหอม),70,ก.,1,,35.00,,,exact,https://www.lotuss.com/en/product/lotuss-spring-onions-coriander-1-pack-21701806,2026-12-15,นางฟ้า,
+Lotus's,ผักบุ้ง,ผักบุ้ง,ผักสดหน้าร้าน,1,ก.,1,1,135.00,,,exact,https://www.lotuss.com/th/product/chinese-morning-glory-26656345,2026-12-15,นางฟ้า,
+Lotus's,พริกขี้หนู,พริกขี้หนู,ผักสดหน้าร้าน,1,ก.,1,1,200.00,,,exact,https://www.lotuss.com/en/product/small-bird-chilli-1864,2026-12-15,นางฟ้า,
+Lotus's,พริกแกงเขียวหวาน,พริกแกงเขียวหวาน,โลโบ,50,ก.,1,,22.00,,,exact,https://www.lotuss.com/th/product/lobo-green-curry-paste-50g-7205597,2026-12-15,นางฟ้า,
+Lotus's,พริกแกงแดง (ซอง),SAMPAOTHONG RED CURRY PASTE 100G.,SAMPAOTHONG,100,ก.,1,,30.00,,,exact,https://www.lotuss.com/en/product/sam-phao-tong-red-curry-paste-100g-51279583,2026-12-16,นางฟ้า,
+Lotus's,พริกไทยป่น,พริกไทยป่น,ไร่ทิพย์,60,ก.,1,,33.00,,,exact,https://www.lotuss.com/th/product/51493568,2026-12-15,นางฟ้า,
+Lotus's,มะนาว,มะนาว,โลตัส,4,ลูก,1,,35.00,,,exact,https://www.lotuss.com/th/promotion/fresh-food-everyday?sort=relevance%3ADESC,2026-12-15,นางฟ้า,
+Lotus's,มะเขือเทศ,มะเขือเทศ,ผักสดหน้าร้าน,1,ก.,1,1,60.00,,,exact,https://shopping.lotuss.com/th/product/sida-tomato-620,2026-12-15,นางฟ้า,
+Lotus's,มะเขือเปราะ,มะเขือเปราะ,ไม่ระบุยี่ห้อ,400,ก.,1,,45.00,,,exact,https://www.lotuss.com/th/product/75583806,2026-12-15,นางฟ้า,
+Lotus's,มันฝรั่ง,มันฝรั่ง,ผักสดหน้าร้าน,1,ก.,1,1,45.00,,,exact,https://shopping.lotuss.com/th/product/potato-759767,2026-12-15,นางฟ้า,
+Lotus's,มาม่าต้มยำกุ้ง,มาม่าต้มยำกุ้ง,มาม่า,10,ซอง,1,,62.00,,,exact,https://www.lotuss.com/th/product/mama-shrimp-tom-yum-flavour-instant-noodles-55g-x-10pcs-57010,2026-12-15,นางฟ้า,
+Lotus's,ยีสต์,พัคมายา อินสแตนท์ยีสต์โกลด์ 125กรัม,PAKMAYA,125,ก.,1,,49.00,,,exact,https://www.lotuss.com/th/product/pakmaya-instant-yeast-125g-51167750,2026-12-16,นางฟ้า,
+Lotus's,รามยอนเกาหลี,รามยอนเกาหลี,นงชิม (Shin),1,ซอง,1,,39.00,,,exact,https://www.lotuss.com/th/product/nong-shim-gourment-spicy-noodle-soup-120g-5063892,2026-12-15,นางฟ้า,
+Lotus's,ลูกชิ้นหมู,ลูกชิ้นหมู,หมูแชมป์,380,ก.,1,,59.00,,,exact,https://www.lotuss.com/th/product/moo-champ-pork-ball-400g-73329843,2026-12-15,นางฟ้า,
+Lotus's,วุ้นเส้น,วุ้นเส้น,คุ้มค่า,200,ก.,1,,22.00,,,exact,https://www.lotuss.com/category/dried-food-and-ingredients-1/noodle-and-pasta/noodle-and-pasta-bean-vermicelli?categoryId=89539,2026-12-15,นางฟ้า,
+Lotus's,สปาเก็ตตี้,สปาเก็ตตี้,เอโร่,500,ก.,1,,55.00,,,exact,https://www.lotuss.com/th/category/dried-food-and-ingredients-1/noodle-and-pasta/noodle-and-pasta-pasta-maccaroni-spaghetti-1,2026-12-15,นางฟ้า,
+Lotus's,สาหร่ายแห้ง (โนริ/วากาเมะ),ทาเบรุ สาหร่ายวากาเมะอบแห้ง 50ก.,TABERU,50,ก.,1,,80.00,,,exact,https://www.lotuss.com/th/product/taberu-wakame-dried-seaweed-50g-24422673,2026-12-16,นางฟ้า,
+Lotus's,หมูสับ,หมูสับ,ชั่งน้ำหนักหน้าร้าน,1,ก.,1,1,129.00,,,exact,https://www.lotuss.com/th/product/minced-pork-70754896,2026-12-15,นางฟ้า,
+Lotus's,หมูสามชั้น,หมูสามชั้น,โลตัส,200,ก.,1,,49.00,,,exact,https://www.lotuss.com/th/category/meat/pork,2026-12-15,นางฟ้า,
+Lotus's,หมูสไลซ์,หมูสไลซ์,โลตัส,180,ก.,1,,35.00,,,exact,https://www.lotuss.com/th/category/meat/pork,2026-12-15,นางฟ้า,
+Lotus's,หอมใหญ่,หอมใหญ่,ผักสดหน้าร้าน,1,ก.,1,1,45.00,,,exact,https://www.lotuss.com/th/product/onion-759805,2026-12-15,นางฟ้า,
+Lotus's,อกไก่,อกไก่,ชั่งน้ำหนักหน้าร้าน,1,ก.,1,1,85.00,,,exact,https://www.lotuss.com/th/promotion/fresh-food-everyday?sort=relevance%3ADESC,2026-12-15,นางฟ้า,
+Lotus's,อุด้ง,อุด้ง,สุบากิ,140,ก.,1,,22.00,,,exact,https://www.lotuss.com/th/product/maruken-udon-140-g-51204198,2026-12-15,นางฟ้า,
+Lotus's,เกลือ,เกลือ,ปรุงทิพย์,500,ก.,1,,8.00,,,exact,https://www.lotuss.com/en/smartx/product/prung-thip-iodized-refined-salt-500g-753599,2026-12-15,นางฟ้า,
+Lotus's,เกล็ดขนมปัง (พังโกะ),อังเคิลบาร์นเกล็ดขนมปัง 1กก.,UNCLE BARNS,1000,ก.,1,,105.00,,,exact,https://shopping.lotuss.com/th/product/uncle-barns-special-formula-bread-crumbs-1kg-16995813,2026-12-16,นางฟ้า,ราคาโปรโมชั่น ปกติ ฿115.00
+Lotus's,เต้าหู้ไข่,เต้าหู้ไข่,อัครา,1,หลอด,1,,10.00,,,exact,https://shopping.lotuss.com/en/product/akara-egg-tofu-120g-74571915,2026-12-15,นางฟ้า,
+Lotus's,เต้าเจี้ยว,เต้าเจี้ยว,ง่วนเชียง,350,ก.,1,,23.00,,,exact,https://www.lotuss.com/th/product/nguan-chiang-formula-1-fermented-soy-bean-350g-49557,2026-12-15,นางฟ้า,
+Lotus's,เนยสด,อลาวรี่ พรีเมี่ยม เนยแท้ รสจืด 1 กก.,ALLOWRIE,1000,ก.,1,,530.00,,,exact,https://www.lotuss.com/th/product/51742188,2026-12-16,นางฟ้า,
+Lotus's,เนื้อสไลซ์,โลตัส สันนอกหมูสไลซ์ 180 กรัม,LOTUSS,180,ก.,1,,35.00,,,exact,https://www.lotuss.com/th/product/200-p-74439014,2026-12-16,นางฟ้า,
+Lotus's,เบคอน,เบคอน,ซีพี มีทตี้,180,ก.,1,,95.00,,,exact,https://www.lotuss.com/th/product/52254933,2026-12-15,นางฟ้า,
+Lotus's,เส้นจันท์,เส้นจันท์,Double Kirin,1000,ก.,1,,45.00,,,exact,https://shopping.lotuss.com/en/product/51656768,2026-12-15,นางฟ้า,
+Lotus's,เส้นลาซานญ่า,แอคเนซี ลาซานญ่า 500 ก.,AGNESI,500,ก.,1,,145.00,,,exact,https://www.lotuss.com/th/product/50725564,2026-12-21,นางฟ้า,
+Lotus's,เส้นหมี่,ไวไฟ เส้นหมี่ 180 ก.,ไวไฟ,180,ก.,1,,13.00,,,exact,https://www.lotuss.com/th/product/wai-wai-rice-vermicelli-180g-240435,2026-12-21,นางฟ้า,
+Lotus's,เส้นใหญ่,เส้นใหญ่,ไม่ระบุยี่ห้อ (เส้นสด),500,ก.,1,,45.00,,,exact,https://www.lotuss.com/th/product/sensod-big-sheet-noodles-500g-51179238,2026-12-15,นางฟ้า,
+Lotus's,เห็ดเข็มทอง,เห็ดเข็มทอง,โลตัส,500,ก.,1,,32.00,,,exact,https://www.lotuss.com/th/promotion/fresh-food-everyday?sort=relevance%3ADESC,2026-12-15,นางฟ้า,
+Lotus's,แกงกะหรี่สำเร็จรูป,แกงกะหรี่สำเร็จรูป,เอสแอนด์บี,1,ซอง,1,,56.00,,,exact,https://www.lotuss.com/en/product/51840650,2026-12-15,นางฟ้า,
+Lotus's,แครอท,แครอท,ผักสดหน้าร้าน,1,ก.,1,1,19.00,,,exact,https://www.lotuss.com/th/product/carrot-70542848,2026-12-15,นางฟ้า,
+Lotus's,แตงกวา,แตงกวา,ผักสดหน้าร้าน,1,ก.,1,1,60.00,,,exact,https://www.lotuss.com/th/product/cucumber-191,2026-12-15,นางฟ้า,
+Lotus's,แป้งมัน,แป้งมัน,โลตัส,400,ก.,1,,22.00,,,exact,https://www.lotuss.com/en/product/tesco-tapioca-starch-400g-14500140,2026-12-15,นางฟ้า,
+Lotus's,แป้งอเนกประสงค์,LOTUSS ALL PURPOSE FLOUR 1KG,LOTUSS,1000,ก.,1,,36.00,,,exact,https://www.lotuss.com/en/product/lotuss-wheat-flour-for-all-purpose-1kg-50602681,2026-12-16,นางฟ้า,
+Lotus's,แป้งเท็มปุระ,GOGI TEMPURA FLOUR 500G.,GOGI,500,ก.,1,,41.00,,,exact,https://www.lotuss.com/en/product/gogi-all-purpose-tempura-flour-500g-8017565,2026-12-16,นางฟ้า,ราคาโปรโมชั่น ปกติ ฿46.00
+Lotus's,แผ่นแป้งเกี๊ยว,เอิร์ธอี แผ่นเกี๊ยวซ่า 100 ก.,เอิร์ธอี,100,ก.,1,,20.00,,,exact,https://www.lotuss.com/th/product/75577821,2026-12-21,นางฟ้า,
+Lotus's,แฮม,ซูเปอร์เชฟ แฮมหมู 500 กรัม,SUPER CHEF,500,ก.,1,,170.00,,,exact,https://shopping.lotuss.com/th/product/spc-pork-ham-500-g-73764035,2026-12-16,นางฟ้า,ราคาโปรโมชั่น ปกติ ฿193.00
+Lotus's,โคชูจัง,โคชูจัง,ซูอิน,170,ก.,1,,69.00,,,exact,https://www.lotuss.com/th/product/sooin-sunchang-taeyangcho-gochujang-170g-51550077,2026-12-15,นางฟ้า,
+Lotus's,ใบกะเพรา,ใบกะเพรา,ไม่ระบุยี่ห้อ,100,ก.,1,,29.00,,,exact,https://www.lotuss.com/th/product/75673038,2026-12-15,นางฟ้า,
+Lotus's,ใบมะกรูด,โลตัส ใบมะกรูด 20 ก.,โลตัส,20,ก.,1,,15.00,,,exact,https://www.lotuss.com/th/product/lotuss-kefir-lime-leaves-pack-21701474,2026-12-19,นางฟ้า,ราคาต่อแพ็ค
+Lotus's,ใบเตย,เบสท์โอเดอร์ ใบเตย 30 มล.,เบสท์โอเดอร์,30,มล.,1,,20.00,,,substitute,https://www.lotuss.com/th/product/best-odour-pandan-flavour-artificial-flavouring-agent-30ml-1459007,2026-12-21,นางฟ้า,PO ยืนยัน 21 ธ.ค.: ใช้กลิ่นใบเตยสังเคราะห์ได้
+Lotus's,ไข่ไก่,ไข่ไก่,ซีพี ซีเล็คชั่น,10,ฟอง,1,,67.00,,,exact,https://www.lotuss.com/th/smartx/product/51463785,2026-12-15,นางฟ้า,
+Lotus's,ไส้กรอก,ไส้กรอก,ซูเปอร์เชฟ,500,ก.,1,,82.00,,,exact,https://www.lotuss.com/th/product/75657357,2026-12-15,นางฟ้า,
+Tops,กระเทียม,มายช้อยส์กระเทียมไทยเลาะเปลือก 60กรัม,มายช้อยส์,60,ก.,1,,29,,,exact,https://www.tops.co.th/th/my-choice-peeled-thai-garlic-60g-8853474023271,2026-12-16,นางฟ้า,
+Tops,กะทิกล่อง,อร่อยดีกะทิ 250มล.,อร่อยดี,250,มล.,1,,32,,,exact,https://www.tops.co.th/th/aroy-d-coconut-milk-250ml-8851613101378,2026-12-16,นางฟ้า,
+Tops,กะปิ,ตราชั่งกะปิ 185กรัม,ตราชั่ง,185,ก.,1,,54,,,exact,https://www.tops.co.th/th/tra-chung-paste-185g-8850180060057,2026-12-16,นางฟ้า,
+Tops,กิมจิ,มายช้อยส์กิมจิ 150กรัม,มายช้อยส์,150,ก.,1,,64,,,exact,https://www.tops.co.th/th/my-choice-kimchi-150g-8853474067121,2026-12-16,นางฟ้า,
+Tops,กุ้งแช่แข็ง,มารีนพลัสเนื้อกุ้งขาวดิบแช่แข็ง 80กรัม,มารีนพลัส,80,ก.,1,,79,,,exact,https://www.tops.co.th/th/marine-plus-frozen-raw-vannamei-white-shrimp-tail-off-80g-8853474094097,2026-12-16,นางฟ้า,
+Tops,กุ้งแห้ง,ท็อปส์กุ้งขาวแห้ง 70กรัม,ท็อปส์,70,ก.,1,,195,,,exact,https://www.tops.co.th/th/tops-dried-white-shrimp-70g-8853474061440,2026-12-16,นางฟ้า,
+Tops,ก้อนแกงกะหรี่ญี่ปุ่น,เอสแอนด์บีเครื่องแกงกะหรี่ชนิดก้อนรสเผ็ดมาก 220กรัม,เอสแอนด์บี,220,ก.,1,,110,,,exact,https://www.tops.co.th/th/sab-golden-curry-sauce-mix-extra-hot-220g-0074880030730,2026-12-16,นางฟ้า,
+Tops,ขนมปัง,ฟาร์มเฮ้าส์ขนมปังแซนวิช 240กรัม,ฟาร์มเฮ้าส์,240,ก.,1,,21,,,exact,https://www.tops.co.th/th/farmhouse-sandwich-bread-240g-8850123110115,2026-12-16,นางฟ้า,
+Tops,ขิง,มายช้อยส์ขิงแก่เกรดพิเศษ 150กรัม,มายช้อยส์,150,ก.,1,,37,,,exact,https://www.tops.co.th/th/my-choice-old-ginger-special-150g-0000020910334,2026-12-16,นางฟ้า,
+Tops,ข่า,มายช้อยส์ข่าอ่อนเกรดพิเศษ 150กรัม,มายช้อยส์,150,ก.,1,,30,,,exact,https://www.tops.co.th/th/my-choice-young-galange-150g-0000020910297,2026-12-16,นางฟ้า,
+Tops,ข้าวหอมมะลิ,ท็อปส์ข้าวหอมมะลิ 5กก.,ท็อปส์,5000,ก.,1,,189,,,exact,https://www.tops.co.th/th/tops-hom-mali-rice-5kg-8853474014613,2026-12-16,นางฟ้า,
+Tops,ข้าวเหนียว,ธรรมคัลเจอร์ข้าวเหนียวเขี้ยวงูเชียงราย 2กก.,ธรรมคัลเจอร์,2000,ก.,1,,121,,,exact,https://www.tops.co.th/th/tham-culture-glutinous-rice-2kg-8853958002433,2026-12-16,นางฟ้า,
+Tops,คะน้า,มายช้อยส์ยอดคะน้า 250กรัม,มายช้อยส์,250,ก.,1,,49,,,exact,https://www.tops.co.th/th/my-choice-young-kale-250g-0000030171015,2026-12-16,นางฟ้า,
+Tops,ชีสสไลซ์,อลาวรี่เนเชอรัลเชดด้าชีสสไลซ์ 160กรัม,อลาวรี่,160,ก.,1,,175,,,exact,https://www.tops.co.th/th/allowrie-natural-cheddar-cheese-slices-160g-8850332005509,2026-12-16,นางฟ้า,
+Tops,ชีสโมซาเรลลา,คาโรไลน์มอสซาเรลล่าชีส 200กรัม,คาโรไลน์,200,ก.,1,,145,,,exact,https://www.tops.co.th/th/caroline-mozzarella-cheese-200g-8851686000011,2026-12-16,นางฟ้า,
+Tops,ซอสคัตสึ,คิดโคแมนเทสตี้เจแปนซอสคัตสึและยากิโซบะ 150มล.,คิคโคแมน,150,มล.,1,,39,,,exact,https://www.tops.co.th/th/kikkoman-tasty-japan-katsu-and-yakisoba-sauce-150ml-4901515328954,2026-12-16,นางฟ้า,
+Tops,ซอสผัดไทย,ต้นสนซอสผัดไทย 370กรัม,ต้นสน,370,ก.,1,,80,,,exact,https://www.tops.co.th/th/pine-pad-thai-sauce-370g-8850372001165,2026-12-16,นางฟ้า,
+Tops,ซอสพาสต้ามะเขือเทศ,ซาคลาอิตาเลียมะเขือเทศเชอร์รี่และใบโหระพาพาสต้าซอส 420กรัม,ซาคลาอิตาเลีย,420,ก.,1,,189,,,exact,https://www.tops.co.th/th/sacla-italia-original-cherry-tomato-and-basil-pasta-sauce-420g-8001060006287,2026-12-16,นางฟ้า,
+Tops,ซอสหม่าล่า,แม็คคอร์มิคกริลล์เมทส์ซอสเสฉวนหม่าล่า 500กรัม,แม็คคอร์มิค,500,ก.,1,,108,,,exact,https://www.tops.co.th/th/mccormick-grill-mates-sichuan-mala-sauce-500g-8859287400643,2026-12-16,นางฟ้า,
+Tops,ซอสหอยนางรม,ตราแม่ครัวซอสหอยนางรม 600ซีซี,ตราแม่ครัว,600,มล.,1,,53,,,exact,https://www.tops.co.th/th/mae-krua-oyster-sauce-600cc-8850038400035,2026-12-16,นางฟ้า,
+Tops,ซอสเทริยากิ,คิดโคแมนเทสตี้เจแปนซอสเทริยากิ 150มล.,คิคโคแมน,150,มล.,1,,39,,,exact,https://www.tops.co.th/th/kikkoman-teriyaki-sauce-150ml-4901515369544,2026-12-16,นางฟ้า,
+Tops,ซอสโชยูญี่ปุ่น,คิคโคแมนซอสโชยุ 200มล.,คิคโคแมน,200,มล.,1,,148,,,exact,https://www.tops.co.th/th/kikkoman-soy-sauce-shoyu-200ml-4901515122378,2026-12-16,นางฟ้า,
+Tops,ซีอิ๊วขาว,เด็กสมบูรณ์ซีอิ๊วขาวสูตร1 1ลิตร,เด็กสมบูรณ์,1000,มล.,1,,59,,,exact,https://www.tops.co.th/th/healthy-boy-white-soy-sauce-formula1-1ltr-8850206011018,2026-12-16,นางฟ้า,
+Tops,ซีอิ๊วดำ,เด็กสมบูรณ์ซีอิ๊วดำหวาน 400กรัม,เด็กสมบูรณ์,400,ก.,1,,31,,,exact,https://www.tops.co.th/th/healthy-boy-black-sweet-soy-sauce-400g-8850206071081,2026-12-16,นางฟ้า,
+Tops,ตะไคร้,มายช้อยส์ตะไคร้เกรดพิเศษ 100กรัม,มายช้อยส์,100,ก.,1,,20,,,exact,https://www.tops.co.th/th/my-choice-lemongrass-special-100g-0000020934149,2026-12-16,นางฟ้า,
+Tops,ต๊อก,ยองพุงเส้นต๊อกโบ๊กกิชนิดแท่ง 600กรัม,ยองพุง,600,ก.,1,,125,,,exact,https://www.tops.co.th/th/youngpoong-rice-cake-stick-type-600g-8809054401489,2026-12-16,นางฟ้า,Tops ไม่มีต๊อกธรรมดา ใช้เส้นต๊อกชนิดแท่งสำหรับทำโบ๊กกิ
+Tops,ต๊อกโปกิสำเร็จรูป,ยองพุงโยโปกิโทเมโทครีมต๊อกโบ๊กกิ 120กรัม,ยองพุง,120,ก.,1,,75,,,exact,https://www.tops.co.th/th/youngpoong-yopokki-tomato-cream-topokki-120g-8809054403278,2026-12-16,นางฟ้า,
+Tops,นมจืด,เมจินมสดรสจืด 2ลิตร,เมจิ,2000,มล.,1,,99.75,,,exact,https://www.tops.co.th/th/meiji-pasteurized-milk-plain-2ltr-8850329102112,2026-12-16,นางฟ้า,"สินค้าบนเว็บใช้ชื่อ ""นมสดรสจืด"""
+Tops,น้ำจิ้มสุกี้,พันท้ายนรสิงห์น้ำจิ้มสุกี้สูตรกวางตุ้ง 330กรัม,พันท้ายนรสิงห์,330,ก.,1,,61,,,exact,https://www.tops.co.th/th/pantainorasingh-cantonese-suki-sauce-330g-8850058003346,2026-12-16,นางฟ้า,
+Tops,น้ำตาลทราย,ท็อปส์น้ำตาลทรายขาวบริสุทธิ์ 1กก.,ท็อปส์,1000,ก.,1,,25,,,exact,https://www.tops.co.th/th/tops-brand-refined-sugar-1kg-8853474057498,2026-12-16,นางฟ้า,
+Tops,น้ำตาลปี๊บ,ลินน้ำตาลมะพร้าว 650กรัม,ลิน,650,ก.,1,,84,,,exact,https://www.tops.co.th/th/lin-coconut-palm-sugar-650g-8859296300347,2026-12-16,นางฟ้า,
+Tops,น้ำปลา,เชฟซีเลคชั่นน้ำปลาผสม 700มล.,เชฟซีเลคชั่น,700,มล.,1,,18,,,exact,https://www.tops.co.th/th/chef-selection-fish-sauce-700ml-8853474091584,2026-12-16,นางฟ้า,
+Tops,น้ำพริกเผา,แม่ประนอมน้ำพริกเผา 228กรัม,แม่ประนอม,228,ก.,1,,64,,,exact,https://www.tops.co.th/th/mae-pranom-chilli-paste-228g-8850487001128,2026-12-16,นางฟ้า,
+Tops,น้ำมันพืช,คิงน้ำมันรำข้าว 1ลิตร,คิง,1000,มล.,1,,65,,,exact,https://www.tops.co.th/th/king-refined-rice-bran-oil-1ltr-8850282111015,2026-12-16,นางฟ้า,
+Tops,น้ำแกงเขียวหวานสำเร็จรูป,รอยไทยน้ำแกงเขียวหวาน 250มล.,รอยไทย,250,มล.,1,,41,,,exact,https://www.tops.co.th/th/roi-thai-green-curry-soup-250ml-8850813500004,2026-12-16,นางฟ้า,
+Tops,ปลากระป๋อง,โรซ่าสเต็กปลาทูน่ารสเผ็ด 105กรัม,โรซ่า,105,ก.,1,,33,,,exact,https://www.tops.co.th/th/roza-tuna-spicy-steak-105g-8850511221096,2026-12-16,นางฟ้า,
+Tops,ปลาหมึกแช่แข็ง,มารีนพลัสปลาหมึกกล้วยลอกขาวแช่แข็ง 140กรัม,มารีนพลัส,140,ก.,1,,79,,,exact,https://www.tops.co.th/th/marine-plus-frozen-squid-whole-cleaned-140g-8853474092796,2026-12-16,นางฟ้า,
+Tops,ปลาแช่แข็ง,มายช้อยส์เนื้อปลาแซลมอนแล่แช่แข็งขนาด 150กรัม,มายช้อยส์,150,ก.,1,,349,,,exact,https://www.tops.co.th/th/my-choice-frozen-salmon-protion-cut-size-150g-8853474057139,2026-12-16,นางฟ้า,
+Tops,ปูม้า,ขจรฟู้ดส์ปูม้าตัดแต่งแช่แข็ง 500กรัม,ขจรฟู้ดส์,500,ก.,1,,149,,,exact,https://www.tops.co.th/th/kajorn-foods-frozen-cutted-blue-swimming-crab-500g-8859157208164,2026-12-16,นางฟ้า,
+Tops,ปูอัด,ท็อปส์ปูอัดเนื้อปลาบดปรุงรส 250กรัม,ท็อปส์,250,ก.,1,,100,,,exact,https://www.tops.co.th/th/tops-imitation-crab-sticks-250g-8853474061150,2026-12-16,นางฟ้า,
+Tops,ผงพะโล้,โลโบผงพะโล้ 65กรัม,โลโบ,65,ก.,1,,29,,,exact,https://www.tops.co.th/th/lobo-chinese-five-spice-65g-8850030111922,2026-12-16,นางฟ้า,
+Tops,ผักบุ้ง,ดร.สุดยอดผักบุ้งจีน 200กรัม(C,ผักด๊อกเตอร์,200,ก.,1,,59,,,exact,https://www.tops.co.th/th/dr-baby-chinese-morning-glory-200g-c-0000033440026,2026-12-16,นางฟ้า,
+Tops,พริกขี้หนู,มายช้อยส์พริกขี้หนูสวน 30กรัม,มายช้อยส์,30,ก.,1,,27,,,exact,https://www.tops.co.th/th/my-choice-chilli-30g-0000020911867,2026-12-16,นางฟ้า,
+Tops,พริกแกงเขียวหวาน,น้ำใจพริกแกงเขียวหวาน 100กรัม,น้ำใจ,100,ก.,1,,24,,,exact,https://www.tops.co.th/th/namjai-green-curry-paste-100g-8850173320144,2026-12-16,นางฟ้า,
+Tops,พริกแกงแดง,น้ำใจน้ำพริกแกงเผ็ด 100กรัม,น้ำใจ,100,ก.,1,,24,,,exact,https://www.tops.co.th/th/namjai-red-curry-paste-100g-8850173310145,2026-12-16,นางฟ้า,"บนเว็บใช้ชื่อ ""น้ำพริกแกงเผ็ด"" (พริกแกงแดง)"
+Tops,พริกไทยป่น,ตรามือพริกไทยป่นขวด 60กรัม,ตรามือ,60,ก.,1,,90,,,exact,https://www.tops.co.th/th/hand-powder-pepper-60g-8850885398882,2026-12-16,นางฟ้า,
+Tops,มะเขือเทศ,ดร.มะเขือเทศท้อ 300กรัม(C,ผักด๊อกเตอร์,300,ก.,1,,54,,,exact,https://www.tops.co.th/th/dr-tomato-300g-c-0000033437026,2026-12-16,นางฟ้า,
+Tops,มะเขือเปราะ,มายช้อยส์มะเขือเปราะ 250กรัม,มายช้อยส์,250,ก.,1,,30,,,exact,https://www.tops.co.th/th/my-choice-brinjal-250g-0000020908904,2026-12-16,นางฟ้า,
+Tops,มันฝรั่ง,เอ็น&พีมันฝรั่งออร์แกนิค 500กรัม(C,เอ็น&พี,500,ก.,1,,68,,,exact,https://www.tops.co.th/th/nap-organic-potato-500g-c-8858738403837,2026-12-16,นางฟ้า,
+Tops,มาม่าต้มยำกุ้ง,มาม่าบะหมี่กึ่งสำเร็จรูปรสต้มยำกุ้ง 55กรัม แพค 10,มาม่า,55,ก.,1,,65,,,exact,https://www.tops.co.th/th/mama-instant-noodles-shrimp-tom-yum-flavour-55g-pack-10-8850987101205,2026-12-16,นางฟ้า,
+Tops,มิริน,คิคโคแมนอะยิมิรินซอสปรุงรสหวาน 500มล.,คิคโคแมน,500,มล.,1,,238,,,exact,https://www.tops.co.th/th/kikkoman-ajimirin-sweet-cooking-rice-seasoning-500ml-0011152263373,2026-12-16,นางฟ้า,
+Tops,ยีสต์,บรักกีมานยีสต์ผงสำเร็จรูป 500กรัม,บรักกีมาน,500,ก.,1,,160,,,exact,https://www.tops.co.th/th/bruggeman-instant-yeast-500g-8850332321012,2026-12-16,นางฟ้า,
+Tops,รามยอนเกาหลี,บิบิโกรามยอนแบบแห้งรสไก่สไตล์เกาหลี 122กรัม,บิบิโก,122,ก.,1,,39,,,exact,https://www.tops.co.th/th/bibigo-chicken-flavor-stir-fried-ramyun-122g-9555050302822,2026-12-16,นางฟ้า,
+Tops,ลูกชิ้นหมู,หมูดีลูกชิ้นหมู 90กรัม,หมูดี,90,ก.,1,,40,,,exact,https://www.tops.co.th/th/moodee-pork-ball-90g-8850269045203,2026-12-16,นางฟ้า,
+Tops,วุ้นเส้น,เกาลูนวุ้นเส้นสด 200กรัม,เกาลูน,200,ก.,1,,20,,,exact,https://www.tops.co.th/th/kao-loon-fresh-vermicelli-200g-8853843000018,2026-12-16,นางฟ้า,
+Tops,สปาเก็ตตี้,พาสต้าเรย์เส้นพาสต้าสปาเก็ตตี้เบอร์5 500กรัม,พาสต้าเรย์,500,ก.,1,,99,,,exact,https://www.tops.co.th/th/pasta-rey-spaghetti-no-5-500g-8001740722056,2026-12-16,นางฟ้า,
+Tops,สาหร่ายแห้ง,ชองจองวอนสาหร่ายแห้งชนิดตัด 50กรัม,ชองจอนวอน,50,ก.,1,,76,,,exact,https://www.tops.co.th/th/chungjungwon-sliced-dried-seaweed-50g-8801052202259,2026-12-16,นางฟ้า,
+Tops,หมูสับ,เอสเพียวหมูบด 400กรัม(C,เอสเพียว,400,ก.,1,,158,,,exact,https://www.tops.co.th/th/s-pure-minced-pork-400g-c-0000037338022,2026-12-16,นางฟ้า,"สินค้าที่พบคือ ""หมูบด"""
+Tops,หมูสามชั้น,มายช้อยส์หมูสามชั้นลอกหนังเนเชอรัลสไลซ์แช่แข็ง 200กรัม,มายช้อยส์,200,ก.,1,,139,,,exact,https://www.tops.co.th/th/my-choice-natural-frozen-sliced-pork-belly-skinless-200g-8853474043620,2026-12-16,นางฟ้า,
+Tops,หมูสไลซ์,ซีพีคูโรบูตะสันคอหมูสไลซ์แช่แข็ง 200กรัม,คูโรบูตะ,200,ก.,1,,125,,,exact,https://www.tops.co.th/th/cp-kurobuta-frozen-sliced-pork-collar-200g-8850653207941,2026-12-16,นางฟ้า,
+Tops,หอมแดง,มายช้อยส์หอมแดงเลาะเปลือก 60กรัม,มายช้อยส์,60,ก.,1,,25,,,exact,https://www.tops.co.th/th/my-choice-peeled-red-shallots-60g-8853474023301,2026-12-16,นางฟ้า,
+Tops,หอมใหญ่,มายช้อยส์หอมใหญ่ 500กรัม,มายช้อยส์,500,ก.,1,,59,,,exact,https://www.tops.co.th/th/my-choice-onion-500g-8853474019359,2026-12-16,นางฟ้า,
+Tops,อกไก่,เอสเพียวอกไก่ลอกหนัง 400กรัม(C,เอสเพียว,400,ก.,1,,124,,,exact,https://www.tops.co.th/th/s-pure-chicken-skinless-breast-400g-c-0000035705024,2026-12-16,นางฟ้า,
+Tops,อุด้ง,ท็อปส์อุด้งสด 200กรัม,ท็อปส์,200,ก.,1,,29,,,exact,https://www.tops.co.th/th/tops-fresh-udon-200g-8853474080809,2026-12-16,นางฟ้า,
+Tops,เกล็ดขนมปัง,ฟาร์มเฮ้าส์เกล็ดขนมปัง 200กรัม,ฟาร์มเฮ้าส์,200,ก.,1,,36,,,exact,https://www.tops.co.th/th/farmhouse-bread-crumbs-200g-8850123170102,2026-12-16,นางฟ้า,
+Tops,เต้าหู้ไข่,นางพยาบาลเต้าหู้หลอดไข่ไก่ 120กรัม,นางพยาบาล,120,ก.,1,,12,,,exact,https://www.tops.co.th/th/nurse-egg-tofu-120g-8850721013115,2026-12-16,นางฟ้า,
+Tops,เต้าเจี้ยว,เด็กสมบูรณ์เต้าเจี้ยวสูตร1 800กรัม,เด็กสมบูรณ์,800,ก.,1,,33,,,exact,https://www.tops.co.th/th/healthyboy-soy-paste-f1-800g-8850206160020,2026-12-16,นางฟ้า,
+Tops,เนยสด,อลาวรี่เนยสดรสเค็ม 400กรัม,อลาวรี่,400,ก.,1,,219,,,exact,https://www.tops.co.th/th/allowrie-salted-butter-400g-8850332161151,2026-12-16,นางฟ้า,
+Tops,เนื้อสไลซ์,เอฟบีเนื้อสันคออเมริกาสไลซ์ 120กรัม,เอฟบี,120,ก.,1,,239,,,exact,https://www.tops.co.th/th/fb-u-s-chuck-eye-sliced-120g-8858805130987,2026-12-16,นางฟ้า,
+Tops,เบคอน,ทีจีเอ็มสโมคเบคอน 180กรัม,ทีจีเอ็ม,180,ก.,1,,149,,,exact,https://www.tops.co.th/th/tgm-smoked-bacon-180g-8850826500527,2026-12-16,นางฟ้า,
+Tops,เส้นจันท์,แสนดีเส้นจันท์ 150กรัม,แสนดี,150,ก.,1,,15,,,exact,https://www.tops.co.th/th/sandee-pad-thai-noodle-150g-8858930600355,2026-12-16,นางฟ้า,
+Tops,เส้นใหญ่,เส้นดี99ก๋วยเตี๋ยวเส้นใหญ่ 500กรัม,เส้นดี99,500,ก.,1,,41,,,exact,https://www.tops.co.th/th/sendee99-rice-noodle-500g-8859582205004,2026-12-16,นางฟ้า,
+Tops,เห็ดเข็มทอง,มายช้อยส์เห็ดเข็มทอง 200กรัม,มายช้อยส์,200,ก.,1,,16,,,exact,https://www.tops.co.th/th/my-choice-enoki-mushroom-200g-0000036431021,2026-12-16,นางฟ้า,
+Tops,แกงกะหรี่สำเร็จรูป,เอสแอนด์บีแกงกะหรี่สำเร็จรูปผสมผักรสเผ็ด 210กรัม,เอสแอนด์บี,210,ก.,1,,60,,,exact,https://www.tops.co.th/th/sab-curry-sauce-with-vegetables-hot-210g-0074880061727,2026-12-16,นางฟ้า,
+Tops,แตงกวา,ดร.แตงกวา 250กรัม(C,ผักด๊อกเตอร์,250,ก.,1,,35,,,exact,https://www.tops.co.th/th/dr-cucumber-250g-c-0000033432021,2026-12-16,นางฟ้า,
+Tops,แป้งมัน,ปลาไทย5ดาวแป้งมันสำปะหลัง 500กรัม,ปลาไทย5ดาว,500,ก.,1,,40,,,exact,https://www.tops.co.th/th/5-stars-thai-fish-tapioca-flour-500g-8858651630037,2026-12-16,นางฟ้า,
+Tops,แป้งอเนกประสงค์,มือคู่แป้งอเนกประสงค์ 1000กรัม,มือคู่,1000,ก.,1,,35,,,exact,https://www.tops.co.th/th/mue-ku-all-purpose-flour-1000g-8853474095865,2026-12-16,นางฟ้า,
+Tops,แป้งเท็มปุระ,โกกิแป้งเทมปุระ 150กรัม,โกกิ,150,ก.,1,,15,,,exact,https://www.tops.co.th/th/gogi-tempura-150g-8850180040011,2026-12-16,นางฟ้า,"บนเว็บสะกด ""แป้งเทมปุระ"""
+Tops,แผ่นแป้งเกี๊ยว,ท็อปส์แผ่นเกี๊ยวเหลือง 120 ก.,ท็อปส์,120,ก.,1,,14.00,,,exact,https://www.tops.co.th/th/tops-wonton-sheet-120g-8853474043194,2026-12-19,นางฟ้า,ราคาอาจต่างตามสาขา
+Tops,แฮม,แฮมแอนด์บรีบายอนสไลซ์แฮมหมูบ่ม 9เดือน 50กรัม,แฮมแอนด์บรี,50,ก.,1,,99,,,exact,https://www.tops.co.th/th/hamabrie-bayonne-sliced-french-pork-ham-aged-9months-50g-8859883700062,2026-12-16,นางฟ้า,
+Tops,โคชูจัง,ซีเจโคชูจังซอสพริกจิ้มเกาหลี 500กรัม,ซีเจ,500,ก.,1,,129,,,exact,https://www.tops.co.th/th/cj-taeyangcho-hot-pepper-paste-500g-8801007916200,2026-12-16,นางฟ้า,
+Tops,ใบกะเพรา,ดร.ใบกระเพรา 50กรัม(C,ผักด๊อกเตอร์,50,ก.,1,,39,,,exact,https://www.tops.co.th/th/dr-holy-basil-50g-c-0000038692062,2026-12-16,นางฟ้า,"บนเว็บสะกด ""ใบกระเพรา"""
+Tops,ใบมะกรูด,มายช้อยส์ใบมะกรูดเกรดพิเศษ 30กรัม,มายช้อยส์,30,ก.,1,,20,,,exact,https://www.tops.co.th/th/my-choice-bergamot-leaves-special-30g-0000020911355,2026-12-16,นางฟ้า,
+Tops,ไข่ไก่,มายช้อยส์ไข่ไก่สดจากแม่ไก่ที่ไม่ถูกขังกรง แพค 10 ฟอง,มายช้อยส์,10,ฟอง,1,,69,,,exact,https://www.tops.co.th/th/my-choice-cage-free-egg-pack-10pcs-8853474064366,2026-12-16,นางฟ้า,
+Tops,ไส้กรอก,ทีจีเอ็มไส้กรอกอาราบิกิ 100กรัม,ทีจีเอ็ม,100,ก.,1,,99,,,exact,https://www.tops.co.th/th/tgm-arabiki-sausage-100g-8850826507908,2026-12-16,นางฟ้า,

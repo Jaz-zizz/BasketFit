@@ -4,11 +4,11 @@ The data team's source files live in the repository-root `data/` directory. `api
 
 ## Source files
 
-- `menus.csv`, `variants.csv`, `ingredients.csv`, `recipes.csv`, and `products.csv` preserve the current QA format.
-- `raw/lotuss_prices_new_2026-12-16.csv`, `raw/bigc_prices_2026-12-16.csv`, and `raw/tops_prices_2026-12-16.csv` are store-specific price sources.
-- `raw/makro_prices_2026-12-16.csv` is retained for reference and excluded from `check-data` and any future seed.
+- `menus.csv`, `variants.csv`, `ingredients.csv`, and `recipes.csv` preserve the current QA format.
+- `prices-all-2026-12-22.csv` is the single price source for Lotus's, Big C, and Tops.
+- `products.csv` and `raw/` are earlier collection files, retained for reference and excluded from `check-data` and any future seed.
 
-Keep the source column names unchanged. `menu_id` and `variant_id` are stable source keys. The checker maps `cuisine` codes `T` and `F` to Thai and international in memory. It maps the legacy `products.csv` source to Lotus's and maps raw price files to stores by their explicit filename. It never imports Makro.
+Keep the source column names unchanged. `menu_id` and `variant_id` are stable source keys. The checker maps `cuisine` codes `T` and `F` to Thai and international in memory.
 
 ## Allowed values and relationships
 
@@ -20,7 +20,7 @@ Keep the source column names unchanged. `menu_id` and `variant_id` are stable so
 
 ## Product price fields
 
-`products.csv` rows are the Lotus's baseline and store mapping follows the source file, not a new column. Raw store files map by filename. The future seed will convert valid package prices to integer satang in D1. A blank price in a raw row means unavailable at that store; it is not imported. Unit-price rows such as `/Kg`, priced rows with missing/ambiguous package size, and exact ingredient-name mismatches remain diagnostics and are not converted into products. Do not estimate missing values.
+Each row names its `store`. `pack_qty` is in `pack_unit`, so 5 กก. is `5000` with `ก.`. The future seed will convert valid package prices to integer satang in D1. Leave out products a store does not sell. Rows with `sold_by_weight=1`, priced rows with missing/ambiguous package size, and exact ingredient-name mismatches remain diagnostics and are not converted into products. Do not estimate missing values.
 
 ## Review status and privacy
 

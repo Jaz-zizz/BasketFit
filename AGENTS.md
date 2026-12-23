@@ -65,7 +65,7 @@ GitHub Actions: repo public ใช้ฟรีไม่นับนาที ถ
 BasketFit/
 ├─ AGENTS.md
 ├─ README.md
-├─ data/                  ← CSV แหล่งข้อมูลจริงของทีม; raw/ เก็บไฟล์ราคาแยกร้าน
+├─ data/                  ← CSV แหล่งข้อมูลจริงของทีม; ราคาหลัก 3 ร้านอยู่ใน prices-all-2026-12-22.csv (products.csv และ raw/ เก็บไว้อ้างอิง)
 ├─ api/                   ← Worker + D1
 │  ├─ scripts/            ← check-data อ่านจาก ../data; seed ยังไม่เปิดใช้
 │  ├─ schema.sql
