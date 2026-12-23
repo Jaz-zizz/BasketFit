@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "check-data": "node scripts/check-data.mjs",
-    "test": "node --test scripts/check-data.test.mjs"
+    "test": "node --test scripts/check-data.test.mjs src/shopping-list.test.js"
   }
 }
