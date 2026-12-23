@@ -14,7 +14,7 @@ Keep the source column names unchanged. `menu_id` and `variant_id` are stable so
 
 - Recipe `unit` must match the ingredient's `units_used` value.
 - Each variant has `servings=1`, so recipe `quantity` is per one serving.
-- The QA checklist tracks primary ingredients toward a 10-item target, but the backlog does not clearly say whether basic seasonings count. `check-data` reports total and primary counts and flags totals above 10 for PO clarification.
+- Each variant may have at most 10 primary ingredients. Basic seasonings (`is_basic_seasoning=1`) do not count. `check-data` reports total and primary counts and raises an `ERROR` when primary ingredients exceed 10.
 - Product prices and pack sizes are eligible for basket costing only when the checker can parse a fixed full-pack price and a compatible pack size. It does not guess or rewrite ambiguous values.
 - The range for `quality_tier`, menu aliases, and `dish_type` are not present in the current source files; `check-data` reports these as incomplete rather than inventing values.
 

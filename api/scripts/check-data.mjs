@@ -463,11 +463,12 @@ export function validateData(csvFiles, { reviewChecklistText } = {}) {
     total: counts.total,
     primary: counts.primary,
   }));
-  for (const { variantId, total, primary } of variantRecipeCounts) {
-    if (total > 10) {
+  // Basic seasonings do not count toward the per-menu cap (team rule in AGENTS.md).
+  for (const { variantId, primary } of variantRecipeCounts) {
+    if (primary > 10) {
       const sourceRow = recipeLinesByVariant.get(variantId).row;
-      addIssue(incomplete, 'recipes.csv', sourceRow,
-        `Variant "${variantId}" has ${total} total recipe lines and ${primary} primary ingredients; whether basic seasonings count toward the 10-ingredient cap is unresolved`);
+      addIssue(errors, 'recipes.csv', sourceRow,
+        `Variant "${variantId}" has ${primary} primary ingredients; the maximum is 10, excluding basic seasonings`);
     }
   }
 

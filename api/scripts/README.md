@@ -21,7 +21,7 @@ The checker reads the five top-level source CSVs and the Lotus's, Big C, and Top
 - `INCOMPLETE` exits with code `2` when the source is structurally valid but has missing or unresolved data.
 - `ERROR` exits with code `1` when a required core file, exact header, or source invariant is invalid.
 
-Each issue includes its source file and physical CSV line when a row caused it. `COUNTS` reports menu, variant, ingredient, recipe-row, product, and eligible-product totals. `ELIGIBLE_PRODUCTS_BY_STORE` reports eligible rows by store. `RECIPE_LINES` reports total recipe lines and primary ingredients for every variant. The 10-ingredient rule remains incomplete when total lines exceed 10. The checker does not decide whether basic seasonings count toward the cap.
+Each issue includes its source file and physical CSV line when a row caused it. `COUNTS` reports menu, variant, ingredient, recipe-row, product, and eligible-product totals. `ELIGIBLE_PRODUCTS_BY_STORE` reports eligible rows by store. `RECIPE_LINES` reports total recipe lines and primary ingredients for every variant. More than 10 primary ingredients in a variant is an `ERROR`; basic seasonings do not count toward the cap.
 
 A row marked `reviewed` in a source CSV does not prove that QA verified it. The checker cross-checks `docs/recipe-review-checklist.md` when present and reports `INCOMPLETE` if it contains unchecked items while the CSV claims reviewed rows; it never treats the CSV status alone as sign-off.
 

@@ -92,15 +92,15 @@ test('adapts the exact v4 source headers and maps price sources to the three all
   assert.ok(result.incomplete.some(({ message }) => message.includes('no quality_tier')));
 });
 
-test('reports total and primary recipe counts without resolving the 10-ingredient rule', () => {
+function makeElevenLineRecipe(seasoningCount) {
   const files = makeDataset();
   const ingredients = Array.from({ length: 10 }, (_, index) => ({
-    ingredient_name: `Extra ingredient ${index + 1}`, is_basic_seasoning: index < 2 ? '1' : '0', units_used: 'ก.',
+    ingredient_name: `Extra ingredient ${index + 1}`, is_basic_seasoning: index < seasoningCount ? '1' : '0', units_used: 'ก.',
     product_name: `Extra ingredient ${index + 1}`, notes: '',
   }));
   const recipes = Array.from({ length: 10 }, (_, index) => ({
     variant_id: 'T01-H', line_no: String(index + 2), ingredient_name: `Extra ingredient ${index + 1}`, quantity: '1', unit: 'ก.',
-    is_basic_seasoning: index < 2 ? '1' : '0', review_status: 'reviewed', reviewed_by: 'Fixture author',
+    is_basic_seasoning: index < seasoningCount ? '1' : '0', review_status: 'reviewed', reviewed_by: 'Fixture author',
   }));
   const products = ingredients.map((ingredient, index) => ({
     ingredient_name: ingredient.ingredient_name, brand: 'Synthetic brand', pack_size: '100 ก.', price: '10',
@@ -109,11 +109,20 @@ test('reports total and primary recipe counts without resolving the 10-ingredien
   files['ingredients.csv'] = encodeTable(headers['ingredients.csv'], [...parseCsv(files['ingredients.csv']).rows.map(({ values }) => Object.fromEntries(headers['ingredients.csv'].map((header, index) => [header, values[index]]))), ...ingredients]);
   files['recipes.csv'] = encodeTable(headers['recipes.csv'], [...parseCsv(files['recipes.csv']).rows.map(({ values }) => Object.fromEntries(headers['recipes.csv'].map((header, index) => [header, values[index]]))), ...recipes]);
   files['products.csv'] = encodeTable(headers['products.csv'], [...parseCsv(files['products.csv']).rows.map(({ values }) => Object.fromEntries(headers['products.csv'].map((header, index) => [header, values[index]]))), ...products]);
+  return files;
+}
 
-  const result = validateData(files);
-  assert.equal(result.status, 'INCOMPLETE');
-  assert.ok(result.incomplete.some(({ message }) => message.includes('Variant "T01-H" has 11 total recipe lines and 9 primary ingredients')));
-  assert.deepEqual(result.counts.recipeLinesByVariant.find(({ variantId }) => variantId === 'T01-H'), { variantId: 'T01-H', total: 11, primary: 9 });
+test('excludes basic seasonings from the 10-ingredient cap', () => {
+  const result = validateData(makeElevenLineRecipe(1));
+  assert.deepEqual(result.errors, []);
+  assert.ok(!result.incomplete.some(({ message }) => message.includes('primary ingredients')));
+  assert.deepEqual(result.counts.recipeLinesByVariant.find(({ variantId }) => variantId === 'T01-H'), { variantId: 'T01-H', total: 11, primary: 10 });
+});
+
+test('rejects a variant with more than 10 primary ingredients', () => {
+  const result = validateData(makeElevenLineRecipe(0));
+  assert.equal(result.status, 'ERROR');
+  assert.ok(result.errors.some(({ message }) => message.includes('Variant "T01-H" has 11 primary ingredients; the maximum is 10')));
 });
 
 test('reports unresolved names and priced rows with missing or ambiguous cost fields; skips unavailable raw rows', () => {
