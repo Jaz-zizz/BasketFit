@@ -75,12 +75,12 @@ BasketFit/
 ├─ .github/workflows/     ← Sprint 3 หลังผ่าน Spike
 └─ web/                   ← frontend
 
-หมายเหตุ: `data/` เป็น source of truth. `check-data` อ่านไฟล์ต้นฉบับและไม่แก้ไขไฟล์. `api/` ยังไม่มี Worker endpoint. seed ใช้ทดสอบใน D1 ในเครื่องเท่านั้น.
+หมายเหตุ: `data/` เป็น source of truth. `check-data` อ่านไฟล์ต้นฉบับและไม่แก้ไขไฟล์. `api/` มี endpoint `GET /api/shopping-list` (ยังไม่ deploy). seed ใช้ทดสอบใน D1 ในเครื่องเท่านั้น.
 6. คำสั่งที่ใช้บ่อย (รันใน api/)
 คำสั่ง	ใช้เมื่อ	ต้องถามคนก่อนไหม
 npm install	ครั้งแรก	ไม่
 npm run check-data	ตรวจ CSV จาก ../data แบบอ่านอย่างเดียว	ไม่
-npm test	รันทดสอบ parser, กฎตรวจข้อมูล และตัวคำนวณแพ็กด้วย test-only fixtures	ไม่
+npm test	รันทดสอบ parser, กฎตรวจข้อมูล ตัวคำนวณแพ็ก และ endpoint ด้วย test-only fixtures	ไม่
 npm run seed	สร้าง api/.wrangler/seed.local.sql สำหรับทดสอบ (ไม่ commit); ไม่สร้างถ้า check-data มี ERROR	ไม่
 npm run db:local	ล้าง D1 ในเครื่อง (basketfit-local) แล้วใส่ข้อมูลทดสอบใหม่	ไม่
 npm run dev	รัน API ที่ http://localhost:8787	ไม่

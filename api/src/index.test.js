@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { DatabaseSync } from 'node:sqlite';
+import test from 'node:test';
+import { buildSeedSql } from '../scripts/build-seed.mjs';
+import worker from './index.js';
+
+const schema = await readFile(new URL('../schema.sql', import.meta.url), 'utf8');
+
+const variant = (variant_id, menu_id, variant_type = 'homemade') => ({
+  variant_id, menu_id, variant_type, variant_name: variant_id, servings: '1', cook_time_min: '10', steps: 'Cook', review_status: 'reviewed',
+});
+const ingredient = (ingredient_name, is_basic_seasoning = '0') => ({
+  ingredient_name, is_basic_seasoning, units_used: 'ก.', product_name: ingredient_name, notes: '',
+});
+const recipe = (variant_id, line_no, ingredient_name, quantity, is_basic_seasoning = '0') => ({
+  variant_id, line_no, ingredient_name, quantity, unit: 'ก.', is_basic_seasoning, review_status: 'reviewed',
+});
+const product = (ingredient_name, store, host, packQuantity, priceSatang) => ({
+  ingredient_name, store, product_name: `${ingredient_name} ${store}`, brand: 'Brand', packQuantity, packUnit: 'ก.',
+  priceSatang, collected_date: '2026-12-16', product_url: `https://${host}/${packQuantity}`,
+});
+
+const db = new DatabaseSync(':memory:');
+db.exec(buildSeedSql({
+  menus: ['T01', 'T02', 'T03'].map((menu_id) => ({ menu_id, name: `Menu ${menu_id}`, cuisine: 'thai', review_status: 'reviewed' })),
+  variants: [variant('T01-H', 'T01'), variant('T02-H', 'T02'), variant('T02-R', 'T02', 'ready_made'), variant('T03-H', 'T03')],
+  ingredients: [ingredient('Pork'), ingredient('Unpriced'), ingredient('Salt', '1')],
+  recipes: [
+    recipe('T01-H', '1', 'Pork', '250'), recipe('T01-H', '2', 'Salt', '5', '1'),
+    recipe('T02-H', '1', 'Unpriced', '10'), recipe('T02-R', '1', 'Pork', '100'), recipe('T03-H', '1', 'Unpriced', '10'),
+  ],
+  products: [product('Pork', "Lotus's", 'www.lotuss.com', 200, 3500), product('Pork', 'Tops', 'www.tops.co.th', 500, 6000)],
+}, schema));
+
+// The subset of the D1 API that the Worker uses, backed by the real schema.
+const DB = {
+  prepare: (sql) => ({ bind: (...values) => ({ sql, values }) }),
+  batch: async (statements) => statements.map(({ sql, values }) => ({ results: db.prepare(sql).all(...values).map((row) => ({ ...row })) })),
+};
+
+async function call(query, { method = 'GET', path = '/api/shopping-list', env = { DB } } = {}) {
+  const response = await worker.fetch(new Request(`http://localhost${path}?${new URLSearchParams(query)}`, { method }), env);
+  return { status: response.status, headers: response.headers, body: await response.json() };
+}
+
+test('returns the list with pack, store, date, and link for every priced item', async () => {
+  const { status, body } = await call({ menu_id: 'T01', budget: '100.50' });
+  assert.equal(status, 200);
+  assert.equal(body.budgetSatang, 10050);
+  assert.equal(body.totalSatang, 6000);
+  assert.deepEqual(body.items, [{
+    ingredientName: 'Pork', neededQuantity: 250, unit: 'ก.', packs: 1, costSatang: 6000, leftoverQuantity: 250,
+    productName: 'Pork Tops', brand: 'Brand', store: 'Tops', packQuantity: 500, packPriceSatang: 6000,
+    collectedDate: '2026-12-16', productUrl: 'https://www.tops.co.th/500',
+  }]);
+  assert.deepEqual(body.pantryItems, [{ ingredientName: 'Salt', neededQuantity: 5, unit: 'ก.' }]);
+});
+
+test('defaults to a fully priced variant and honours an explicit choice', async () => {
+  const automatic = await call({ menu_id: 'T02', budget: '100' });
+  assert.equal(automatic.body.variantId, 'T02-R');
+  assert.deepEqual(automatic.body.variants.map((item) => item.priceComplete), [false, true]);
+  const explicit = await call({ menu_id: 'T02', variant_id: 'T02-H', budget: '100' });
+  assert.equal(explicit.status, 409);
+});
+
+test('TC-16: a menu without full prices returns no list or total', async () => {
+  const { status, body } = await call({ menu_id: 'T03', budget: '100' });
+  assert.equal(status, 409);
+  assert.deepEqual(body, { error: { code: 'PRICE_INCOMPLETE', message: 'เมนูนี้ยังไม่มีราคาครบ', missingIngredients: ['Unpriced'] } });
+});
+
+test('rejects invalid input with 400 and a Thai message', async () => {
+  for (const budget of ['', '0', '0.00', '-1', '1.234', '1,000', '1e3', 'abc', '9'.repeat(30)]) {
+    const { status, body } = await call({ menu_id: 'T01', budget });
+    assert.equal(status, 400, budget);
+    assert.equal(body.error.code, 'INVALID_BUDGET');
+    assert.match(body.error.message, /[ก-๙]/);
+  }
+  assert.equal((await call({ menu_id: 'T01' })).status, 400);
+  assert.equal((await call({ budget: '100' })).body.error.code, 'INVALID_MENU_ID');
+  assert.equal((await call({ menu_id: "T01' OR 1=1", budget: '100' })).status, 400);
+  assert.equal((await call({ menu_id: 'T01', variant_id: '', budget: '100' })).status, 400);
+});
+
+test('returns 404 for unknown menus, variants of another menu, and paths; 405 for other methods', async () => {
+  assert.equal((await call({ menu_id: 'T99', budget: '100' })).body.error.code, 'MENU_NOT_FOUND');
+  assert.equal((await call({ menu_id: 'T01', variant_id: 'T02-R', budget: '100' })).body.error.code, 'VARIANT_NOT_FOUND');
+  assert.equal((await call({}, { path: '/api/plan' })).status, 404);
+  const post = await call({}, { method: 'POST' });
+  assert.equal(post.status, 405);
+  assert.equal(post.headers.get('Allow'), 'GET');
+});
+
+test('hides internal details when the database fails', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const failing = { DB: { ...DB, batch: async () => { throw new Error('secret detail'); } } };
+  const { status, body } = await call({ menu_id: 'T01', budget: '100' }, { env: failing });
+  assert.equal(status, 500);
+  assert.doesNotMatch(JSON.stringify(body), /secret/);
+});

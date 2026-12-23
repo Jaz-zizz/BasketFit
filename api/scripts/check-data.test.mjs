@@ -130,13 +130,14 @@ test('reports unresolved names and rows without a usable fixed pack', () => {
   addProduct(files, { pack_qty: '1', sold_by_weight: '1' });
   addProduct(files, { store: 'Big C', pack_qty: '' });
   addProduct(files, { store: 'Big C', price: '' });
+  addProduct(files, { store: 'Big C', product_name: '' });
   addProduct(files, { store: 'Tops', pack_qty: '1', pack_unit: 'ซอง' });
 
   const result = validateData(files);
   assert.equal(result.status, 'INCOMPLETE');
   assert.deepEqual(result.errors, []);
   assert.equal(result.counts.eligibleProducts, 40);
-  for (const expected of ['does not exactly match', 'Sold by weight', 'is missing or unsupported', 'Price is missing', 'Pack unit cannot be resolved']) {
+  for (const expected of ['does not exactly match', 'Sold by weight', 'is missing or unsupported', 'Price is missing', 'Product name is missing', 'Pack unit cannot be resolved']) {
     assert.ok(result.incomplete.some(({ file, message }) => file === PRICE_FILE && message.includes(expected)), expected);
   }
 });

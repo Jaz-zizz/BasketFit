@@ -51,6 +51,7 @@ CREATE TABLE products (
     id INTEGER PRIMARY KEY,
     ingredient_name TEXT NOT NULL,
     store TEXT NOT NULL CHECK (store IN ('Lotus''s', 'Big C', 'Tops')),
+    product_name TEXT NOT NULL CHECK (length(trim(product_name)) > 0),
     brand TEXT NOT NULL CHECK (length(trim(brand)) > 0),
     pack_quantity REAL NOT NULL CHECK (pack_quantity > 0),
     pack_unit TEXT NOT NULL CHECK (length(trim(pack_unit)) > 0),

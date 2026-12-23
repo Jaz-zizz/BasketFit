@@ -6,6 +6,7 @@
     "check-data": "node scripts/check-data.mjs",
     "seed": "node scripts/build-seed.mjs",
     "db:local": "npm run seed && WRANGLER_SEND_METRICS=false npx --yes wrangler@4.176.2 d1 execute basketfit-local --local --config wrangler.local.jsonc --file .wrangler/seed.local.sql",
-    "test": "node --test scripts/check-data.test.mjs scripts/build-seed.test.mjs src/shopping-list.test.js"
+    "dev": "WRANGLER_SEND_METRICS=false npx --yes wrangler@4.176.2 dev --local --config wrangler.local.jsonc --port 8787",
+    "test": "node --test scripts/check-data.test.mjs scripts/build-seed.test.mjs src/shopping-list.test.js src/index.test.js"
   }
 }

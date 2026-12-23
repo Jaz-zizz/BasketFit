@@ -13,7 +13,7 @@ BasketFit ช่วยตอบคำถาม “อยากกินเมน
 
 ## สถานะ
 
-Backlog หลักคือ `docs/BasketFit_Sprint_Plan_v4.xlsx`. ข้อมูลเมนู, variants, สูตร และราคาจาก QA อยู่ใน `data/`; บางสูตรและ product rows ยังมีจุดรอ QA ตรวจ `check-data` จะรายงาน gap โดยไม่แก้ CSV มี seed สำหรับทดสอบใน D1 ในเครื่องเท่านั้น และยังไม่มี Worker/API endpoint
+Backlog หลักคือ `docs/BasketFit_Sprint_Plan_v4.xlsx`. ข้อมูลเมนู, variants, สูตร และราคาจาก QA อยู่ใน `data/`; บางสูตรและ product rows ยังมีจุดรอ QA ตรวจ `check-data` จะรายงาน gap โดยไม่แก้ CSV มี seed สำหรับทดสอบใน D1 ในเครื่องเท่านั้น และมี endpoint ลิสต์ซื้อที่รันในเครื่องได้ (ยังไม่ deploy)
 
 ## ลำดับงาน
 
