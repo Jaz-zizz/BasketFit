@@ -1,5 +1,8 @@
 import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, randomNote, splitOwned, todayInThailand } from './format.mjs';
+import { clearSavedData, loadChoice, saveChoice } from './last-choice.mjs';
 import { markRecorded, visitorToRecord } from './visitor.mjs';
+// Imported here so the budget field is ready before a saved budget is put back.
+import './budget-page.mjs';
 
 const NETWORK_ERROR = 'เชื่อมต่อไม่ได้ กรุณาลองใหม่อีกครั้ง';
 const RECALCULATE_DELAY_MS = 250;
@@ -10,11 +13,14 @@ const REPORT_TEXT = {
 const CUISINES = [['thai', 'อาหารไทย'], ['international', 'อาหารต่างชาติ']];
 
 const $ = (id) => document.getElementById(id);
-const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, mode: 'cheapest', owned: new Set(), reports: new Map() };
+const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, variantId: null, mode: 'cheapest', owned: new Set(), reports: new Map() };
 let listRequest = null;
 let listTimer = null;
 let randomRequest = null;
 let recordingDay = false;
+// Nothing is saved until the previous choice was put back, so it cannot be overwritten while menus load.
+let choiceRestored = false;
+let listIsRestored = false;
 
 function element(tag, { text, className, ...attributes } = {}, children = []) {
   const node = document.createElement(tag);
@@ -70,10 +76,59 @@ async function loadMenus() {
   try {
     state.menus = (await getJson('/api/menus')).menus;
     renderMenus();
+    restoreChoice();
   } catch (error) {
     $('menu-status').textContent = error.message;
     $('menu-retry').hidden = false;
   }
+}
+
+// Storage can be blocked or full; the app then works without remembering.
+function rememberChoice() {
+  if (!choiceRestored) return;
+  try {
+    saveChoice(localStorage, {
+      menuId: state.menu?.menuId ?? null, variantId: state.variantId, rawBudget: state.rawBudget, owned: state.owned,
+    });
+  } catch {
+    // Not remembered this time.
+  }
+}
+
+// Anything the shopper already chose while menus were loading wins over the saved choice.
+function restoreChoice() {
+  let saved = null;
+  try {
+    saved = loadChoice(localStorage);
+  } catch {
+    // Start with an empty page.
+  }
+  const input = $('budget-input');
+  if (saved?.rawBudget && input.value === '') {
+    input.value = saved.rawBudget;
+    input.dispatchEvent(new Event('input'));
+  }
+  const menu = state.menus.find(({ menuId, priceComplete }) => menuId === saved?.menuId && priceComplete);
+  const restoreMenu = menu && !state.menu && !randomRequest;
+  if (restoreMenu) {
+    showMenu(menu);
+    state.variantId = saved.variantId;
+    state.owned = new Set(saved.owned);
+    listIsRestored = true;
+  }
+  choiceRestored = true;
+  rememberChoice();
+}
+
+function clearData() {
+  // Reloading would otherwise be able to save the current choice again.
+  choiceRestored = false;
+  try {
+    clearSavedData(localStorage);
+  } catch {
+    // Blocked storage holds nothing to clear.
+  }
+  location.reload();
 }
 
 // A typed budget or a menu picked by hand replaces a random pick that is still loading.
@@ -114,7 +169,10 @@ function selectMenu(menu) {
 }
 
 function showMenu(menu) {
-  if (menu.menuId !== state.list?.menu.menuId) state.owned.clear();
+  if (menu.menuId !== state.list?.menu.menuId) {
+    state.owned.clear();
+    state.variantId = null;
+  }
   state.menu = menu;
   $('menu-selected-name').textContent = menu.name;
   $('menu-picker').hidden = true;
@@ -142,6 +200,7 @@ function ownedCheckbox(item, checked) {
     if (input.checked) state.owned.add(item.ingredientName);
     else state.owned.delete(item.ingredientName);
     renderList(state.list);
+    rememberChoice();
     // Freed budget can only change the choice when upgrades are on.
     if (state.mode === 'best') updateList();
   });
@@ -276,6 +335,8 @@ function renderList(list) {
 function updateList({ delay = RECALCULATE_DELAY_MS } = {}) {
   clearTimeout(listTimer);
   listRequest?.abort();
+  listIsRestored = false;
+  rememberChoice();
   $('list-retry').hidden = true;
   if (!state.menu || !state.rawBudget) {
     $('list-result').hidden = true;
@@ -313,16 +374,27 @@ async function loadList() {
     const query = new URLSearchParams({ menu_id: state.menu.menuId, budget: state.rawBudget, mode: state.mode });
     if (state.owned.size > 0) {
       // Keep the variant the shopper ticked items in.
-      query.set('variant_id', state.list.variantId);
+      if (state.variantId) query.set('variant_id', state.variantId);
       for (const name of state.owned) query.append('owned', name);
     }
     const list = await getJson(`/api/shopping-list?${query}`, request.signal);
     if (request.signal.aborted) return;
     state.list = list;
+    state.variantId = list.variantId;
     renderList(list);
-    recordListDay();
+    rememberChoice();
+    // Only opening the app again is not a new list, so it does not count as use.
+    if (!listIsRestored) recordListDay();
   } catch (error) {
     if (request.signal.aborted) return;
+    if (listIsRestored && state.owned.size > 0 && error.retryable === false) {
+      // The saved variant may be gone after a data update; start this menu fresh.
+      state.owned.clear();
+      state.variantId = null;
+      updateList({ delay: 0 });
+      listIsRestored = true;
+      return;
+    }
     // Never leave an older list or total next to an error.
     $('list-result').hidden = true;
     $('list-status').textContent = error.missingIngredients
@@ -336,6 +408,7 @@ $('menu-retry').addEventListener('click', loadMenus);
 $('menu-change').addEventListener('click', changeMenu);
 $('random-menu').addEventListener('click', pickRandomMenu);
 $('list-retry').addEventListener('click', () => updateList());
+$('clear-data').addEventListener('click', clearData);
 for (const button of document.querySelectorAll('[data-mode]')) {
   button.addEventListener('click', () => {
     if (state.mode === button.dataset.mode) return;
