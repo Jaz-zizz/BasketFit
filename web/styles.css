@@ -406,6 +406,15 @@ button {
   line-height: 1.7;
 }
 
+.saved-data {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 24px;
+}
+
 .list-total {
   padding: 16px;
   border: 1px solid #b7e2c9;
