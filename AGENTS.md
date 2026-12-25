@@ -54,7 +54,7 @@ Sprint	SP	เป้าหมาย
 UAT (#21): 5 คน นักศึกษาที่พักในหอ
 4. Tech stack และข้อจำกัด (ค่าใช้จ่าย 0 บาท)
 ส่วน	ใช้อะไร	หมายเหตุ
-Frontend	Cloudflare Pages	production = branch main
+Frontend	Cloudflare Pages (production) · Worker ตัวเดียวกับ API (dev)	production = branch main; เว็บ dev ตั้งค่าใน api/wrangler.dev.jsonc (Dev ตัดสิน 26 ธ.ค.)
 API	Cloudflare Workers (api/)	JavaScript ESM ไม่มี dependency ตอนรัน
 Database	Cloudflare D1 (SQLite)	basketfit (prod), basketfit-dev (dev)
 ดึงราคาตามรอบ	GitHub Actions	ไม่ใช้ เก็บราคาด้วยมือ (#16 พักไว้)
