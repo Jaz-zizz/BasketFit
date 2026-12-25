@@ -1,3 +1,4 @@
+import { withoutCommas } from './budget.mjs';
 import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, randomNote, splitOwned, todayInThailand } from './format.mjs';
 import { clearSavedData, loadChoice, saveChoice } from './last-choice.mjs';
 import { markRecorded, visitorToRecord } from './visitor.mjs';
@@ -149,7 +150,7 @@ async function pickRandomMenu() {
   randomRequest = request;
   $('random-status').textContent = 'กำลังสุ่ม…';
   try {
-    const query = new URLSearchParams({ budget: state.rawBudget });
+    const query = new URLSearchParams({ budget: withoutCommas(state.rawBudget) });
     if (state.menu) query.set('exclude', state.menu.menuId);
     const { menu, matchCount, minimumBudgetSatang } = await getJson(`/api/random-menu?${query}`, request.signal);
     if (request.signal.aborted) return;
@@ -371,7 +372,7 @@ async function loadList() {
   listRequest = request;
   $('list-status').textContent = 'กำลังคำนวณ…';
   try {
-    const query = new URLSearchParams({ menu_id: state.menu.menuId, budget: state.rawBudget, mode: state.mode });
+    const query = new URLSearchParams({ menu_id: state.menu.menuId, budget: withoutCommas(state.rawBudget), mode: state.mode });
     if (state.owned.size > 0) {
       // Keep the variant the shopper ticked items in.
       if (state.variantId) query.set('variant_id', state.variantId);
