@@ -29,6 +29,9 @@ body {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: #176b45;
   font-size: 1.1rem;
   font-weight: 750;
