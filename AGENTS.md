@@ -86,7 +86,7 @@ npm run db:local	ล้าง D1 ในเครื่อง (basketfit-local) �
 npm run reports	ดูรายการที่ผู้ใช้แจ้งว่าราคาไม่ตรง ใน D1 ในเครื่อง	ไม่
 npm run repeat-use	ดูจำนวนผู้ใช้และผู้ใช้ซ้ำใน 7 วัน ใน D1 ในเครื่อง	ไม่
 npm run dev	รันหน้าเว็บและ API ที่ http://localhost:8787 (รัน db:local ก่อนครั้งแรก)	ไม่
-npm run db:dev / npm run deploy:dev	เขียนทับฐาน / deploy ฝั่ง dev บน Cloudflare	ถาม
+npm run db:dev / npm run deploy:dev	เขียนทับฐาน / deploy ฝั่ง dev บน Cloudflare (ต้องใส่ database_id ใน wrangler.dev.jsonc ก่อน ดู api/README.md)	ถาม
 npm run db:prod / npm run deploy	production	ห้ามบอทรัน ให้คนรันเอง
 รันสคริปต์ดึงราคาจากเว็บร้าน	พักไว้ทั้ง 3 ร้าน	ห้ามรัน
 

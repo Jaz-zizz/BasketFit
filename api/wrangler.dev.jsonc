@@ -1,0 +1,14 @@
+{
+  // Shared dev site on Cloudflare. Ask the team before running db:dev or deploy:dev (AGENTS.md).
+  "name": "basketfit-dev",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Same layout as local testing: one origin serves web/ and the API, so no CORS is needed.
+  "assets": { "directory": "../web", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    // Not a secret. Copy it from `npx wrangler@4.176.2 d1 list` after logging in.
+    { "binding": "DB", "database_name": "basketfit-dev", "database_id": "PASTE_BASKETFIT_DEV_DATABASE_ID" }
+  ]
+}
