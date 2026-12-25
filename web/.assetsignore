@@ -1,0 +1,4 @@
+# Files that are not part of the website.
+*.test.mjs
+package.json
+README.md
