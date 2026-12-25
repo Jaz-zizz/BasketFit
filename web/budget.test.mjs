@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applyBudgetInput, parseBudget } from './budget.mjs';
+import { applyBudgetInput, parseBudget, withoutCommas } from './budget.mjs';
 
 test('accepts positive budgets and converts exactly to satang', () => {
   assert.deepEqual(parseBudget('1'), { valid: true, rawBudget: '1', amountSatang: '100' });
@@ -10,6 +10,19 @@ test('accepts positive budgets and converts exactly to satang', () => {
 
 test('preserves the typed string without rounding or formatting it', () => {
   assert.deepEqual(parseBudget('001.20'), { valid: true, rawBudget: '001.20', amountSatang: '120' });
+});
+
+test('accepts commas only as thousands separators and keeps them as typed', () => {
+  assert.deepEqual(parseBudget('1,000'), { valid: true, rawBudget: '1,000', amountSatang: '100000' });
+  assert.deepEqual(parseBudget('1,234,567.5'), { valid: true, rawBudget: '1,234,567.5', amountSatang: '123456750' });
+  assert.equal(withoutCommas('1,234,567.5'), '1234567.5');
+  for (const value of ['1,50', '1,00', ',100', '1,,000', '1000,000', '1,000,', '1,000.123', '1.000,50', '0,000', '1，000']) {
+    assert.equal(parseBudget(value).valid, false, value);
+  }
+});
+
+test('rejects Thai digits', () => {
+  for (const value of ['๓๐๐', '1๐๐', '๑,๐๐๐']) assert.equal(parseBudget(value).valid, false, value);
 });
 
 test('rejects zero, negatives, excess decimals, and non-numeric input', () => {
