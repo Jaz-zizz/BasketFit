@@ -89,6 +89,27 @@ CREATE TABLE IF NOT EXISTS price_reports (
     UNIQUE (ingredient_name, product_url, price_satang, reported_date)
 );
 
+-- One row per random id and day on which it built a shopping list. No menu, budget, or personal data.
+CREATE TABLE IF NOT EXISTS list_days (
+    visitor_id TEXT NOT NULL CHECK (length(visitor_id) = 36),
+    list_date TEXT NOT NULL,
+    PRIMARY KEY (visitor_id, list_date)
+) WITHOUT ROWID;
+
+-- A repeat visitor built lists on two different days at most 7 days apart.
+DROP VIEW IF EXISTS repeat_use;
+CREATE VIEW repeat_use AS
+SELECT count(*) AS visitors, coalesce(sum(is_repeat), 0) AS repeat_visitors
+FROM (
+    SELECT max(EXISTS (
+        SELECT 1 FROM list_days later
+        WHERE later.visitor_id = d.visitor_id
+          AND later.list_date > d.list_date
+          AND later.list_date <= date(d.list_date, '+7 days')
+    )) AS is_repeat
+    FROM list_days d GROUP BY d.visitor_id
+);
+
 CREATE INDEX variants_menu_id_idx ON variants(menu_id);
 CREATE INDEX recipe_items_ingredient_name_idx ON recipe_items(ingredient_name);
 CREATE INDEX products_ingredient_store_date_idx
