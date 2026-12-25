@@ -19,7 +19,7 @@ API ใช้ Cloudflare Workers กับ D1 ตาม Sprint Plan v4 ไม่
 ก่อนรันต้องได้ OK จากทีม และข้อมูลต้องผ่าน QA กับ PO แล้ว รันใน `api/`:
 
 1. `npx wrangler@4.176.2 login` ด้วยบัญชี Cloudflare ของโปรเจกต์ (แผนฟรี ไม่ผูกบัตร)
-2. `npx wrangler@4.176.2 d1 list` แล้วใส่ ID ของ `basketfit-dev` ใน `wrangler.dev.jsonc` ถ้ายังไม่มีฐานนี้ ให้สร้างด้วย `npx wrangler@4.176.2 d1 create basketfit-dev`
+2. `npx wrangler@4.176.2 d1 list` ต้องเห็น `basketfit-dev` และ ID ตรงกับใน `wrangler.dev.jsonc` ถ้าไม่เห็น แปลว่าล็อกอินผิดบัญชี
 3. `npm run db:dev` ล้างเมนู สูตร และราคาในฐาน dev แล้วใส่ใหม่จาก CSV รายการแจ้งราคาและสถิติใช้ซ้ำยังอยู่
 4. `npm run deploy:dev` แล้วเปิดลิงก์ `workers.dev` ที่ได้บนมือถือ
 
