@@ -14,6 +14,17 @@
       <a class="brand" href="./index.html" aria-label="BasketFit หน้าแรก">BasketFit</a>
     </header>
 
+    <section id="trip-view" class="card trip" aria-labelledby="trip-title" hidden>
+      <h1 id="trip-title" tabindex="-1">ไปซื้อของ</h1>
+      <div class="trip-summary">
+        <strong id="trip-note" class="verdict" role="status"></strong>
+        <div id="trip-total"></div>
+      </div>
+      <div id="trip-items"></div>
+      <button id="trip-edit" type="button" class="secondary">แก้ลิสต์</button>
+    </section>
+
+    <div id="plan-view">
     <h1>อยากกินอะไร งบเท่าไหร่</h1>
     <p class="privacy">ไม่ต้องสมัคร ไม่เก็บชื่อ อีเมล หรือเบอร์โทร<br>เก็บสถิติด้วยรหัสสุ่มเท่านั้น</p>
 
@@ -83,13 +94,18 @@
         <div id="list-total" class="list-total" role="status"></div>
         <div id="store-plans"></div>
         <div id="list-items"></div>
+        <div id="trip-start">
+          <button id="use-list" type="button" class="primary">ใช้ลิสต์นี้</button>
+          <p class="price-note">เปิดดูตอนเดินซื้อ แตะของที่หยิบแล้วได้ ไม่ใช่การสั่งซื้อ</p>
+        </div>
       </div>
     </section>
 
     <footer class="saved-data">
-      <p class="price-note">จำเมนู งบ และของที่ติ๊กไว้ในเครื่องนี้เท่านั้น</p>
+      <p class="price-note">จำเมนู งบ ของที่ติ๊กไว้ และลิสต์ที่ใช้ซื้อของในเครื่องนี้เท่านั้น</p>
       <button id="clear-data" type="button">ล้างข้อมูล</button>
     </footer>
+    </div>
   </main>
 </body>
 </html>
