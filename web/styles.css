@@ -358,6 +358,57 @@ button {
   margin-top: 8px;
 }
 
+.compare {
+  grid-column: 1 / -1;
+  width: fit-content;
+  margin-top: 4px;
+  color: #176b45;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.store-options {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #f6f7f2;
+}
+
+.store-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.store-option:has(input:disabled) {
+  color: #52615a;
+  cursor: default;
+}
+
+.store-option input {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 1px 0 0;
+  accent-color: #176b45;
+}
+
+.store-option .detail {
+  display: block;
+}
+
+.store-price {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
 .item-actions {
   grid-column: 1 / -1;
   display: flex;

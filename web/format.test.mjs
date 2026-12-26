@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned, modeNote, isStalePrice, todayInThailand, randomNote } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned, storeChoices, modeNote, isStalePrice, todayInThailand, randomNote } from './format.mjs';
 
 const menus = [
   { name: 'ลาบหมู', cuisine: 'thai', aliases: [], priceComplete: false },
@@ -103,4 +103,21 @@ test('the random note names the menu or says how much budget is needed', () => {
   assert.equal(randomNote({ menu, matchCount: 1, minimumBudgetSatang: 15600 }), 'ได้ ราดหน้าหมู (งบนี้มีเมนูเดียว)');
   assert.equal(randomNote({ menu: null, matchCount: 0, minimumBudgetSatang: 15600 }), 'งบนี้ยังไม่พอสำหรับเมนูไหน เพิ่มงบเป็นอย่างน้อย 156 บาท');
   assert.equal(randomNote({ menu: null, matchCount: 0, minimumBudgetSatang: null }), 'ยังไม่มีเมนูที่ราคาครบ');
+});
+
+test('TC-45: store choices show the extra cost, the current item, and stores without a price', () => {
+  const option = (store, costSatang) => ({ store, costSatang });
+  const item = { store: "Lotus's", costSatang: 6700, storeOptions: [option("Lotus's", 6700), option('Tops', 6900)] };
+  assert.deepEqual(storeChoices(item).map(({ store, selected, note }) => [store, selected, note]), [
+    ["Lotus's", true, 'ถูกสุด'], ['Big C', false, 'ไม่มีข้อมูลราคา'], ['Tops', false, '+2 บาท'],
+  ]);
+  // An upgraded item shows what it really costs, not the cheapest product at that store.
+  assert.deepEqual(storeChoices({ ...item, costSatang: 8000 }).map(({ note }) => note), ['+13 บาท', 'ไม่มีข้อมูลราคา', '+2 บาท']);
+});
+
+test('the mode note says how many stores the shopper picked', () => {
+  const items = [{ storePicked: true, upgraded: false }, { storePicked: false, upgraded: false }];
+  assert.equal(modeNote('cheapest', items, false), 'คุณเลือกร้านเอง 1 อย่าง ที่เหลือแอปเลือกร้านที่ถูกที่สุด');
+  assert.equal(modeNote('best', items, true), 'คุณเลือกร้านเอง 1 อย่าง ที่เหลือแอปเลือกของที่ดีที่สุดในงบ');
+  assert.equal(modeNote('cheapest', items.slice(0, 1), false), 'คุณเลือกร้านเอง 1 อย่าง');
 });

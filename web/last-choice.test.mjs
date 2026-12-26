@@ -8,13 +8,13 @@ class FakeStorage {
   setItem(key, value) { this[key] = String(value); }
   removeItem(key) { delete this[key]; }
 }
-const EMPTY = { menuId: null, variantId: null, rawBudget: null, owned: [] };
+const EMPTY = { menuId: null, variantId: null, rawBudget: null, owned: [], stores: [] };
 
 test('TC-36: remembers the last choice and clears only BasketFit data', () => {
   const storage = new FakeStorage();
   assert.deepEqual(loadChoice(storage), EMPTY);
-  saveChoice(storage, { menuId: 'T01', variantId: 'T01-H', rawBudget: '120.50', owned: new Set(['ไข่ไก่']) });
-  assert.deepEqual(loadChoice(storage), { menuId: 'T01', variantId: 'T01-H', rawBudget: '120.50', owned: ['ไข่ไก่'] });
+  saveChoice(storage, { menuId: 'T01', variantId: 'T01-H', rawBudget: '120.50', owned: new Set(['ไข่ไก่']), stores: new Map([['หมูสับ', 'Tops']]) });
+  assert.deepEqual(loadChoice(storage), { menuId: 'T01', variantId: 'T01-H', rawBudget: '120.50', owned: ['ไข่ไก่'], stores: [['หมูสับ', 'Tops']] });
   storage.setItem('basketfit:visitor-id', 'x');
   storage.setItem('other-app', 'keep');
   clearSavedData(storage);
@@ -24,7 +24,7 @@ test('TC-36: remembers the last choice and clears only BasketFit data', () => {
 
 test('damaged saved data is ignored', () => {
   const storage = new FakeStorage();
-  for (const value of ['{', 'null', '5', '[]', '{"menuId":5,"rawBudget":"0","owned":"x"}', '{"rawBudget":120,"owned":[1,""]}']) {
+  for (const value of ['{', 'null', '5', '[]', '{"menuId":5,"rawBudget":"0","owned":"x"}', '{"stores":["x",[1,"Tops"],["a"]]}', '{"rawBudget":120,"owned":[1,""]}']) {
     storage.setItem('basketfit:last-choice', value);
     assert.deepEqual(loadChoice(storage), EMPTY, value);
   }

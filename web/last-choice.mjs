@@ -1,4 +1,4 @@
-// Remembers the last menu, budget, and ticked items (#19) on this device only. Nothing here is sent.
+// Remembers the last menu, budget, ticked items, and picked stores (#19) on this device only. Nothing here is sent.
 import { parseBudget } from './budget.mjs';
 
 const PREFIX = 'basketfit:';
@@ -6,8 +6,8 @@ const CHOICE_KEY = `${PREFIX}last-choice`;
 
 const text = (value) => (typeof value === 'string' && value !== '' ? value : null);
 
-export function saveChoice(storage, { menuId, variantId, rawBudget, owned }) {
-  storage.setItem(CHOICE_KEY, JSON.stringify({ menuId, variantId, rawBudget, owned: [...owned] }));
+export function saveChoice(storage, { menuId, variantId, rawBudget, owned, stores }) {
+  storage.setItem(CHOICE_KEY, JSON.stringify({ menuId, variantId, rawBudget, owned: [...owned], stores: [...stores] }));
 }
 
 // Anything damaged or from an older version is dropped instead of breaking the page.
@@ -23,6 +23,8 @@ export function loadChoice(storage) {
     variantId: text(saved?.variantId),
     rawBudget: parseBudget(saved?.rawBudget).valid ? saved.rawBudget : null,
     owned: Array.isArray(saved?.owned) ? saved.owned.filter((name) => text(name) !== null) : [],
+    stores: Array.isArray(saved?.stores)
+      ? saved.stores.filter((pick) => Array.isArray(pick) && pick.length === 2 && pick.every((part) => text(part) !== null)) : [],
   };
 }
 

@@ -65,6 +65,11 @@ test('returns the list with pack, store, date, and link for every priced item', 
     ingredientName: 'Pork', neededQuantity: 250, unit: 'ก.', packs: 1, costSatang: 6000, leftoverQuantity: 250,
     productName: 'Pork Tops', brand: 'Brand', store: 'Tops', packQuantity: 500, packPriceSatang: 6000,
     collectedDate: '2026-12-16', productUrl: 'https://www.tops.co.th/500', qualityTier: null, upgraded: false,
+    storePicked: false,
+    storeOptions: [
+      { store: "Lotus's", costSatang: 7000, packs: 2, productName: "Pork Lotus's", brand: 'Brand', packQuantity: 200, collectedDate: '2026-12-16' },
+      { store: 'Tops', costSatang: 6000, packs: 1, productName: 'Pork Tops', brand: 'Brand', packQuantity: 500, collectedDate: '2026-12-16' },
+    ],
   }]);
   assert.deepEqual(body.pantryItems, [{ ingredientName: 'Salt', neededQuantity: 5, unit: 'ก.' }]);
 });
@@ -91,6 +96,25 @@ test('owned items stay in the list but leave the total; invalid names are reject
   assert.equal((await call({ menu_id: 'T01', budget: '100', owned: '' })).body.error.code, 'INVALID_OWNED');
   assert.equal((await call({ menu_id: 'T01', budget: '100', owned: 'x'.repeat(101) })).status, 400);
   assert.equal((await call([['menu_id', 'T01'], ['budget', '100'], ...Array.from({ length: 21 }, (_, i) => ['owned', `x${i}`])])).status, 400);
+});
+
+test('TC-45, TC-46: a picked store is used at the price shown, in both modes, and never upgraded', async () => {
+  const pick = async (query) => {
+    const { body } = await call({ menu_id: 'T06', ...query });
+    return [body.items[0].store, body.totalSatang, body.items[0].storePicked, body.items[0].upgraded];
+  };
+  for (const mode of ['cheapest', 'best']) {
+    assert.deepEqual(await pick({ budget: '100', mode, store: 'Rice:Tops' }), ['Tops', 5000, true, false]);
+    assert.deepEqual(await pick({ budget: '100', mode, store: "Rice:Lotus's" }), ["Lotus's", 2000, true, false]);
+    // Over budget is reported, not silently replaced by another store.
+    assert.deepEqual(await pick({ budget: '30', mode, store: 'Rice:Tops' }), ['Tops', 5000, true, false]);
+  }
+  // No price at Big C, or an ingredient that is not in this menu: the app chooses as usual.
+  assert.deepEqual(await pick({ budget: '100', store: 'Rice:Big C' }), ["Lotus's", 2000, false, false]);
+  assert.deepEqual(await pick({ budget: '100', store: 'Other:Tops' }), ["Lotus's", 2000, false, false]);
+  for (const store of ['', 'Rice', ':Tops', 'Rice:', 'Rice:Makro', `${'x'.repeat(101)}:Tops`]) {
+    assert.equal((await call({ menu_id: 'T06', budget: '100', store })).body.error.code, 'INVALID_STORE', store);
+  }
 });
 
 test('TC-42, TC-44: cheapest is the default and ignores spare budget; best upgrades only within it', async () => {

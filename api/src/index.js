@@ -1,9 +1,9 @@
-import { buildShoppingList } from './shopping-list.js';
+import { buildShoppingList, STORE_ORDER } from './shopping-list.js';
 
 const ID_PATTERN = /^[A-Za-z0-9-]{1,20}$/;
 // A menu has at most 10 main ingredients; the longest name is far below 100 characters.
-const MAX_OWNED = 20;
-const MAX_OWNED_LENGTH = 100;
+const MAX_LISTED_ITEMS = 20;
+const MAX_INGREDIENT_LENGTH = 100;
 const MAX_BODY_LENGTH = 2000;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 // cheapest: always the lowest total. best: better products while the total stays within the budget.
@@ -72,7 +72,33 @@ async function getMenus(db) {
   });
 }
 
-function toResponseItem({ product, ...item }) {
+// Every price shown needs its store and collection date, so each option carries them.
+function toStoreOption({ product, packs, costSatang }) {
+  return {
+    store: product.store,
+    costSatang,
+    packs,
+    productName: product.product_name,
+    brand: product.brand,
+    packQuantity: product.pack_quantity,
+    collectedDate: product.collected_date,
+  };
+}
+
+// Each value is "<ingredient>:<store>". Returns null when any value is unusable.
+function parseStorePicks(values) {
+  const picks = new Map();
+  for (const value of values) {
+    const split = value.lastIndexOf(':');
+    const name = value.slice(0, split);
+    const store = value.slice(split + 1);
+    if (split < 1 || name.length > MAX_INGREDIENT_LENGTH || !STORE_ORDER.includes(store)) return null;
+    picks.set(name, store);
+  }
+  return picks.size > MAX_LISTED_ITEMS ? null : picks;
+}
+
+function toResponseItem({ product, storeOptions, ...item }) {
   return {
     ...item,
     productName: product.product_name,
@@ -83,6 +109,7 @@ function toResponseItem({ product, ...item }) {
     collectedDate: product.collected_date,
     productUrl: product.product_url,
     qualityTier: product.quality_tier,
+    storeOptions: storeOptions.map(toStoreOption),
   };
 }
 
@@ -101,9 +128,12 @@ async function getShoppingList(url, db) {
   const budgetSatang = parseBudgetSatang(url.searchParams.get('budget'));
   if (budgetSatang === null) return invalidBudget();
   const owned = new Set(url.searchParams.getAll('owned'));
-  if (owned.size > MAX_OWNED || [...owned].some((name) => name === '' || name.length > MAX_OWNED_LENGTH)) {
+  if (owned.size > MAX_LISTED_ITEMS || [...owned].some((name) => name === '' || name.length > MAX_INGREDIENT_LENGTH)) {
     return errorResponse(400, 'INVALID_OWNED', 'รายการของที่มีแล้วไม่ถูกต้อง');
   }
+
+  const stores = parseStorePicks(url.searchParams.getAll('store'));
+  if (stores === null) return errorResponse(400, 'INVALID_STORE', 'ร้านที่เลือกไม่ถูกต้อง');
 
   const mode = url.searchParams.get('mode') ?? 'cheapest';
   if (!MODES.includes(mode)) return errorResponse(400, 'INVALID_MODE', 'รูปแบบการเลือกของไม่ถูกต้อง');
@@ -113,7 +143,7 @@ async function getShoppingList(url, db) {
 
   const options = variants.map((variant) => ({
     variant,
-    list: buildShoppingList(recipeItems.filter((item) => item.variant_id === variant.variant_id), products, { owned }),
+    list: buildShoppingList(recipeItems.filter((item) => item.variant_id === variant.variant_id), products, { owned, stores }),
   }));
   const selected = variantId === null
     ? cheapestOption(options)
@@ -125,7 +155,7 @@ async function getShoppingList(url, db) {
 
   // The variant is chosen by its cheapest total in both modes; best then only improves the items in it.
   const list = mode === 'cheapest' ? selected.list : buildShoppingList(
-    recipeItems.filter((item) => item.variant_id === selected.variant.variant_id), products, { budgetSatang, owned },
+    recipeItems.filter((item) => item.variant_id === selected.variant.variant_id), products, { budgetSatang, owned, stores },
   );
   return json({
     menu: { menuId: menu.menu_id, name: menu.name },
