@@ -265,6 +265,15 @@ function validateProduct(product, ingredientsByName, eligibleByIngredient, eligi
     }
   }
 
+  const inStock = product.in_stock.trim();
+  if (inStock === '0') {
+    addProductIssue(incomplete, product, 'Out of stock; product is not eligible');
+    eligible = false;
+  } else if (inStock !== '' && inStock !== '1') {
+    addProductIssue(errors, product, 'in_stock must be blank, 0, or 1');
+    eligible = false;
+  }
+
   const collectedDate = product.collected_date.trim();
   if (collectedDate === '') {
     addProductIssue(incomplete, product, 'Collection date is missing');
