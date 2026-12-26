@@ -1,5 +1,5 @@
 // Fixed order used only to break exact ties, so the same input always gives the same list.
-const STORE_ORDER = ["Lotus's", 'Big C', 'Tops'];
+export const STORE_ORDER = ["Lotus's", 'Big C', 'Tops'];
 // Quantities are compared as whole thousandths so sums such as 0.1 + 0.2 do not add an extra pack.
 const QUANTITY_SCALE = 1000;
 
@@ -86,11 +86,13 @@ function chooseWithinBudget(candidatesPerItem, budgetSatang) {
  * recipeItems and products use the column names in schema.sql. Pass only current prices:
  * the cheapest product is chosen by what the shopper pays, packs × pack price.
  * With budgetSatang, items move to a better quality_tier while the total stays within the budget.
+ * stores maps an ingredient to the store the shopper picked: that store's cheapest product is used, never an upgrade.
+ * A pick is ignored when the store has no price. storeOptions holds the cheapest option at each store that has one.
  * Items named in owned stay in the list at their cheapest price but do not count towards the total.
  * Basic seasonings are returned in pantryItems and never priced.
  * totalSatang is null when any ingredient has no price, so a partial total cannot be shown.
  */
-export function buildShoppingList(recipeItems, products, { budgetSatang = null, owned = new Set() } = {}) {
+export function buildShoppingList(recipeItems, products, { budgetSatang = null, owned = new Set(), stores = new Map() } = {}) {
   if (recipeItems.length === 0) throw new RangeError('recipeItems must not be empty');
 
   const priced = [];
@@ -110,7 +112,9 @@ export function buildShoppingList(recipeItems, products, { budgetSatang = null, 
       missingIngredients.push(ingredientName);
       continue;
     }
-    priced.push({ base, options });
+    const storeOptions = STORE_ORDER.flatMap((store) => options.find(({ product }) => product.store === store) ?? []);
+    const picked = storeOptions.find(({ product }) => product.store === stores.get(ingredientName));
+    priced.push({ base, options: picked ? [picked] : options, storeOptions, storePicked: picked !== undefined });
   }
 
   const complete = missingIngredients.length === 0;
@@ -129,6 +133,8 @@ export function buildShoppingList(recipeItems, products, { budgetSatang = null, 
       costSatang: pick.costSatang,
       leftoverQuantity: pick.leftover / QUANTITY_SCALE,
       upgraded: pick !== cheapest,
+      storePicked: item.storePicked,
+      storeOptions: item.storeOptions,
     };
   });
   return {

@@ -59,6 +59,18 @@ export function groupByStore(items) {
     .filter((group) => group.items.length > 0);
 }
 
+// One row per store (#24). The current row shows what is in the list now; the others show what picking them would cost.
+export function storeChoices(item) {
+  const cheapest = Math.min(...item.storeOptions.map(({ costSatang }) => costSatang));
+  return STORES.map(({ store }) => {
+    const selected = store === item.store;
+    const option = selected ? item : item.storeOptions.find((candidate) => candidate.store === store);
+    if (!option) return { store, selected, option: null, note: 'ไม่มีข้อมูลราคา' };
+    const extra = option.costSatang - cheapest;
+    return { store, selected, option, note: extra === 0 ? 'ถูกสุด' : `+${formatBaht(extra)}` };
+  });
+}
+
 export function filterMenus(menus, { query = '', cuisine = 'all' } = {}) {
   const needle = query.trim().toLowerCase();
   return menus
@@ -69,6 +81,11 @@ export function filterMenus(menus, { query = '', cuisine = 'all' } = {}) {
 
 // Says what the chosen mode did, so an unchanged list after switching is not a surprise.
 export function modeNote(mode, toBuy, overBudget) {
+  const picked = toBuy.filter((item) => item.storePicked).length;
+  if (picked > 0) {
+    const rest = picked === toBuy.length ? '' : ` ที่เหลือแอปเลือก${mode === 'cheapest' ? 'ร้านที่ถูกที่สุด' : 'ของที่ดีที่สุดในงบ'}`;
+    return `คุณเลือกร้านเอง ${picked} อย่าง${rest}`;
+  }
   if (mode === 'cheapest') return 'เลือกชุดที่จ่ายน้อยที่สุด';
   if (overBudget) return 'งบยังไม่พอชุดที่ถูกที่สุด จึงยังอัปเกรดไม่ได้';
   const upgraded = toBuy.filter((item) => item.upgraded).length;

@@ -1,5 +1,5 @@
 import { withoutCommas } from './budget.mjs';
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, randomNote, splitOwned, todayInThailand } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, randomNote, splitOwned, storeChoices, todayInThailand } from './format.mjs';
 import { clearSavedData, loadChoice, saveChoice } from './last-choice.mjs';
 import { markRecorded, visitorToRecord } from './visitor.mjs';
 // Imported here so the budget field is ready before a saved budget is put back.
@@ -14,7 +14,7 @@ const REPORT_TEXT = {
 const CUISINES = [['thai', 'อาหารไทย'], ['international', 'อาหารต่างชาติ']];
 
 const $ = (id) => document.getElementById(id);
-const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, variantId: null, mode: 'cheapest', owned: new Set(), reports: new Map() };
+const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, variantId: null, mode: 'cheapest', owned: new Set(), stores: new Map(), comparing: new Set(), reports: new Map() };
 let listRequest = null;
 let listTimer = null;
 let randomRequest = null;
@@ -89,7 +89,7 @@ function rememberChoice() {
   if (!choiceRestored) return;
   try {
     saveChoice(localStorage, {
-      menuId: state.menu?.menuId ?? null, variantId: state.variantId, rawBudget: state.rawBudget, owned: state.owned,
+      menuId: state.menu?.menuId ?? null, variantId: state.variantId, rawBudget: state.rawBudget, owned: state.owned, stores: state.stores,
     });
   } catch {
     // Not remembered this time.
@@ -115,6 +115,7 @@ function restoreChoice() {
     showMenu(menu);
     state.variantId = saved.variantId;
     state.owned = new Set(saved.owned);
+    state.stores = new Map(saved.stores);
     listIsRestored = true;
   }
   choiceRestored = true;
@@ -172,6 +173,8 @@ function selectMenu(menu) {
 function showMenu(menu) {
   if (menu.menuId !== state.list?.menu.menuId) {
     state.owned.clear();
+    state.stores.clear();
+    state.comparing.clear();
     state.variantId = null;
   }
   state.menu = menu;
@@ -211,6 +214,52 @@ function ownedCheckbox(item, checked) {
   ]);
 }
 
+function pickStore(ingredientName, store) {
+  if (store) state.stores.set(ingredientName, store);
+  else state.stores.delete(ingredientName);
+  updateList({ delay: 0 });
+}
+
+function storeRow(item, { store, selected, option, note }) {
+  const input = element('input', { type: 'radio', name: `store-${item.ingredientName}`, value: store });
+  input.checked = selected;
+  input.disabled = option === null;
+  input.addEventListener('change', () => pickStore(item.ingredientName, store));
+  const text = [element('span', { text: option ? `${store} ${formatBaht(option.costSatang)} · ${note}` : `${store} · ${note}`, className: 'store-price' })];
+  if (option) {
+    const stale = isStalePrice(option.collectedDate, todayInThailand()) ? ` · ${STALE_PRICE_TEXT}` : '';
+    text.push(element('span', {
+      text: `${formatProduct({ ...option, ingredientName: item.ingredientName })} · ${option.packs} แพ็ก · ราคา ณ วันที่ ${formatDate(option.collectedDate)}${stale}`,
+      className: 'detail',
+    }));
+  }
+  return element('label', { className: 'store-option' }, [input, element('span', {}, text)]);
+}
+
+// Lets the shopper buy an item at another store, for example to visit fewer stores (#24).
+function compareStores(item) {
+  if (item.storeOptions.length < 2) return [element('span', { text: `มีราคาแค่ที่ ${item.store}`, className: 'detail' })];
+  const name = item.ingredientName;
+  const panel = element('div', { className: 'store-options', role: 'radiogroup', 'aria-label': `เลือกร้านที่จะซื้อ${name}` }, storeChoices(item).map((row) => storeRow(item, row)));
+  if (item.storePicked) {
+    const reset = element('button', { type: 'button', text: 'ให้แอปเลือกให้', className: 'secondary' });
+    reset.addEventListener('click', () => pickStore(name, null));
+    panel.append(reset);
+  }
+  const toggle = element('button', { type: 'button', className: 'compare', 'aria-label': `ดูราคา${name}ร้านอื่น` });
+  const show = (open) => {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'ซ่อนราคาร้านอื่น' : 'ดูราคาร้านอื่น';
+  };
+  show(state.comparing.has(name));
+  toggle.addEventListener('click', () => {
+    if (!state.comparing.delete(name)) state.comparing.add(name);
+    show(state.comparing.has(name));
+  });
+  return [toggle, panel];
+}
+
 function showReportStatus(button) {
   const status = state.reports.get(button.dataset.report) ?? 'none';
   button.textContent = REPORT_TEXT[status];
@@ -244,7 +293,7 @@ async function sendReport(body) {
 }
 
 function shoppingItem(item) {
-  return element('li', {}, [
+  return element('li', { 'data-ingredient': item.ingredientName }, [
     element('strong', { text: `${item.ingredientName} (ใช้ ${formatQuantity(item.neededQuantity, item.unit)})` }),
     element('span', { text: formatBaht(item.costSatang), className: 'price' }),
     element('span', { text: formatProduct(item), className: 'detail' }),
@@ -258,6 +307,7 @@ function shoppingItem(item) {
       ` · ราคา ณ วันที่ ${formatDate(item.collectedDate)}`,
     ]),
     ...(isStalePrice(item.collectedDate, todayInThailand()) ? [element('span', { text: STALE_PRICE_TEXT, className: 'stale' })] : []),
+    ...compareStores(item),
     element('div', { className: 'item-actions' }, [ownedCheckbox(item, false), reportButton(item)]),
   ]);
 }
@@ -326,8 +376,15 @@ function renderList(list) {
   }
   // The rows are rebuilt, so keep keyboard focus near where it was.
   const focused = [...document.querySelectorAll('.owned-check input')].indexOf(document.activeElement);
+  const comparing = document.activeElement?.closest?.('.store-options, .compare') && document.activeElement.closest('li').dataset.ingredient;
   $('list-items').replaceChildren(...nodes);
   if (focused >= 0) document.querySelectorAll('.owned-check input')[focused]?.focus({ preventScroll: true });
+  if (comparing) {
+    // The item may have moved to another store's group, so follow it there.
+    const row = [...document.querySelectorAll('.shopping-items li')].find((node) => node.dataset.ingredient === comparing);
+    row?.querySelector('.store-options input:checked')?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: 'nearest' });
+  }
   $('list-result').hidden = false;
   $('list-status').textContent = toBuy.length === 0 ? 'ไม่ต้องซื้ออะไรเพิ่ม'
     : `ต้องซื้อ ${toBuy.length} อย่าง จาก ${groups.length} ร้าน สำหรับ 1 จาน`;
@@ -373,10 +430,11 @@ async function loadList() {
   $('list-status').textContent = 'กำลังคำนวณ…';
   try {
     const query = new URLSearchParams({ menu_id: state.menu.menuId, budget: withoutCommas(state.rawBudget), mode: state.mode });
-    if (state.owned.size > 0) {
-      // Keep the variant the shopper ticked items in.
+    if (state.owned.size > 0 || state.stores.size > 0) {
+      // Keep the variant the shopper ticked items or picked stores in.
       if (state.variantId) query.set('variant_id', state.variantId);
       for (const name of state.owned) query.append('owned', name);
+      for (const [name, store] of state.stores) query.append('store', `${name}:${store}`);
     }
     const list = await getJson(`/api/shopping-list?${query}`, request.signal);
     if (request.signal.aborted) return;
@@ -388,9 +446,10 @@ async function loadList() {
     if (!listIsRestored) recordListDay();
   } catch (error) {
     if (request.signal.aborted) return;
-    if (listIsRestored && state.owned.size > 0 && error.retryable === false) {
+    if (listIsRestored && state.owned.size + state.stores.size > 0 && error.retryable === false) {
       // The saved variant may be gone after a data update; start this menu fresh.
       state.owned.clear();
+      state.stores.clear();
       state.variantId = null;
       updateList({ delay: 0 });
       listIsRestored = true;
