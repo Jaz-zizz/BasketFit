@@ -161,6 +161,24 @@ test('reports unresolved names and rows without a usable fixed pack', () => {
   }
 });
 
+test('leaves out-of-stock products out and rejects unknown stock values', () => {
+  const eligible = (in_stock) => {
+    const files = makeDataset();
+    addProduct(files, { product_name: 'Stock check', in_stock });
+    const result = validateData(files);
+    return { used: result.data.products.some(({ product_name }) => product_name === 'Stock check'), result };
+  };
+  assert.equal(eligible('').used, true);
+  assert.equal(eligible('1').used, true);
+  const out = eligible('0');
+  assert.equal(out.used, false);
+  assert.equal(out.result.errors.length, 0);
+  assert.ok(out.result.incomplete.some(({ message }) => /Out of stock/.test(message)));
+  const unknown = eligible('no');
+  assert.equal(unknown.used, false);
+  assert.ok(unknown.result.errors.some(({ message }) => /in_stock must be/.test(message)));
+});
+
 test('does not accept scientific notation or grouped digits as a pack quantity', () => {
   const files = makeDataset();
   addProduct(files, { pack_qty: '1e+06' });
