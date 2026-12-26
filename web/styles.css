@@ -459,6 +459,79 @@ button {
   accent-color: #176b45;
 }
 
+.primary {
+  border-color: #176b45;
+  background: #176b45;
+  color: #fff;
+  font-weight: 700;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+#trip-start {
+  margin-top: 24px;
+}
+
+#use-list,
+#trip-edit {
+  width: 100%;
+  min-height: 52px;
+}
+
+#trip-edit {
+  margin-top: 24px;
+}
+
+#trip-title {
+  font-size: 1.4rem;
+  outline: none;
+}
+
+.trip-summary {
+  padding: 16px;
+  border: 1px solid #b7e2c9;
+  border-radius: 12px;
+  background: #eef7f0;
+}
+
+.trip-summary .stale {
+  margin-top: 8px;
+}
+
+.trip .shopping-items li {
+  display: block;
+  padding: 0;
+}
+
+.trip-item {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 4px 12px;
+  padding: 14px 0;
+  cursor: pointer;
+}
+
+.trip-item input {
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  margin: 0;
+  accent-color: #176b45;
+}
+
+.trip-item .detail {
+  display: block;
+}
+
+.trip-item:has(input:checked) strong,
+.trip-item:has(input:checked) .price {
+  color: #52615a;
+  text-decoration: line-through;
+}
+
 .leftovers {
   margin: 8px 0 0;
   padding-left: 20px;

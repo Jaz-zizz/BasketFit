@@ -1,6 +1,7 @@
 import { withoutCommas } from './budget.mjs';
 import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, planNote, randomNote, splitOwned, storeChoices, storePlans, todayInThailand } from './format.mjs';
 import { clearSavedData, loadChoice, saveChoice } from './last-choice.mjs';
+import { createTrip, loadTrip, saveTrip, setPicked, tripNote } from './trip.mjs';
 import { markRecorded, visitorToRecord } from './visitor.mjs';
 // Imported here so the budget field is ready before a saved budget is put back.
 import './budget-page.mjs';
@@ -14,7 +15,7 @@ const REPORT_TEXT = {
 const CUISINES = [['thai', 'อาหารไทย'], ['international', 'อาหารต่างชาติ']];
 
 const $ = (id) => document.getElementById(id);
-const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, variantId: null, mode: 'cheapest', owned: new Set(), stores: new Map(), comparing: new Set(), plansOpen: false, reports: new Map() };
+const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, variantId: null, mode: 'cheapest', owned: new Set(), stores: new Map(), comparing: new Set(), plansOpen: false, reports: new Map(), trip: null };
 let listRequest = null;
 let listTimer = null;
 let randomRequest = null;
@@ -359,13 +360,13 @@ function shoppingItem(item) {
   ]);
 }
 
-function storeGroup({ store, url, items, subtotalSatang }) {
+function storeGroup({ store, url, items, subtotalSatang }, renderItem) {
   return element('section', { className: 'store-group' }, [
     element('h3', {}, [
       externalLink(store, url),
       element('span', { text: `${items.length} อย่าง รวม ${formatBaht(subtotalSatang)}` }),
     ]),
-    element('ul', { className: 'shopping-items' }, items.map(shoppingItem)),
+    element('ul', { className: 'shopping-items' }, items.map(renderItem)),
   ]);
 }
 
@@ -396,7 +397,7 @@ function renderList(list) {
   $('mode-note').textContent = activePlan ? planNote(activePlan) : modeNote(list.mode, toBuy, totalSatang > list.budgetSatang);
   renderPlans(list, toBuy, plans, activePlan);
   const groups = groupByStore(toBuy);
-  const nodes = groups.map(storeGroup);
+  const nodes = groups.map((group) => storeGroup(group, shoppingItem));
   if (list.variants.length > 1) nodes.unshift(element('p', { text: `วิธีทำ: ${variant.name}`, className: 'status' }));
   const leftovers = notableLeftovers(toBuy);
   if (leftovers.length > 0) {
@@ -435,6 +436,8 @@ function renderList(list) {
     row?.querySelector('.store-options input:checked')?.focus({ preventScroll: true });
     row?.scrollIntoView({ block: 'nearest' });
   }
+  $('trip-start').hidden = toBuy.length === 0;
+  $('use-list').disabled = false;
   $('list-result').hidden = false;
   $('list-status').textContent = toBuy.length === 0 ? 'ไม่ต้องซื้ออะไรเพิ่ม'
     : `ต้องซื้อ ${toBuy.length} อย่าง จาก ${groups.length} ร้าน สำหรับ 1 จาน`;
@@ -445,6 +448,8 @@ function updateList({ delay = RECALCULATE_DELAY_MS } = {}) {
   listRequest?.abort();
   listIsRestored = false;
   rememberChoice();
+  // The list on screen is about to be replaced, so it cannot be used until the new one is here.
+  $('use-list').disabled = true;
   $('list-retry').hidden = true;
   if (!state.menu || !state.rawBudget) {
     $('list-result').hidden = true;
@@ -513,6 +518,91 @@ async function loadList() {
   }
 }
 
+function setTrip(trip) {
+  state.trip = trip;
+  try {
+    saveTrip(localStorage, trip);
+  } catch {
+    // Works until the page is closed.
+  }
+}
+
+function tripItem(item) {
+  const input = element('input', { type: 'checkbox' });
+  input.checked = state.trip.picked.includes(item.ingredientName);
+  input.addEventListener('change', () => {
+    setTrip(setPicked(state.trip, item.ingredientName, input.checked));
+    $('trip-note').textContent = tripNote(state.trip);
+  });
+  return element('li', {}, [element('label', { className: 'trip-item' }, [
+    input,
+    element('span', {}, [
+      element('strong', { text: item.ingredientName }),
+      element('span', { text: `${item.packs} แพ็ก · ${item.product}`, className: 'detail' }),
+      element('span', { text: `ราคา ณ วันที่ ${formatDate(item.collectedDate)}`, className: 'detail' }),
+      ...(isStalePrice(item.collectedDate, todayInThailand()) ? [element('span', { text: STALE_PRICE_TEXT, className: 'stale' })] : []),
+    ]),
+    element('span', { text: formatBaht(item.costSatang), className: 'price' }),
+  ])]);
+}
+
+// Only what is needed in the store: no choices that would change the list (#26).
+function showTrip() {
+  const { menuName, items, budgetSatang } = state.trip;
+  const totalSatang = items.reduce((sum, { costSatang }) => sum + costSatang, 0);
+  const today = todayInThailand();
+  const staleCount = items.filter(({ collectedDate }) => isStalePrice(collectedDate, today)).length;
+  $('trip-title').textContent = `ไปซื้อของ: ${menuName}`;
+  $('trip-note').textContent = tripNote(state.trip);
+  $('trip-total').replaceChildren(
+    element('p', { className: 'total' }, [
+      element('span', { text: `ยอดรวม ${formatBaht(totalSatang)}` }),
+      element('span', { text: compareWithBudget(totalSatang, budgetSatang).message }),
+    ]),
+    element('p', { text: 'ราคาจากเว็บไซต์ร้าน อาจต่างจากราคาหน้าร้าน', className: 'price-note' }),
+    ...(staleCount > 0 ? [element('span', { text: `${STALE_PRICE_TEXT} ${staleCount} อย่าง`, className: 'stale' })] : []),
+  );
+  $('trip-items').replaceChildren(...groupByStore(items).map((group) => storeGroup(group, tripItem)));
+  $('plan-view').hidden = true;
+  $('trip-view').hidden = false;
+}
+
+function startTrip() {
+  const { toBuy } = splitOwned(state.list.items, state.owned);
+  setTrip(createTrip(state.list, toBuy, state.trip));
+  showTrip();
+  window.scrollTo(0, 0);
+  $('trip-title').focus({ preventScroll: true });
+}
+
+function editTrip() {
+  setTrip({ ...state.trip, active: false });
+  $('trip-view').hidden = true;
+  $('plan-view').hidden = false;
+  $('list-title').scrollIntoView();
+  $('use-list').focus({ preventScroll: true });
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  for (const button of document.querySelectorAll('[data-mode]')) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+}
+
+// Opens before the menus load, so the list is readable even when the API cannot be reached.
+function restoreTrip() {
+  try {
+    state.trip = loadTrip(localStorage);
+  } catch {
+    // Start with an empty page.
+  }
+  if (!state.trip?.active) return;
+  // "แก้ลิสต์" must lead back to the list this trip was made from.
+  setMode(state.trip.mode);
+  showTrip();
+}
+
+$('use-list').addEventListener('click', startTrip);
+$('trip-edit').addEventListener('click', editTrip);
 $('menu-search').addEventListener('input', renderMenus);
 $('menu-retry').addEventListener('click', loadMenus);
 $('menu-change').addEventListener('click', changeMenu);
@@ -522,8 +612,7 @@ $('clear-data').addEventListener('click', clearData);
 for (const button of document.querySelectorAll('[data-mode]')) {
   button.addEventListener('click', () => {
     if (state.mode === button.dataset.mode) return;
-    state.mode = button.dataset.mode;
-    for (const other of document.querySelectorAll('[data-mode]')) other.setAttribute('aria-pressed', String(other === button));
+    setMode(button.dataset.mode);
     updateList({ delay: 0 });
   });
 }
@@ -539,4 +628,5 @@ window.addEventListener('basketfit:budgetchange', ({ detail }) => {
   state.rawBudget = detail.rawBudget;
   updateList();
 });
+restoreTrip();
 loadMenus();
