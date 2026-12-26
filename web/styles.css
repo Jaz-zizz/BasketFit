@@ -358,6 +358,14 @@ button {
   margin-top: 8px;
 }
 
+#store-plans {
+  margin-top: 16px;
+}
+
+#store-plans > button {
+  width: 100%;
+}
+
 .compare {
   grid-column: 1 / -1;
   width: fit-content;

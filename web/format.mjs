@@ -71,6 +71,40 @@ export function storeChoices(item) {
   });
 }
 
+// What the list costs when one store is the main stop (#25). Items it does not have go to as few other stores
+// as possible, then to the cheapest of those. Stores that have nothing on the list are left out.
+export function storePlans(toBuy) {
+  const optionAt = (item, store) => item.storeOptions.find((option) => option.store === store);
+  const cheapestIn = (item, stores) => stores.map((store) => optionAt(item, store)).filter(Boolean)
+    .reduce((best, option) => (best && best.costSatang <= option.costSatang ? best : option), null);
+  const names = STORES.map(({ store }) => store);
+  const cheapestTotal = toBuy.reduce((sum, item) => sum + cheapestIn(item, names).costSatang, 0);
+  return names.flatMap((main) => {
+    const missing = toBuy.filter((item) => !optionAt(item, main));
+    if (missing.length === toBuy.length) return [];
+    const others = names.filter((store) => store !== main);
+    const costOf = (stores) => missing.reduce((sum, item) => sum + (cheapestIn(item, stores)?.costSatang ?? Infinity), 0);
+    const [first, second] = others;
+    const single = costOf([first]) <= costOf([second]) ? [first] : [second];
+    const extraStores = costOf(single) < Infinity ? single : others;
+    const chosen = toBuy.map((item) => ({ item, option: optionAt(item, main) ?? cheapestIn(item, extraStores) }));
+    const totalSatang = chosen.reduce((sum, { option }) => sum + option.costSatang, 0);
+    return [{
+      store: main,
+      picks: new Map(chosen.map(({ item, option }) => [item.ingredientName, option.store])),
+      totalSatang,
+      extraSatang: totalSatang - cheapestTotal,
+      others: others.map((store) => ({ store, count: chosen.filter(({ option }) => option.store === store).length })).filter(({ count }) => count > 0),
+      collectedDates: chosen.map(({ option }) => option.collectedDate),
+    }];
+  });
+}
+
+export function planNote({ store, others }) {
+  return others.length === 0 ? `ซื้อครบที่ ${store} ร้านเดียว`
+    : `ซื้อที่ ${store} เป็นหลัก ต้องไป ${others.map((other) => `${other.store} อีก ${other.count} อย่าง`).join(' และ ')}`;
+}
+
 export function filterMenus(menus, { query = '', cuisine = 'all' } = {}) {
   const needle = query.trim().toLowerCase();
   return menus
