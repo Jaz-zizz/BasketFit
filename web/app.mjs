@@ -1,5 +1,5 @@
 import { withoutCommas } from './budget.mjs';
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, randomNote, splitOwned, storeChoices, todayInThailand } from './format.mjs';
+import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, planNote, randomNote, splitOwned, storeChoices, storePlans, todayInThailand } from './format.mjs';
 import { clearSavedData, loadChoice, saveChoice } from './last-choice.mjs';
 import { markRecorded, visitorToRecord } from './visitor.mjs';
 // Imported here so the budget field is ready before a saved budget is put back.
@@ -14,7 +14,7 @@ const REPORT_TEXT = {
 const CUISINES = [['thai', 'อาหารไทย'], ['international', 'อาหารต่างชาติ']];
 
 const $ = (id) => document.getElementById(id);
-const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, variantId: null, mode: 'cheapest', owned: new Set(), stores: new Map(), comparing: new Set(), reports: new Map() };
+const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, variantId: null, mode: 'cheapest', owned: new Set(), stores: new Map(), comparing: new Set(), plansOpen: false, reports: new Map() };
 let listRequest = null;
 let listTimer = null;
 let randomRequest = null;
@@ -260,6 +260,53 @@ function compareStores(item) {
   return [toggle, panel];
 }
 
+function planRow({ label, detail, checked, choose }) {
+  const input = element('input', { type: 'radio', name: 'store-plan' });
+  input.checked = checked;
+  input.addEventListener('change', choose);
+  return element('label', { className: 'store-option' }, [input, element('span', {}, [
+    element('span', { text: label, className: 'store-price' }), element('span', { text: detail, className: 'detail' }),
+  ])]);
+}
+
+// Moves the whole list to one main store by picking a store for every item (#25).
+function renderPlans(list, toBuy, plans, activePlan) {
+  const box = $('store-plans');
+  const hadFocus = box.querySelector('.store-options')?.contains(document.activeElement);
+  box.hidden = plans.length === 0;
+  if (box.hidden) return;
+  const today = todayInThailand();
+  const choose = (picks) => {
+    state.stores = new Map(picks);
+    updateList({ delay: 0 });
+  };
+  const panel = element('div', { className: 'store-options', role: 'radiogroup', 'aria-label': 'เลือกร้านที่จะไป' }, [
+    planRow({
+      label: 'ให้แอปเลือกให้', detail: list.mode === 'cheapest' ? 'ร้านที่ถูกที่สุดของแต่ละอย่าง' : 'ของที่ดีที่สุดในงบ อาจต้องไปหลายร้าน',
+      checked: state.stores.size === 0, choose: () => choose([]),
+    }),
+    ...plans.map((plan) => {
+      const extra = plan.extraSatang === 0 ? 'ถูกสุด' : `+${formatBaht(plan.extraSatang)} จากถูกสุด`;
+      const over = plan.totalSatang > list.budgetSatang ? ` · ${compareWithBudget(plan.totalSatang, list.budgetSatang).message}` : '';
+      const stale = plan.collectedDates.some((date) => isStalePrice(date, today)) ? ` · ${STALE_PRICE_TEXT}` : '';
+      return planRow({
+        label: `${plan.store} ${formatBaht(plan.totalSatang)} · ${extra}`, detail: `${planNote(plan)}${over}${stale}`,
+        checked: plan === activePlan, choose: () => choose(plan.picks),
+      });
+    }),
+  ]);
+  const toggle = element('button', { type: 'button', className: 'secondary', text: 'ซื้อร้านเดียว' });
+  const show = (open) => {
+    state.plansOpen = open;
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  show(state.plansOpen);
+  toggle.addEventListener('click', () => show(!state.plansOpen));
+  box.replaceChildren(toggle, panel);
+  if (hadFocus) panel.querySelector('input:checked')?.focus({ preventScroll: true });
+}
+
 function showReportStatus(button) {
   const status = state.reports.get(button.dataset.report) ?? 'none';
   button.textContent = REPORT_TEXT[status];
@@ -344,7 +391,10 @@ function renderList(list) {
   const variant = list.variants.find(({ variantId }) => variantId === list.variantId);
   const { toBuy, owned, totalSatang } = splitOwned(list.items, state.owned);
   renderTotal(totalSatang, list.budgetSatang, toBuy);
-  $('mode-note').textContent = modeNote(list.mode, toBuy, totalSatang > list.budgetSatang);
+  const plans = storePlans(toBuy);
+  const activePlan = plans.find(({ picks }) => toBuy.every((item) => item.storePicked && item.store === picks.get(item.ingredientName)));
+  $('mode-note').textContent = activePlan ? planNote(activePlan) : modeNote(list.mode, toBuy, totalSatang > list.budgetSatang);
+  renderPlans(list, toBuy, plans, activePlan);
   const groups = groupByStore(toBuy);
   const nodes = groups.map(storeGroup);
   if (list.variants.length > 1) nodes.unshift(element('p', { text: `วิธีทำ: ${variant.name}`, className: 'status' }));
@@ -376,7 +426,7 @@ function renderList(list) {
   }
   // The rows are rebuilt, so keep keyboard focus near where it was.
   const focused = [...document.querySelectorAll('.owned-check input')].indexOf(document.activeElement);
-  const comparing = document.activeElement?.closest?.('.store-options, .compare') && document.activeElement.closest('li').dataset.ingredient;
+  const comparing = document.activeElement?.closest('.store-options, .compare')?.closest('li')?.dataset.ingredient;
   $('list-items').replaceChildren(...nodes);
   if (focused >= 0) document.querySelectorAll('.owned-check input')[focused]?.focus({ preventScroll: true });
   if (comparing) {
