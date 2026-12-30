@@ -16,6 +16,11 @@ const MAX_QUANTITY = 100000;
 const MAX_COOK_MINUTES = 1440;
 const MENU_ID_PREFIX = { thai: 'T', international: 'F' };
 const DISH_TYPES = ['savory', 'sweet'];
+// Menus added here keep this status until QA reviews them. Only these can be deleted here.
+const ADDED_STATUS = 'draft';
+const STORE_DOMAINS = { "Lotus's": 'lotuss.com', 'Big C': 'bigc.co.th', Tops: 'tops.co.th' };
+const QUALITY_TIERS = [1, 2, 3];
+const MAX_URL_LENGTH = 500;
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
 const encoder = new TextEncoder();
@@ -78,12 +83,13 @@ function postLogout(url) {
 }
 
 async function getData(url, db) {
-  const [ingredients, products] = await db.batch([
+  const [ingredients, products, addedMenus] = await db.batch([
     db.prepare(`SELECT ingredient_name, standard_unit, is_basic_seasoning,
         EXISTS (SELECT 1 FROM products p WHERE p.ingredient_name = i.ingredient_name) AS has_price
       FROM ingredients i ORDER BY ingredient_name`),
     db.prepare(`SELECT id, ingredient_name, store, product_name, pack_quantity, pack_unit, price_satang, collected_date, product_url
       FROM products ORDER BY ingredient_name, store, id`),
+    db.prepare('SELECT menu_id, name FROM menus WHERE review_status = ? ORDER BY menu_id').bind(ADDED_STATUS),
   ]);
   return json({
     ingredients: ingredients.results.map((row) => ({
@@ -94,6 +100,7 @@ async function getData(url, db) {
       packQuantity: row.pack_quantity, packUnit: row.pack_unit, priceSatang: row.price_satang,
       collectedDate: row.collected_date, productUrl: row.product_url,
     })),
+    addedMenus: addedMenus.results.map((row) => ({ menuId: row.menu_id, name: row.name })),
   }, 200, NO_STORE);
 }
 
@@ -120,6 +127,69 @@ async function postPrice(url, db, request) {
 function cleanText(value, maxLength) {
   const text = typeof value === 'string' ? value.trim() : '';
   return text === '' || text.length > maxLength ? null : text;
+}
+
+// A page of one product at that store, so the price can be checked again later.
+function parseProductUrl(value, store) {
+  if (typeof value !== 'string' || value.length > MAX_URL_LENGTH || !URL.canParse(value.trim())) return null;
+  const url = new URL(value.trim());
+  const domain = STORE_DOMAINS[store];
+  const atStore = url.hostname === domain || url.hostname.endsWith(`.${domain}`);
+  const isListing = /\/(?:category|promotion|search)(?:\/|$)/i.test(url.pathname);
+  return url.protocol === 'https:' && atStore && !isListing && url.pathname !== '/' ? url.href : null;
+}
+
+async function postProduct(url, db, request) {
+  const body = await readJson(request) ?? {};
+  const invalid = (message) => errorResponse(400, 'INVALID_PRODUCT', message);
+  const ingredientName = cleanText(body.ingredientName, MAX_NAME_LENGTH);
+  if (ingredientName === null) return invalid('กรุณาเลือกวัตถุดิบ');
+  if (!Object.hasOwn(STORE_DOMAINS, body.store)) return invalid('กรุณาเลือกร้าน');
+  const productName = cleanText(body.productName, MAX_NAME_LENGTH * 2);
+  if (productName === null) return invalid('กรุณาใส่ชื่อสินค้า');
+  const brand = cleanText(body.brand, MAX_NAME_LENGTH) ?? '-';
+  const { packQuantity, qualityTier = null } = body;
+  if (typeof packQuantity !== 'number' || !(packQuantity > 0 && packQuantity <= MAX_QUANTITY)) return invalid('ขนาดแพ็กต้องมากกว่า 0');
+  if (qualityTier !== null && !QUALITY_TIERS.includes(qualityTier)) return invalid('ระดับสินค้าไม่ถูกต้อง');
+  const priceSatang = typeof body.price === 'string' ? parseBahtToSatang(body.price) : null;
+  if (priceSatang === null) return invalid('ราคาต้องมากกว่า 0 บาท และมีทศนิยมไม่เกิน 2 ตำแหน่ง');
+  const productUrl = parseProductUrl(body.productUrl, body.store);
+  if (productUrl === null) return invalid(`ลิงก์ต้องเป็นหน้าสินค้าของ ${body.store} ไม่ใช่หน้าหมวดหรือหน้าค้นหา`);
+
+  // The unit always comes from the ingredient, so a pack can never be in another unit than the recipe.
+  const [ingredients, inserted] = await db.batch([
+    db.prepare('SELECT ingredient_name FROM ingredients WHERE ingredient_name = ?').bind(ingredientName),
+    db.prepare(`INSERT INTO products (ingredient_name, store, product_name, brand, pack_quantity, pack_unit, price_satang, collected_date, product_url, quality_tier)
+      SELECT ingredient_name, ?, ?, ?, ?, standard_unit, ?, date('now', '+7 hours'), ?, ? FROM ingredients
+      WHERE ingredient_name = ? AND NOT EXISTS (SELECT 1 FROM products WHERE ingredient_name = ? AND product_url = ?)
+      RETURNING id`).bind(body.store, productName, brand, packQuantity, priceSatang, productUrl, qualityTier, ingredientName, ingredientName, productUrl),
+  ]);
+  if (ingredients.results.length === 0) return invalid('ไม่มีวัตถุดิบนี้ในระบบ กรุณาเลือกจากรายการ');
+  if (inserted.results.length === 0) return errorResponse(409, 'PRODUCT_EXISTS', 'มีสินค้านี้แล้ว ค้นหาแล้วแก้ราคาได้เลย');
+  return json({ productId: inserted.results[0].id }, 201, NO_STORE);
+}
+
+async function postDeleteProduct(url, db, request) {
+  const { productId } = await readJson(request) ?? {};
+  if (!Number.isSafeInteger(productId)) return errorResponse(400, 'INVALID_PRODUCT', 'สินค้าไม่ถูกต้อง');
+  const [deleted] = await db.batch([db.prepare('DELETE FROM products WHERE id = ? RETURNING id').bind(productId)]);
+  if (deleted.results.length === 0) return errorResponse(404, 'PRODUCT_NOT_FOUND', 'ไม่พบสินค้านี้แล้ว');
+  return json({ deleted: true }, 200, NO_STORE);
+}
+
+async function postDeleteMenu(url, db, request) {
+  const { menuId } = await readJson(request) ?? {};
+  if (typeof menuId !== 'string' || menuId === '') return errorResponse(400, 'INVALID_MENU_ID', 'เมนูไม่ถูกต้อง');
+  const added = '(SELECT menu_id FROM menus WHERE menu_id = ? AND review_status = ?)';
+  const statement = (sql) => db.prepare(sql).bind(menuId, ADDED_STATUS);
+  const results = await db.batch([
+    statement(`DELETE FROM recipe_items WHERE variant_id IN (SELECT variant_id FROM variants WHERE menu_id IN ${added})`),
+    statement(`DELETE FROM menu_aliases WHERE menu_id IN ${added}`),
+    statement(`DELETE FROM variants WHERE menu_id IN ${added}`),
+    statement('DELETE FROM menus WHERE menu_id = ? AND review_status = ? RETURNING menu_id'),
+  ]);
+  if (results.at(-1).results.length === 0) return errorResponse(404, 'MENU_NOT_FOUND', 'ลบได้เฉพาะเมนูที่เพิ่มจากหน้าแอดมิน');
+  return json({ deleted: true }, 200, NO_STORE);
 }
 
 // Returns { menu } or { message } with the first problem found.
@@ -184,18 +254,17 @@ async function postMenu(url, db, request) {
   const menuId = prefix + String(Math.max(0, ...numbers) + 1).padStart(2, '0');
   const variantId = `${menuId}-H`;
   // batch is one transaction. If two people save at once, the second hits the primary key and nothing is half saved.
-  // 'draft' because QA has not reviewed the recipe.
   try {
     await db.batch([
-      db.prepare("INSERT INTO menus (menu_id, name, cuisine, dish_type, review_status) VALUES (?, ?, ?, ?, 'draft')")
-        .bind(menuId, menu.name, menu.cuisine, menu.dishType),
+      db.prepare("INSERT INTO menus (menu_id, name, cuisine, dish_type, review_status) VALUES (?, ?, ?, ?, ?)")
+        .bind(menuId, menu.name, menu.cuisine, menu.dishType, ADDED_STATUS),
       ...menu.aliases.map((alias) => db.prepare('INSERT INTO menu_aliases (menu_id, alias) VALUES (?, ?)').bind(menuId, alias)),
       db.prepare(`INSERT INTO variants (variant_id, menu_id, variant_type, variant_name, servings, cook_time_min, steps, review_status)
-        VALUES (?, ?, 'homemade', 'ทำเอง', 1, ?, ?, 'draft')`).bind(variantId, menuId, menu.cookTimeMin, menu.steps),
+        VALUES (?, ?, 'homemade', 'ทำเอง', 1, ?, ?, ?)`).bind(variantId, menuId, menu.cookTimeMin, menu.steps, ADDED_STATUS),
       ...menu.items.map(({ ingredientName, quantity }, index) => {
         const { standard_unit: unit, is_basic_seasoning: isBasic } = known.get(ingredientName);
         return db.prepare(`INSERT INTO recipe_items (variant_id, line_no, ingredient_name, quantity, unit, is_basic_seasoning, review_status)
-          VALUES (?, ?, ?, ?, ?, ?, 'draft')`).bind(variantId, index + 1, ingredientName, quantity, unit, isBasic);
+          VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(variantId, index + 1, ingredientName, quantity, unit, isBasic, ADDED_STATUS);
       }),
     ]);
   } catch (error) {
@@ -218,4 +287,7 @@ export const ADMIN_ROUTES = {
   '/api/admin/data': { method: 'GET', handle: adminOnly(getData) },
   '/api/admin/prices': { method: 'POST', handle: adminOnly(postPrice) },
   '/api/admin/menus': { method: 'POST', handle: adminOnly(postMenu) },
+  '/api/admin/products': { method: 'POST', handle: adminOnly(postProduct) },
+  '/api/admin/delete-product': { method: 'POST', handle: adminOnly(postDeleteProduct) },
+  '/api/admin/delete-menu': { method: 'POST', handle: adminOnly(postDeleteMenu) },
 };
