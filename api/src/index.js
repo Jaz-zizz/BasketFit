@@ -1,30 +1,14 @@
+import { ADMIN_ROUTES } from './admin.js';
+import { errorResponse, json, parseBahtToSatang, readJson } from './http.js';
 import { buildShoppingList, STORE_ORDER } from './shopping-list.js';
 
 const ID_PATTERN = /^[A-Za-z0-9-]{1,20}$/;
 // A menu has at most 10 main ingredients; the longest name is far below 100 characters.
 const MAX_LISTED_ITEMS = 20;
 const MAX_INGREDIENT_LENGTH = 100;
-const MAX_BODY_LENGTH = 2000;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 // cheapest: always the lowest total. best: better products while the total stays within the budget.
 const MODES = ['cheapest', 'best'];
-const BUDGET_PATTERN = /^\d+(?:\.\d{1,2})?$/;
-
-function json(body, status = 200, headers = {}) {
-  return Response.json(body, { status, headers });
-}
-
-function errorResponse(status, code, message, extra = {}, headers = {}) {
-  return json({ error: { code, message, ...extra } }, status, headers);
-}
-
-// Same rule as the web form: more than 0 baht with at most 2 decimal places, never rounded.
-function parseBudgetSatang(value) {
-  if (!BUDGET_PATTERN.test(value ?? '')) return null;
-  const [baht, fraction = ''] = value.split('.');
-  const satang = Number(baht + fraction.padEnd(2, '0'));
-  return Number.isSafeInteger(satang) && satang > 0 ? satang : null;
-}
 
 function invalidBudget() {
   return errorResponse(400, 'INVALID_BUDGET', 'กรุณากรอกจำนวนเงินมากกว่า 0 และมีทศนิยมไม่เกิน 2 ตำแหน่ง');
@@ -125,7 +109,7 @@ async function getShoppingList(url, db) {
   const variantId = url.searchParams.get('variant_id');
   if (!ID_PATTERN.test(menuId)) return errorResponse(400, 'INVALID_MENU_ID', 'กรุณาเลือกเมนู');
   if (variantId !== null && !ID_PATTERN.test(variantId)) return errorResponse(400, 'INVALID_VARIANT_ID', 'วิธีทำที่เลือกไม่ถูกต้อง');
-  const budgetSatang = parseBudgetSatang(url.searchParams.get('budget'));
+  const budgetSatang = parseBahtToSatang(url.searchParams.get('budget'));
   if (budgetSatang === null) return invalidBudget();
   const owned = new Set(url.searchParams.getAll('owned'));
   if (owned.size > MAX_LISTED_ITEMS || [...owned].some((name) => name === '' || name.length > MAX_INGREDIENT_LENGTH)) {
@@ -173,7 +157,7 @@ async function getShoppingList(url, db) {
 
 // Picks one fully priced menu whose cheapest set fits the budget, avoiding the excluded menu when another fits.
 async function getRandomMenu(url, db) {
-  const budgetSatang = parseBudgetSatang(url.searchParams.get('budget'));
+  const budgetSatang = parseBahtToSatang(url.searchParams.get('budget'));
   if (budgetSatang === null) return invalidBudget();
   const exclude = url.searchParams.get('exclude');
   if (exclude !== null && !ID_PATTERN.test(exclude)) return errorResponse(400, 'INVALID_MENU_ID', 'เมนูไม่ถูกต้อง');
@@ -203,18 +187,6 @@ async function getRandomMenu(url, db) {
     // The smallest budget that gives any menu, so the page can say how much is needed.
     minimumBudgetSatang: cheapestByMenu.size > 0 ? Math.min(...cheapestByMenu.values()) : null,
   }, 200, { 'Cache-Control': 'no-store' });
-}
-
-// Returns null for anything that is not a small JSON body.
-// Requiring JSON also stops plain HTML forms on other sites from sending data.
-async function readJson(request) {
-  if (!/^application\/json\b/i.test(request.headers.get('Content-Type') ?? '')) return null;
-  try {
-    const text = await request.text();
-    return text.length > MAX_BODY_LENGTH ? null : JSON.parse(text);
-  } catch {
-    return null;
-  }
 }
 
 // The client only names a product; every stored value is copied from products, so no user text is saved.
@@ -255,6 +227,7 @@ const ROUTES = {
   '/api/random-menu': { method: 'GET', handle: getRandomMenu },
   '/api/list-days': { method: 'POST', handle: postListDay },
   '/api/price-reports': { method: 'POST', handle: postPriceReport },
+  ...ADMIN_ROUTES,
 };
 
 export default {
@@ -264,7 +237,7 @@ export default {
     if (!route) return errorResponse(404, 'NOT_FOUND', 'ไม่พบหน้าที่ต้องการ');
     if (request.method !== route.method) return errorResponse(405, 'METHOD_NOT_ALLOWED', 'ไม่รองรับคำขอนี้', {}, { Allow: route.method });
     try {
-      return await route.handle(url, env.DB, request);
+      return await route.handle(url, env.DB, request, env);
     } catch (error) {
       console.error(error);
       return errorResponse(500, 'INTERNAL_ERROR', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');

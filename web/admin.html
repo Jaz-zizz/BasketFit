@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>แอดมิน BasketFit</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./admin.mjs"></script>
+</head>
+<body>
+  <main class="page admin">
+    <header class="site-header admin-header">
+      <a class="brand" href="./index.html">BasketFit</a>
+      <button id="logout" type="button" hidden>ออกจากระบบ</button>
+    </header>
+    <h1>แอดมิน</h1>
+    <p id="page-status" class="status" role="status">กำลังโหลด…</p>
+
+    <form id="login-form" class="card field-group" hidden>
+      <label for="password">รหัสผ่านทีม</label>
+      <input id="password" type="password" autocomplete="current-password" maxlength="200" required>
+      <p id="login-error" class="error-text" role="alert"></p>
+      <button type="submit" class="primary">เข้าสู่ระบบ</button>
+    </form>
+
+    <div id="admin-view" hidden>
+      <section class="card" aria-labelledby="price-title">
+        <h2 id="price-title">แก้ราคาสินค้า</h2>
+        <p class="price-note">เปิดหน้าร้านดูราคาก่อนบันทึก ระบบจะเปลี่ยนวันที่เก็บราคาเป็นวันนี้ แม้ราคาเท่าเดิม</p>
+        <div class="field-group">
+          <label for="product-search">ค้นหาวัตถุดิบ สินค้า หรือร้าน</label>
+          <input id="product-search" type="search" autocomplete="off" placeholder="เช่น หมูสไลซ์">
+        </div>
+        <p id="product-status" class="status" role="status"></p>
+        <ul id="product-list" class="shopping-items"></ul>
+      </section>
+
+      <form id="menu-form" class="card field-group" aria-labelledby="menu-form-title">
+        <h2 id="menu-form-title">เพิ่มเมนู</h2>
+        <label for="menu-name">ชื่อเมนู</label>
+        <input id="menu-name" autocomplete="off" maxlength="100" required>
+        <div class="field-row">
+          <div>
+            <label for="menu-cuisine">ประเภท</label>
+            <select id="menu-cuisine"><option value="thai">ไทย</option><option value="international">ต่างชาติ</option></select>
+          </div>
+          <div>
+            <label for="menu-dish-type">คาวหรือหวาน</label>
+            <select id="menu-dish-type"><option value="savory">คาว</option><option value="sweet">หวาน</option></select>
+          </div>
+        </div>
+        <label for="menu-aliases">ชื่อเรียกอื่น (ไม่บังคับ คั่นด้วย ,)</label>
+        <input id="menu-aliases" autocomplete="off">
+        <label for="menu-time">เวลาทำ (นาที)</label>
+        <input id="menu-time" type="number" inputmode="numeric" min="1" max="1440" step="1" required>
+        <label for="menu-steps">วิธีทำ</label>
+        <textarea id="menu-steps" rows="4" maxlength="2000" required></textarea>
+
+        <h3>สูตรต่อ 1 จาน</h3>
+        <p id="recipe-count" class="price-note" role="status"></p>
+        <datalist id="ingredient-names"></datalist>
+        <ul id="recipe-lines"></ul>
+        <button id="add-line" type="button" class="secondary">เพิ่มวัตถุดิบ</button>
+        <p id="menu-status" class="status" role="status"></p>
+        <p id="menu-error" class="error-text" role="alert"></p>
+        <button type="submit" class="primary">บันทึกเมนู</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

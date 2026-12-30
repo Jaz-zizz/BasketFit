@@ -584,6 +584,85 @@ button {
   font-size: 0.9rem;
 }
 
+.admin-header {
+  justify-content: space-between;
+}
+
+.admin input,
+.admin select,
+.admin textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #87968c;
+  border-radius: 10px;
+  background: #fff;
+  color: #1f2933;
+  font: inherit;
+}
+
+.admin select:focus-visible,
+.admin textarea:focus-visible {
+  outline: 3px solid #b7e2c9;
+  outline-offset: 2px;
+}
+
+.admin .field-group label {
+  margin-top: 16px;
+}
+
+.admin .primary {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.price-form {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+#product-list .price-note,
+#product-list .error-text,
+#product-list a {
+  grid-column: 1 / -1;
+}
+
+#recipe-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 88px 44px auto;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 12px 0;
+}
+
+.recipe-line .line-note {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 480px) {
+  .recipe-line {
+    grid-template-columns: minmax(0, 1fr) 44px auto;
+  }
+
+  .recipe-line input:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (min-width: 600px) {
   .page {
     padding-top: 28px;
