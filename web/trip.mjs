@@ -1,6 +1,7 @@
 // The list being shopped from (#26). It is a copy kept on this device, so prices and stores stay as they were
 // when the shopper pressed "ใช้ลิสต์นี้", even with no signal in the store. Nothing here is sent.
 import { formatProduct } from './format.mjs';
+import { isServings, MIN_SERVINGS } from './servings.mjs';
 
 const TRIP_KEY = 'basketfit:shopping-trip';
 const STORES = ["Lotus's", 'Big C', 'Tops'];
@@ -9,16 +10,16 @@ const MODES = ['cheapest', 'best'];
 const isText = (value) => typeof value === 'string' && value !== '';
 const isAmount = (value) => Number.isFinite(value) && value >= 0;
 
-// Items picked earlier stay picked after editing, unless they moved to another store.
-export function createTrip({ menu, budgetSatang, mode }, toBuy, previous = null) {
+// Items picked earlier stay picked after editing, unless they moved to another store or now need more packs.
+export function createTrip({ menu, budgetSatang, mode, servings }, toBuy, previous = null) {
   const items = toBuy.map((item) => ({
     ingredientName: item.ingredientName, store: item.store, costSatang: item.costSatang, packs: item.packs,
     product: formatProduct(item), collectedDate: item.collectedDate,
   }));
   const wasPicked = (item) => previous?.menuId === menu.menuId && previous.picked.includes(item.ingredientName)
-    && previous.items.some((old) => old.ingredientName === item.ingredientName && old.store === item.store);
+    && previous.items.some((old) => old.ingredientName === item.ingredientName && old.store === item.store && old.packs >= item.packs);
   return {
-    active: true, menuId: menu.menuId, menuName: menu.name, mode, budgetSatang, items,
+    active: true, menuId: menu.menuId, menuName: menu.name, mode, servings, budgetSatang, items,
     picked: items.filter(wasPicked).map(({ ingredientName }) => ingredientName),
   };
 }
@@ -50,5 +51,7 @@ export function loadTrip(storage) {
     && Array.isArray(trip.items) && trip.items.length > 0 && trip.items.every(itemIsValid) && Array.isArray(trip.picked);
   if (!valid) return null;
   const names = new Set(trip.items.map(({ ingredientName }) => ingredientName));
-  return { ...trip, active: trip.active === true, picked: [...new Set(trip.picked)].filter((name) => names.has(name)) };
+  // Trips saved before servings existed were for one.
+  const servings = isServings(trip.servings) ? trip.servings : MIN_SERVINGS;
+  return { ...trip, servings, active: trip.active === true, picked: [...new Set(trip.picked)].filter((name) => names.has(name)) };
 }

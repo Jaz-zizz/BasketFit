@@ -1,6 +1,7 @@
 import { withoutCommas } from './budget.mjs';
 import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, planNote, randomNote, splitOwned, storeChoices, storePlans, todayInThailand } from './format.mjs';
 import { clearSavedData, loadChoice, saveChoice } from './last-choice.mjs';
+import { MAX_SERVINGS, MIN_SERVINGS, stepServings } from './servings.mjs';
 import { createTrip, loadTrip, saveTrip, setPicked, tripNote } from './trip.mjs';
 import { markRecorded, visitorToRecord } from './visitor.mjs';
 // Imported here so the budget field is ready before a saved budget is put back.
@@ -15,7 +16,7 @@ const REPORT_TEXT = {
 const CUISINES = [['thai', 'อาหารไทย'], ['international', 'อาหารต่างชาติ']];
 
 const $ = (id) => document.getElementById(id);
-const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, list: null, variantId: null, mode: 'cheapest', owned: new Set(), stores: new Map(), comparing: new Set(), plansOpen: false, reports: new Map(), trip: null };
+const state = { menus: [], cuisine: 'all', menu: null, rawBudget: null, servings: MIN_SERVINGS, list: null, variantId: null, mode: 'cheapest', owned: new Set(), stores: new Map(), comparing: new Set(), plansOpen: false, reports: new Map(), trip: null };
 let listRequest = null;
 let listTimer = null;
 let randomRequest = null;
@@ -90,7 +91,7 @@ function rememberChoice() {
   if (!choiceRestored) return;
   try {
     saveChoice(localStorage, {
-      menuId: state.menu?.menuId ?? null, variantId: state.variantId, rawBudget: state.rawBudget, owned: state.owned, stores: state.stores,
+      menuId: state.menu?.menuId ?? null, variantId: state.variantId, rawBudget: state.rawBudget, servings: state.servings, owned: state.owned, stores: state.stores,
     });
   } catch {
     // Not remembered this time.
@@ -110,6 +111,7 @@ function restoreChoice() {
     input.value = saved.rawBudget;
     input.dispatchEvent(new Event('input'));
   }
+  if (saved && state.servings === MIN_SERVINGS) showServings(saved.servings);
   const menu = state.menus.find(({ menuId, priceComplete }) => menuId === saved?.menuId && priceComplete);
   const restoreMenu = menu && !state.menu && !randomRequest;
   if (restoreMenu) {
@@ -141,6 +143,22 @@ function cancelRandom() {
   $('random-status').textContent = '';
 }
 
+function showServings(servings) {
+  state.servings = servings;
+  $('servings-value').textContent = `${servings} จาน`;
+  // aria-disabled keeps keyboard focus on the button, unlike disabled.
+  $('servings-less').setAttribute('aria-disabled', String(servings === MIN_SERVINGS));
+  $('servings-more').setAttribute('aria-disabled', String(servings === MAX_SERVINGS));
+}
+
+function changeServings(step) {
+  const servings = stepServings(state.servings, step);
+  if (servings === state.servings) return;
+  cancelRandom();
+  showServings(servings);
+  updateList();
+}
+
 async function pickRandomMenu() {
   if (!state.rawBudget) {
     $('random-status').textContent = 'ใส่งบก่อน แล้วกดสุ่มอีกครั้ง';
@@ -152,7 +170,7 @@ async function pickRandomMenu() {
   randomRequest = request;
   $('random-status').textContent = 'กำลังสุ่ม…';
   try {
-    const query = new URLSearchParams({ budget: withoutCommas(state.rawBudget) });
+    const query = new URLSearchParams({ budget: withoutCommas(state.rawBudget), servings: state.servings });
     if (state.menu) query.set('exclude', state.menu.menuId);
     const { menu, matchCount, minimumBudgetSatang } = await getJson(`/api/random-menu?${query}`, request.signal);
     if (request.signal.aborted) return;
@@ -383,7 +401,7 @@ function renderTotal(totalSatang, budgetSatang, toBuy) {
   const today = todayInThailand();
   const staleCount = toBuy.filter(({ collectedDate }) => isStalePrice(collectedDate, today)).length;
   if (staleCount > 0) nodes.push(element('span', { text: `${STALE_PRICE_TEXT} ${staleCount} อย่าง`, className: 'stale' }));
-  if (overBudget) nodes.push(element('p', { text: 'เพิ่มงบ เปลี่ยนเมนู หรือติ๊กของที่มีแล้วออก', className: 'price-note' }));
+  if (overBudget) nodes.push(element('p', { text: 'เพิ่มงบ ลดจำนวนจาน เปลี่ยนเมนู หรือติ๊กของที่มีแล้วออก', className: 'price-note' }));
   $('list-total').classList.toggle('over', overBudget);
   $('list-total').replaceChildren(...nodes);
 }
@@ -440,7 +458,7 @@ function renderList(list) {
   $('use-list').disabled = false;
   $('list-result').hidden = false;
   $('list-status').textContent = toBuy.length === 0 ? 'ไม่ต้องซื้ออะไรเพิ่ม'
-    : `ต้องซื้อ ${toBuy.length} อย่าง จาก ${groups.length} ร้าน สำหรับ 1 จาน`;
+    : `ต้องซื้อ ${toBuy.length} อย่าง จาก ${groups.length} ร้าน สำหรับ ${list.servings} จาน`;
 }
 
 function updateList({ delay = RECALCULATE_DELAY_MS } = {}) {
@@ -484,7 +502,7 @@ async function loadList() {
   listRequest = request;
   $('list-status').textContent = 'กำลังคำนวณ…';
   try {
-    const query = new URLSearchParams({ menu_id: state.menu.menuId, budget: withoutCommas(state.rawBudget), mode: state.mode });
+    const query = new URLSearchParams({ menu_id: state.menu.menuId, budget: withoutCommas(state.rawBudget), mode: state.mode, servings: state.servings });
     if (state.owned.size > 0 || state.stores.size > 0) {
       // Keep the variant the shopper ticked items or picked stores in.
       if (state.variantId) query.set('variant_id', state.variantId);
@@ -548,11 +566,11 @@ function tripItem(item) {
 
 // Only what is needed in the store: no choices that would change the list (#26).
 function showTrip() {
-  const { menuName, items, budgetSatang } = state.trip;
+  const { menuName, items, budgetSatang, servings } = state.trip;
   const totalSatang = items.reduce((sum, { costSatang }) => sum + costSatang, 0);
   const today = todayInThailand();
   const staleCount = items.filter(({ collectedDate }) => isStalePrice(collectedDate, today)).length;
-  $('trip-title').textContent = `ไปซื้อของ: ${menuName}`;
+  $('trip-title').textContent = `ไปซื้อของ: ${menuName} ${servings} จาน`;
   $('trip-note').textContent = tripNote(state.trip);
   $('trip-total').replaceChildren(
     element('p', { className: 'total' }, [
@@ -606,6 +624,8 @@ $('trip-edit').addEventListener('click', editTrip);
 $('menu-search').addEventListener('input', renderMenus);
 $('menu-retry').addEventListener('click', loadMenus);
 $('menu-change').addEventListener('click', changeMenu);
+$('servings-less').addEventListener('click', () => changeServings(-1));
+$('servings-more').addEventListener('click', () => changeServings(1));
 $('random-menu').addEventListener('click', pickRandomMenu);
 $('list-retry').addEventListener('click', () => updateList());
 $('clear-data').addEventListener('click', clearData);

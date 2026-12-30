@@ -258,3 +258,29 @@ test('TC-35: stores only the random id and day, once a day, and counts returns w
   }
   assert.deepEqual(summary(), { visitors: 5, repeat_visitors: 3 });
 });
+
+test('v6 TC-12: servings multiply the amount needed before rounding up to packs', async () => {
+  const one = (await call({ menu_id: 'T01', budget: '500' })).body;
+  const three = (await call({ menu_id: 'T01', budget: '500', servings: '3' })).body;
+  assert.deepEqual([one.servings, one.items[0].neededQuantity, one.totalSatang], [1, 250, 6000]);
+  // 750 g is 2 packs of 500 g, not 3 times the single-serving price.
+  assert.deepEqual([three.servings, three.items[0].neededQuantity, three.items[0].packs, three.totalSatang], [3, 750, 2, 12000]);
+  assert.equal(three.pantryItems[0].neededQuantity, 15);
+  assert.equal((await call({ menu_id: 'T06', budget: '100', servings: '2', mode: 'best' })).body.totalSatang, 10000);
+});
+
+test('servings outside 1 to 10 are rejected', async () => {
+  for (const servings of ['0', '-1', '11', '1.5', '', 'x', '02']) {
+    for (const path of ['/api/shopping-list', '/api/random-menu']) {
+      assert.equal((await call({ menu_id: 'T01', budget: '100', servings }, { path })).body.error?.code, 'INVALID_SERVINGS', `${path} ${servings}`);
+    }
+  }
+  assert.equal((await call({ menu_id: 'T01', budget: '100', servings: '10' })).status, 200);
+});
+
+test('random menus fit the budget for the chosen servings', async () => {
+  const one = (await call({ budget: '1000' }, { path: '/api/random-menu' })).body.minimumBudgetSatang;
+  const ten = (await call({ budget: '1000', servings: '10' }, { path: '/api/random-menu' })).body.minimumBudgetSatang;
+  // Cheapest for 1: 100 g rice. For 10: 1,000 g pork in two 500 g packs.
+  assert.deepEqual([one, ten], [2000, 12000]);
+});

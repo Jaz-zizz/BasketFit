@@ -5,7 +5,7 @@ import { createTrip, loadTrip, saveTrip, setPicked, tripNote } from './trip.mjs'
 const item = (ingredientName, store, costSatang) => ({
   ingredientName, store, costSatang, packs: 1, productName: `${ingredientName}สด`, brand: null, collectedDate: '2026-12-16',
 });
-const list = { menu: { menuId: 'T01', name: 'ราดหน้าหมู' }, budgetSatang: 30000, mode: 'best' };
+const list = { menu: { menuId: 'T01', name: 'ราดหน้าหมู' }, servings: 2, budgetSatang: 30000, mode: 'best' };
 const storageWith = (value) => ({ getItem: () => value });
 
 test('TC-50, TC-51: picking items counts up to a finished list and never changes the prices', () => {
@@ -35,4 +35,12 @@ test('editing keeps picked items that are still bought at the same store', () =>
   const before = setPicked(setPicked(createTrip(list, items), 'ไข่ไก่', true), 'คะน้า', true);
   assert.deepEqual(createTrip(list, [items[0], item('คะน้า', 'Tops', 4900)], before).picked, ['ไข่ไก่']);
   assert.deepEqual(createTrip({ ...list, menu: { menuId: 'T02', name: 'x' } }, items, before).picked, []);
+});
+
+test('a picked item is unticked when more servings need more packs', () => {
+  const item = { ingredientName: 'A', store: 'Tops', costSatang: 100, packs: 1, productName: 'A', brand: 'B', collectedDate: '2026-12-16' };
+  const list = { menu: { menuId: 'T01', name: 'M' }, budgetSatang: 1000, mode: 'cheapest', servings: 1 };
+  const trip = setPicked(createTrip(list, [item]), 'A', true);
+  assert.deepEqual(createTrip({ ...list, servings: 2 }, [item], trip).picked, ['A']);
+  assert.deepEqual(createTrip({ ...list, servings: 5 }, [{ ...item, packs: 2 }], trip).picked, []);
 });

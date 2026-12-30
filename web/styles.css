@@ -200,6 +200,35 @@ button {
   color: #fff;
 }
 
+.servings {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.servings .summary-label {
+  margin-right: auto;
+}
+
+.servings button {
+  width: 48px;
+  padding: 0;
+  font-size: 1.4rem;
+}
+
+.servings button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.servings output {
+  min-width: 64px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
 .random {
   margin-top: 16px;
 }
