@@ -14,6 +14,19 @@ function invalidBudget() {
   return errorResponse(400, 'INVALID_BUDGET', 'กรุณากรอกจำนวนเงินมากกว่า 0 และมีทศนิยมไม่เกิน 2 ตำแหน่ง');
 }
 
+// 1 to 10 servings (#5).
+const SERVINGS_PATTERN = /^(?:[1-9]|10)$/;
+
+// Defaults to 1 when the parameter is missing, and returns null when it is unusable.
+function parseServings(url) {
+  const value = url.searchParams.get('servings') ?? '1';
+  return SERVINGS_PATTERN.test(value) ? Number(value) : null;
+}
+
+function invalidServings() {
+  return errorResponse(400, 'INVALID_SERVINGS', 'จำนวนจานต้องเป็น 1 ถึง 10');
+}
+
 async function loadMenu(db, menuId) {
   const [menus, variants, recipeItems, products] = await db.batch([
     db.prepare('SELECT menu_id, name FROM menus WHERE menu_id = ?').bind(menuId),
@@ -122,12 +135,15 @@ async function getShoppingList(url, db) {
   const mode = url.searchParams.get('mode') ?? 'cheapest';
   if (!MODES.includes(mode)) return errorResponse(400, 'INVALID_MODE', 'รูปแบบการเลือกของไม่ถูกต้อง');
 
+  const servings = parseServings(url);
+  if (servings === null) return invalidServings();
+
   const { menu, variants, recipeItems, products } = await loadMenu(db, menuId);
   if (!menu) return errorResponse(404, 'MENU_NOT_FOUND', 'ไม่พบเมนู');
 
   const options = variants.map((variant) => ({
     variant,
-    list: buildShoppingList(recipeItems.filter((item) => item.variant_id === variant.variant_id), products, { owned, stores }),
+    list: buildShoppingList(recipeItems.filter((item) => item.variant_id === variant.variant_id), products, { owned, stores, servings }),
   }));
   const selected = variantId === null
     ? cheapestOption(options)
@@ -139,7 +155,7 @@ async function getShoppingList(url, db) {
 
   // The variant is chosen by its cheapest total in both modes; best then only improves the items in it.
   const list = mode === 'cheapest' ? selected.list : buildShoppingList(
-    recipeItems.filter((item) => item.variant_id === selected.variant.variant_id), products, { budgetSatang, owned, stores },
+    recipeItems.filter((item) => item.variant_id === selected.variant.variant_id), products, { budgetSatang, owned, stores, servings },
   );
   return json({
     menu: { menuId: menu.menu_id, name: menu.name },
@@ -148,6 +164,7 @@ async function getShoppingList(url, db) {
       variantId: variant.variant_id, type: variant.variant_type, name: variant.variant_name, priceComplete: list.complete,
     })),
     mode,
+    servings,
     budgetSatang,
     totalSatang: list.totalSatang,
     items: list.items.map(toResponseItem),
@@ -162,6 +179,9 @@ async function getRandomMenu(url, db) {
   const exclude = url.searchParams.get('exclude');
   if (exclude !== null && !ID_PATTERN.test(exclude)) return errorResponse(400, 'INVALID_MENU_ID', 'เมนูไม่ถูกต้อง');
 
+  const servings = parseServings(url);
+  if (servings === null) return invalidServings();
+
   const [menus, recipeItems, products] = await db.batch([
     db.prepare('SELECT menu_id, name FROM menus ORDER BY menu_id'),
     db.prepare(`SELECT v.menu_id, r.variant_id, r.ingredient_name, r.quantity, r.unit, r.is_basic_seasoning
@@ -172,7 +192,7 @@ async function getRandomMenu(url, db) {
   const cheapestByMenu = new Map();
   for (const items of Map.groupBy(recipeItems.results, (item) => item.variant_id).values()) {
     const names = new Set(items.map((item) => item.ingredient_name));
-    const { totalSatang } = buildShoppingList(items, [...names].flatMap((name) => productsByIngredient.get(name) ?? []));
+    const { totalSatang } = buildShoppingList(items, [...names].flatMap((name) => productsByIngredient.get(name) ?? []), { servings });
     const menuId = items[0].menu_id;
     if (totalSatang !== null) cheapestByMenu.set(menuId, Math.min(totalSatang, cheapestByMenu.get(menuId) ?? Infinity));
   }

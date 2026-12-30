@@ -11,10 +11,10 @@ function toScaled(value, label) {
   return scaled;
 }
 
-function mergeRecipeItems(recipeItems) {
+function mergeRecipeItems(recipeItems, servings) {
   const merged = new Map();
   for (const item of recipeItems) {
-    const needed = toScaled(item.quantity, `quantity of "${item.ingredient_name}"`);
+    const needed = toScaled(item.quantity, `quantity of "${item.ingredient_name}"`) * servings;
     const existing = merged.get(item.ingredient_name);
     if (!existing) {
       merged.set(item.ingredient_name, {
@@ -81,7 +81,8 @@ function chooseWithinBudget(candidatesPerItem, budgetSatang) {
 }
 
 /**
- * Builds the shopping list for one serving of one variant.
+ * Builds the shopping list for one variant. Recipe quantities are for one serving and are multiplied by servings
+ * before rounding up to whole packs, so two servings do not always cost twice as much.
  *
  * recipeItems and products use the column names in schema.sql. Pass only current prices:
  * the cheapest product is chosen by what the shopper pays, packs × pack price.
@@ -92,13 +93,15 @@ function chooseWithinBudget(candidatesPerItem, budgetSatang) {
  * Basic seasonings are returned in pantryItems and never priced.
  * totalSatang is null when any ingredient has no price, so a partial total cannot be shown.
  */
-export function buildShoppingList(recipeItems, products, { budgetSatang = null, owned = new Set(), stores = new Map() } = {}) {
+export function buildShoppingList(recipeItems, products, { budgetSatang = null, owned = new Set(), stores = new Map(), servings = 1 } = {}) {
   if (recipeItems.length === 0) throw new RangeError('recipeItems must not be empty');
+
+  if (!Number.isSafeInteger(servings) || servings < 1) throw new RangeError('servings must be a positive integer');
 
   const priced = [];
   const pantryItems = [];
   const missingIngredients = [];
-  for (const { ingredientName, unit, isBasicSeasoning, needed } of mergeRecipeItems(recipeItems)) {
+  for (const { ingredientName, unit, isBasicSeasoning, needed } of mergeRecipeItems(recipeItems, servings)) {
     const base = { ingredientName, neededQuantity: needed / QUANTITY_SCALE, unit };
     if (isBasicSeasoning) {
       pantryItems.push(base);
