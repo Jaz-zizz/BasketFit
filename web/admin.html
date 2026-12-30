@@ -36,6 +36,36 @@
         <ul id="product-list" class="shopping-items"></ul>
       </section>
 
+      <form id="product-form" class="card field-group" aria-labelledby="product-form-title">
+        <h2 id="product-form-title">เพิ่มสินค้า</h2>
+        <p class="price-note">ใช้กับของที่ขายเป็นแพ็กเท่านั้น ไม่ใช้กับราคาต่อกิโลหรือของชั่ง วันที่เก็บราคาจะเป็นวันนี้</p>
+        <label for="new-ingredient">วัตถุดิบ</label>
+        <input id="new-ingredient" list="ingredient-names" autocomplete="off" required>
+        <label for="new-store">ร้าน</label>
+        <select id="new-store"><option>Lotus's</option><option>Big C</option><option>Tops</option></select>
+        <label for="new-name">ชื่อสินค้าตามหน้าร้าน</label>
+        <input id="new-name" autocomplete="off" maxlength="200" required>
+        <label for="new-brand">ยี่ห้อ (ไม่บังคับ)</label>
+        <input id="new-brand" autocomplete="off" maxlength="100">
+        <div class="field-row">
+          <div>
+            <label for="new-quantity">ขนาดแพ็ก <span id="new-unit"></span></label>
+            <input id="new-quantity" type="number" inputmode="decimal" min="0" step="any" required>
+          </div>
+          <div>
+            <label for="new-price">ราคาต่อแพ็ก (บาท)</label>
+            <input id="new-price" inputmode="decimal" autocomplete="off" required>
+          </div>
+        </div>
+        <label for="new-tier">ระดับสินค้า</label>
+        <select id="new-tier"><option value="">ไม่ระบุ</option><option value="1">ประหยัด</option><option value="2">มาตรฐาน</option><option value="3">พรีเมียม</option></select>
+        <label for="new-url">ลิงก์หน้าสินค้า</label>
+        <input id="new-url" type="url" autocomplete="off" maxlength="500" placeholder="https://" required>
+        <p id="new-status" class="status" role="status"></p>
+        <p id="new-error" class="error-text" role="alert"></p>
+        <button type="submit" class="primary">บันทึกสินค้า</button>
+      </form>
+
       <form id="menu-form" class="card field-group" aria-labelledby="menu-form-title">
         <h2 id="menu-form-title">เพิ่มเมนู</h2>
         <label for="menu-name">ชื่อเมนู</label>
@@ -66,6 +96,12 @@
         <p id="menu-error" class="error-text" role="alert"></p>
         <button type="submit" class="primary">บันทึกเมนู</button>
       </form>
+
+      <section class="card" aria-labelledby="added-title">
+        <h2 id="added-title">เมนูที่เพิ่มจากหน้านี้</h2>
+        <p id="added-status" class="status" role="status"></p>
+        <ul id="added-menus" class="shopping-items"></ul>
+      </section>
     </div>
   </main>
 </body>

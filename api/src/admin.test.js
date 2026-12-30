@@ -147,3 +147,50 @@ test('invalid menus are rejected and save nothing', async () => {
   assert.equal(db.prepare('SELECT count(*) AS n FROM menus').get().n, 1);
   assert.equal(db.prepare('SELECT count(*) AS n FROM recipe_items').get().n, 0);
 });
+
+const product = (changes = {}) => ({
+  ingredientName: 'Main 2', store: 'Big C', productName: 'Main 2 pack', brand: '', packQuantity: 100, price: '20', qualityTier: null,
+  productUrl: 'https://www.bigc.co.th/product/main-2.1', ...changes,
+});
+
+test('adding the missing product makes a menu selectable, deleting it undoes that', async () => {
+  const { db, call, login } = setup();
+  const cookie = await login();
+  await call('/api/admin/menus', { cookie, body: menu({ items: [{ ingredientName: 'Main 2', quantity: 150 }] }) });
+  const priced = async () => (await call('/api/menus', { method: 'GET' })).body.menus.find(({ menuId }) => menuId === 'T10').priceComplete;
+  assert.equal(await priced(), false);
+  const added = await call('/api/admin/products', { cookie, body: product() });
+  assert.equal(added.status, 201);
+  assert.equal(await priced(), true);
+  assert.equal((await call('/api/shopping-list?menu_id=T10&budget=500', { method: 'GET' })).body.totalSatang, 4000);
+  const saved = db.prepare('SELECT pack_unit, brand FROM products WHERE id = ?').get(added.body.productId);
+  assert.deepEqual({ ...saved }, { pack_unit: 'ก.', brand: '-' });
+  assert.equal((await call('/api/admin/products', { cookie, body: product() })).status, 409);
+  assert.equal((await call('/api/admin/delete-product', { cookie, body: { productId: added.body.productId } })).status, 200);
+  assert.equal(await priced(), false);
+  assert.equal((await call('/api/admin/delete-product', { cookie, body: { productId: added.body.productId } })).status, 404);
+});
+
+test('invalid products save nothing', async () => {
+  const { db, call, login } = setup();
+  const cookie = await login();
+  const cases = [{ ingredientName: 'Unknown' }, { store: 'Makro' }, { store: 'toString' }, { productName: '' }, { packQuantity: 0 }, { packQuantity: '1' }, { price: '-1' }, { price: 20 },
+    { qualityTier: 4 }, ...['x', 'javascript:alert(1)', 'http://www.bigc.co.th/product/1', 'https://www.tops.co.th/th/x', 'https://bigc.co.th.evil.com/product/1', 'https://evilbigc.co.th/product/1',
+      'https://www.bigc.co.th/', 'https://www.bigc.co.th/category/ham'].map((productUrl) => ({ productUrl }))];
+  for (const change of cases) assert.equal((await call('/api/admin/products', { cookie, body: product(change) })).status, 400, JSON.stringify(change));
+  assert.equal(db.prepare('SELECT count(*) AS n FROM products').get().n, 1);
+});
+
+test('only menus added in admin can be deleted, and new admin routes need a login', async () => {
+  const { db, call, login } = setup();
+  const cookie = await login();
+  await call('/api/admin/menus', { cookie, body: menu() });
+  for (const [path, body] of [['products', product()], ['delete-product', { productId: 1 }], ['delete-menu', { menuId: 'T10' }]]) {
+    assert.equal((await call(`/api/admin/${path}`, { body })).status, 401);
+  }
+  assert.deepEqual((await call('/api/admin/data', { method: 'GET', cookie })).body.addedMenus, [{ menuId: 'T10', name: 'New menu' }]);
+  assert.equal((await call('/api/admin/delete-menu', { cookie, body: { menuId: 'T09' } })).status, 404);
+  assert.equal((await call('/api/admin/delete-menu', { cookie, body: { menuId: 'T10' } })).status, 200);
+  const left = db.prepare('SELECT (SELECT count(*) FROM menus) AS menus, (SELECT count(*) FROM menu_aliases) AS aliases, (SELECT count(*) FROM recipe_items) AS items, (SELECT count(*) FROM variants) AS variants').get();
+  assert.deepEqual({ ...left }, { menus: 1, aliases: 1, items: 0, variants: 0 });
+});

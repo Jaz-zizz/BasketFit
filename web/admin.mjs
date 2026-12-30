@@ -42,6 +42,35 @@ function showLogin() {
   byId('login-form').hidden = false;
 }
 
+function deleteButton(label, question, path, body, status) {
+  const button = element('button', { type: 'button', className: 'report', text: 'ลบ', 'aria-label': label });
+  button.addEventListener('click', async () => {
+    if (!confirm(question)) return;
+    button.disabled = true;
+    try {
+      await call(path, body);
+      await load();
+    } catch (error) {
+      status.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+  return button;
+}
+
+function renderAddedMenus(menus) {
+  const status = byId('added-status');
+  status.textContent = menus.length === 0 ? 'ยังไม่มี' : `${menus.length} เมนู`;
+  byId('added-menus').replaceChildren(...menus.map(({ menuId, name }) => element('li', {}, [
+    element('strong', { text: name }), deleteButton(`ลบเมนู ${name}`, `ลบเมนู "${name}"?`, 'delete-menu', { menuId }, status),
+  ])));
+}
+
+function showNewUnit() {
+  const unit = ingredients.get(byId('new-ingredient').value.trim())?.unit;
+  byId('new-unit').textContent = unit ? `(${unit})` : '';
+}
+
 function productRow(product) {
   const input = element('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', value: String(product.priceSatang / 100), 'aria-label': `ราคา ${product.productName} (บาท)` });
   const save = element('button', { type: 'submit', className: 'secondary', text: 'บันทึก' });
@@ -72,7 +101,8 @@ function productRow(product) {
     element('span', { className: 'detail', text: `${product.store} · ${product.productName} · ${product.packQuantity.toLocaleString('th-TH')} ${product.packUnit}` }),
     date,
     element('a', { href: product.productUrl, target: '_blank', rel: 'noopener noreferrer', text: `เปิดดูที่ ${product.store}` }),
-    form, status,
+    form, status, deleteButton(`ลบ ${product.productName}`, `ลบ "${product.productName}" ที่ ${product.store}? ถ้าเป็นราคาเดียวของ${product.ingredientName} เมนูที่ใช้จะเลือกไม่ได้`,
+      'delete-product', { productId: product.id }, status),
   ]);
 }
 
@@ -142,7 +172,9 @@ async function load() {
   byId('ingredient-names').replaceChildren(...data.ingredients.map(({ name }) => element('option', { value: name })));
   if (byId('recipe-lines').children.length === 0) addLine();
   renderProducts();
+  renderAddedMenus(data.addedMenus);
   updateRecipe();
+  showNewUnit();
   byId('page-status').textContent = '';
   byId('login-form').hidden = true;
   byId('logout').hidden = false;
@@ -188,6 +220,7 @@ byId('menu-form').addEventListener('submit', async (event) => {
     form.reset();
     byId('recipe-lines').replaceChildren();
     addLine();
+    await load();
     byId('menu-status').textContent = `เพิ่ม "${name}" แล้ว ${priced ? 'ผู้ใช้เลือกได้ทันที' : 'แต่ผู้ใช้ยังเลือกไม่ได้ เพราะราคาไม่ครบ'}`;
   } catch (error) {
     byId('menu-error').textContent = error.message;
@@ -196,6 +229,31 @@ byId('menu-form').addEventListener('submit', async (event) => {
   }
 });
 
+byId('product-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submit = form.querySelector('[type="submit"]');
+  submit.disabled = true;
+  byId('new-status').textContent = '';
+  byId('new-error').textContent = '';
+  const productName = byId('new-name').value.trim();
+  try {
+    await call('products', {
+      ingredientName: byId('new-ingredient').value, store: byId('new-store').value, productName, brand: byId('new-brand').value,
+      packQuantity: byId('new-quantity').valueAsNumber, price: byId('new-price').value.trim(), productUrl: byId('new-url').value,
+      qualityTier: byId('new-tier').value === '' ? null : Number(byId('new-tier').value),
+    });
+    form.reset();
+    await load();
+    byId('new-status').textContent = `เพิ่ม "${productName}" แล้ว`;
+  } catch (error) {
+    byId('new-error').textContent = error.message;
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+byId('new-ingredient').addEventListener('input', showNewUnit);
 byId('product-search').addEventListener('input', renderProducts);
 byId('recipe-lines').addEventListener('input', updateRecipe);
 byId('add-line').addEventListener('click', () => addLine().querySelector('input').focus());
