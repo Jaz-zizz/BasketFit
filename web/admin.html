@@ -25,6 +25,15 @@
     </form>
 
     <div id="admin-view" hidden>
+      <div class="filters" role="group" aria-label="ส่วนที่จะแก้">
+        <button type="button" data-tab="products" aria-pressed="true">สินค้าและราคา</button>
+        <button type="button" data-tab="menus" aria-pressed="false">เมนู</button>
+        <button type="button" data-tab="ingredients" aria-pressed="false">วัตถุดิบ</button>
+        <button type="button" data-tab="stores" aria-pressed="false">ร้าน</button>
+      </div>
+
+      <datalist id="ingredient-names"></datalist>
+      <div id="tab-products">
       <section class="card" aria-labelledby="price-title">
         <h2 id="price-title">แก้ราคาสินค้า</h2>
         <p class="price-note">เปิดหน้าร้านดูราคาก่อนบันทึก ระบบจะเปลี่ยนวันที่เก็บราคาเป็นวันนี้ แม้ราคาเท่าเดิม</p>
@@ -37,12 +46,12 @@
       </section>
 
       <form id="product-form" class="card field-group" aria-labelledby="product-form-title">
-        <h2 id="product-form-title">เพิ่มสินค้า</h2>
-        <p class="price-note">ใช้กับของที่ขายเป็นแพ็กเท่านั้น ไม่ใช้กับราคาต่อกิโลหรือของชั่ง วันที่เก็บราคาจะเป็นวันนี้</p>
+        <h2 id="product-form-title" tabindex="-1">เพิ่มสินค้า</h2>
+        <p id="product-form-note" class="price-note"></p>
         <label for="new-ingredient">วัตถุดิบ</label>
         <input id="new-ingredient" list="ingredient-names" autocomplete="off" required>
         <label for="new-store">ร้าน</label>
-        <select id="new-store"><option>Lotus's</option><option>Big C</option><option>Tops</option></select>
+        <select id="new-store"></select>
         <label for="new-name">ชื่อสินค้าตามหน้าร้าน</label>
         <input id="new-name" autocomplete="off" maxlength="200" required>
         <label for="new-brand">ยี่ห้อ (ไม่บังคับ)</label>
@@ -52,7 +61,7 @@
             <label for="new-quantity">ขนาดแพ็ก <span id="new-unit"></span></label>
             <input id="new-quantity" type="number" inputmode="decimal" min="0" step="any" required>
           </div>
-          <div>
+          <div id="new-price-field">
             <label for="new-price">ราคาต่อแพ็ก (บาท)</label>
             <input id="new-price" inputmode="decimal" autocomplete="off" required>
           </div>
@@ -64,10 +73,28 @@
         <p id="new-status" class="status" role="status"></p>
         <p id="new-error" class="error-text" role="alert"></p>
         <button type="submit" class="primary">บันทึกสินค้า</button>
+        <button id="product-cancel" type="button" class="cancel" hidden>ยกเลิกการแก้</button>
       </form>
+      </div>
+
+      <div id="tab-menus" hidden>
+      <section class="card" aria-labelledby="menus-title">
+        <h2 id="menus-title">แก้หรือลบเมนู</h2>
+        <div class="field-group">
+          <label for="menu-filter">ค้นหาเมนู</label>
+          <input id="menu-filter" type="search" autocomplete="off" placeholder="เช่น ราดหน้า">
+        </div>
+        <p id="menus-status" class="status" role="status"></p>
+        <p id="menus-error" class="error-text" role="alert"></p>
+        <ul id="menus-list" class="shopping-items admin-list"></ul>
+      </section>
 
       <form id="menu-form" class="card field-group" aria-labelledby="menu-form-title">
-        <h2 id="menu-form-title">เพิ่มเมนู</h2>
+        <h2 id="menu-form-title" tabindex="-1">เพิ่มเมนู</h2>
+        <div id="variant-field" hidden>
+          <label for="menu-variant">วิธีทำที่จะแก้</label>
+          <select id="menu-variant"></select>
+        </div>
         <label for="menu-name">ชื่อเมนู</label>
         <input id="menu-name" autocomplete="off" maxlength="100" required>
         <div class="field-row">
@@ -77,7 +104,7 @@
           </div>
           <div>
             <label for="menu-dish-type">คาวหรือหวาน</label>
-            <select id="menu-dish-type"><option value="savory">คาว</option><option value="sweet">หวาน</option></select>
+            <select id="menu-dish-type"><option id="dish-type-blank" value="" hidden disabled>ไม่ระบุ</option><option value="savory" selected>คาว</option><option value="sweet">หวาน</option></select>
           </div>
         </div>
         <label for="menu-aliases">ชื่อเรียกอื่น (ไม่บังคับ คั่นด้วย ,)</label>
@@ -89,19 +116,60 @@
 
         <h3>สูตรต่อ 1 จาน</h3>
         <p id="recipe-count" class="price-note" role="status"></p>
-        <datalist id="ingredient-names"></datalist>
         <ul id="recipe-lines"></ul>
         <button id="add-line" type="button" class="secondary">เพิ่มวัตถุดิบ</button>
         <p id="menu-status" class="status" role="status"></p>
         <p id="menu-error" class="error-text" role="alert"></p>
         <button type="submit" class="primary">บันทึกเมนู</button>
+        <button id="menu-cancel" type="button" class="cancel" hidden>ยกเลิกการแก้</button>
       </form>
+      </div>
 
-      <section class="card" aria-labelledby="added-title">
-        <h2 id="added-title">เมนูที่เพิ่มจากหน้านี้</h2>
-        <p id="added-status" class="status" role="status"></p>
-        <ul id="added-menus" class="shopping-items"></ul>
+      <div id="tab-ingredients" hidden>
+      <form id="ingredient-form" class="card field-group" aria-labelledby="ingredient-form-title">
+        <h2 id="ingredient-form-title" tabindex="-1">เพิ่มวัตถุดิบ</h2>
+        <p class="price-note">หน่วยต้องเป็นหน่วยเดียวกับที่ใช้ในสูตรและขนาดแพ็ก เปลี่ยนทีหลังได้เฉพาะตอนที่ยังไม่มีเมนูหรือสินค้าใช้</p>
+        <label for="ingredient-name">ชื่อวัตถุดิบ</label>
+        <input id="ingredient-name" autocomplete="off" maxlength="100" required>
+        <label for="ingredient-unit">หน่วย</label>
+        <input id="ingredient-unit" list="units" autocomplete="off" maxlength="20" placeholder="เช่น ก." required>
+        <datalist id="units"></datalist>
+        <p id="ingredient-saved" class="status" role="status"></p>
+        <p id="ingredient-error" class="error-text" role="alert"></p>
+        <button type="submit" class="primary">บันทึกวัตถุดิบ</button>
+        <button id="ingredient-cancel" type="button" class="cancel" hidden>ยกเลิกการแก้</button>
+      </form>
+      <section class="card" aria-labelledby="ingredients-title">
+        <h2 id="ingredients-title">วัตถุดิบทั้งหมด</h2>
+        <div class="field-group">
+          <label for="ingredient-filter">ค้นหาวัตถุดิบ</label>
+          <input id="ingredient-filter" type="search" autocomplete="off" placeholder="เช่น ต้นหอม">
+        </div>
+        <p id="ingredients-status" class="status" role="status"></p>
+        <p id="ingredients-error" class="error-text" role="alert"></p>
+        <ul id="ingredients-list" class="shopping-items admin-list"></ul>
       </section>
+      </div>
+
+      <div id="tab-stores" hidden>
+      <form id="store-form" class="card field-group" aria-labelledby="store-form-title">
+        <h2 id="store-form-title" tabindex="-1">เพิ่มร้าน</h2>
+        <p class="price-note">ร้านใหม่จะขึ้นในลิสต์ของผู้ใช้เมื่อมีสินค้าของร้านนั้นอย่างน้อย 1 รายการ</p>
+        <label for="store-name">ชื่อร้าน</label>
+        <input id="store-name" autocomplete="off" maxlength="50" required>
+        <label for="store-url">ลิงก์เว็บร้าน</label>
+        <input id="store-url" type="url" autocomplete="off" maxlength="500" placeholder="https://" required>
+        <p id="store-saved" class="status" role="status"></p>
+        <p id="store-error" class="error-text" role="alert"></p>
+        <button type="submit" class="primary">บันทึกร้าน</button>
+        <button id="store-cancel" type="button" class="cancel" hidden>ยกเลิกการแก้</button>
+      </form>
+      <section class="card" aria-labelledby="stores-title">
+        <h2 id="stores-title">ร้านทั้งหมด</h2>
+        <p id="stores-error" class="error-text" role="alert"></p>
+        <ul id="stores-list" class="shopping-items admin-list"></ul>
+      </section>
+      </div>
     </div>
   </main>
 </body>

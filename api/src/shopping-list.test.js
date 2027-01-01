@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildShoppingList } from './shopping-list.js';
+import { buildShoppingList as build } from './shopping-list.js';
+
+const buildShoppingList = (recipeItems, products, options) => build(recipeItems, products, { storeOrder: ["Lotus's", 'Big C', 'Tops'], ...options });
 
 const recipe = (ingredient_name, quantity, overrides = {}) => ({
   ingredient_name, quantity, unit: 'ก.', is_basic_seasoning: 0, ...overrides,

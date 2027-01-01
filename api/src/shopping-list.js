@@ -1,5 +1,3 @@
-// Fixed order used only to break exact ties, so the same input always gives the same list.
-export const STORE_ORDER = ["Lotus's", 'Big C', 'Tops'];
 // Quantities are compared as whole thousandths so sums such as 0.1 + 0.2 do not add an extra pack.
 const QUANTITY_SCALE = 1000;
 
@@ -41,9 +39,10 @@ function priceOption(product, needed) {
   return { product, packs, costSatang: packs * product.price_satang, leftover: packs * pack - needed };
 }
 
-function compareOptions(a, b) {
-  return a.costSatang - b.costSatang
-    || STORE_ORDER.indexOf(a.product.store) - STORE_ORDER.indexOf(b.product.store)
+// The store order only breaks exact ties, so the same input always gives the same list.
+function compareOptions(storeOrder) {
+  return (a, b) => a.costSatang - b.costSatang
+    || storeOrder.indexOf(a.product.store) - storeOrder.indexOf(b.product.store)
     || (a.product.product_url < b.product.product_url ? -1 : Number(a.product.product_url > b.product.product_url));
 }
 
@@ -84,6 +83,7 @@ function chooseWithinBudget(candidatesPerItem, budgetSatang) {
  * Builds the shopping list for one variant. Recipe quantities are for one serving and are multiplied by servings
  * before rounding up to whole packs, so two servings do not always cost twice as much.
  *
+ * storeOrder lists every store name; only products at these stores are offered per store.
  * recipeItems and products use the column names in schema.sql. Pass only current prices:
  * the cheapest product is chosen by what the shopper pays, packs × pack price.
  * With budgetSatang, items move to a better quality_tier while the total stays within the budget.
@@ -93,7 +93,7 @@ function chooseWithinBudget(candidatesPerItem, budgetSatang) {
  * Basic seasonings are returned in pantryItems and never priced.
  * totalSatang is null when any ingredient has no price, so a partial total cannot be shown.
  */
-export function buildShoppingList(recipeItems, products, { budgetSatang = null, owned = new Set(), stores = new Map(), servings = 1 } = {}) {
+export function buildShoppingList(recipeItems, products, { storeOrder, budgetSatang = null, owned = new Set(), stores = new Map(), servings = 1 }) {
   if (recipeItems.length === 0) throw new RangeError('recipeItems must not be empty');
 
   if (!Number.isSafeInteger(servings) || servings < 1) throw new RangeError('servings must be a positive integer');
@@ -110,12 +110,12 @@ export function buildShoppingList(recipeItems, products, { budgetSatang = null, 
     const options = products
       .filter((product) => product.ingredient_name === ingredientName && product.pack_unit === unit)
       .map((product) => priceOption(product, needed))
-      .sort(compareOptions);
+      .sort(compareOptions(storeOrder));
     if (options.length === 0) {
       missingIngredients.push(ingredientName);
       continue;
     }
-    const storeOptions = STORE_ORDER.flatMap((store) => options.find(({ product }) => product.store === store) ?? []);
+    const storeOptions = storeOrder.flatMap((store) => options.find(({ product }) => product.store === store) ?? []);
     const picked = storeOptions.find(({ product }) => product.store === stores.get(ingredientName));
     priced.push({ base, options: picked ? [picked] : options, storeOptions, storePicked: picked !== undefined });
   }

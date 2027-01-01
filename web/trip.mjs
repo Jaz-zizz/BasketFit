@@ -4,14 +4,19 @@ import { formatProduct } from './format.mjs';
 import { isServings, MIN_SERVINGS } from './servings.mjs';
 
 const TRIP_KEY = 'basketfit:shopping-trip';
-const STORES = ["Lotus's", 'Big C', 'Tops'];
+// Trips saved before stores came from the API were only for these.
+const OLD_STORES = [
+  { store: "Lotus's", url: 'https://www.lotuss.com/' },
+  { store: 'Big C', url: 'https://www.bigc.co.th/' },
+  { store: 'Tops', url: 'https://www.tops.co.th/' },
+];
 const MODES = ['cheapest', 'best'];
 
 const isText = (value) => typeof value === 'string' && value !== '';
 const isAmount = (value) => Number.isFinite(value) && value >= 0;
 
 // Items picked earlier stay picked after editing, unless they moved to another store or now need more packs.
-export function createTrip({ menu, budgetSatang, mode, servings }, toBuy, previous = null) {
+export function createTrip({ menu, budgetSatang, mode, servings, stores }, toBuy, previous = null) {
   const items = toBuy.map((item) => ({
     ingredientName: item.ingredientName, store: item.store, costSatang: item.costSatang, packs: item.packs,
     product: formatProduct(item), collectedDate: item.collectedDate,
@@ -19,7 +24,7 @@ export function createTrip({ menu, budgetSatang, mode, servings }, toBuy, previo
   const wasPicked = (item) => previous?.menuId === menu.menuId && previous.picked.includes(item.ingredientName)
     && previous.items.some((old) => old.ingredientName === item.ingredientName && old.store === item.store && old.packs >= item.packs);
   return {
-    active: true, menuId: menu.menuId, menuName: menu.name, mode, servings, budgetSatang, items,
+    active: true, menuId: menu.menuId, menuName: menu.name, mode, servings, budgetSatang, stores, items,
     picked: items.filter(wasPicked).map(({ ingredientName }) => ingredientName),
   };
 }
@@ -45,13 +50,15 @@ export function loadTrip(storage) {
   } catch {
     return null;
   }
-  const itemIsValid = (item) => isText(item?.ingredientName) && STORES.includes(item.store) && isAmount(item.costSatang)
+  const stores = trip?.stores ?? OLD_STORES;
+  const storesAreValid = Array.isArray(stores) && stores.every((row) => isText(row?.store) && isText(row.url) && row.url.startsWith('https://'));
+  const itemIsValid = (item) => isText(item?.ingredientName) && stores.some(({ store }) => store === item.store) && isAmount(item.costSatang)
     && isAmount(item.packs) && isText(item.product) && /^\d{4}-\d{2}-\d{2}$/.test(item.collectedDate);
-  const valid = isText(trip?.menuId) && isText(trip.menuName) && MODES.includes(trip.mode) && isAmount(trip.budgetSatang)
+  const valid = storesAreValid && isText(trip?.menuId) && isText(trip.menuName) && MODES.includes(trip.mode) && isAmount(trip.budgetSatang)
     && Array.isArray(trip.items) && trip.items.length > 0 && trip.items.every(itemIsValid) && Array.isArray(trip.picked);
   if (!valid) return null;
   const names = new Set(trip.items.map(({ ingredientName }) => ingredientName));
   // Trips saved before servings existed were for one.
   const servings = isServings(trip.servings) ? trip.servings : MIN_SERVINGS;
-  return { ...trip, servings, active: trip.active === true, picked: [...new Set(trip.picked)].filter((name) => names.has(name)) };
+  return { ...trip, stores, servings, active: trip.active === true, picked: [...new Set(trip.picked)].filter((name) => names.has(name)) };
 }

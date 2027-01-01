@@ -47,10 +47,22 @@ CREATE TABLE recipe_items (
         REFERENCES ingredients(ingredient_name, standard_unit)
 );
 
+-- The 3 stores in the CSV files. Others are added on the admin page (#24). sort_order breaks price ties.
+-- No colon in names: the API reads picks as "<ingredient>:<store>".
+CREATE TABLE stores (
+    name TEXT PRIMARY KEY NOT NULL CHECK (length(trim(name)) > 0 AND instr(name, ':') = 0),
+    url TEXT NOT NULL CHECK (url GLOB 'https://*'),
+    sort_order INTEGER NOT NULL
+);
+INSERT INTO stores (name, url, sort_order) VALUES
+    ('Lotus''s', 'https://www.lotuss.com/', 1),
+    ('Big C', 'https://www.bigc.co.th/', 2),
+    ('Tops', 'https://www.tops.co.th/', 3);
+
 CREATE TABLE products (
     id INTEGER PRIMARY KEY,
     ingredient_name TEXT NOT NULL,
-    store TEXT NOT NULL CHECK (store IN ('Lotus''s', 'Big C', 'Tops')),
+    store TEXT NOT NULL REFERENCES stores(name) ON UPDATE CASCADE,
     product_name TEXT NOT NULL CHECK (length(trim(product_name)) > 0),
     brand TEXT NOT NULL CHECK (length(trim(brand)) > 0),
     pack_quantity REAL NOT NULL CHECK (pack_quantity > 0),

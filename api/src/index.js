@@ -1,6 +1,6 @@
 import { ADMIN_ROUTES } from './admin.js';
 import { errorResponse, json, parseBahtToSatang, readJson } from './http.js';
-import { buildShoppingList, STORE_ORDER } from './shopping-list.js';
+import { buildShoppingList } from './shopping-list.js';
 
 const ID_PATTERN = /^[A-Za-z0-9-]{1,20}$/;
 // A menu has at most 10 main ingredients; the longest name is far below 100 characters.
@@ -28,7 +28,7 @@ function invalidServings() {
 }
 
 async function loadMenu(db, menuId) {
-  const [menus, variants, recipeItems, products] = await db.batch([
+  const [menus, variants, recipeItems, products, stores] = await db.batch([
     db.prepare('SELECT menu_id, name FROM menus WHERE menu_id = ?').bind(menuId),
     db.prepare('SELECT variant_id, variant_type, variant_name FROM variants WHERE menu_id = ? ORDER BY variant_id').bind(menuId),
     db.prepare(`SELECT r.variant_id, r.ingredient_name, r.quantity, r.unit, r.is_basic_seasoning
@@ -38,8 +38,12 @@ async function loadMenu(db, menuId) {
       FROM products WHERE ingredient_name IN (
         SELECT r.ingredient_name FROM recipe_items r JOIN variants v ON v.variant_id = r.variant_id WHERE v.menu_id = ?
       )`).bind(menuId),
+    db.prepare(`SELECT name, url, EXISTS (SELECT 1 FROM products p WHERE p.store = s.name) AS has_products
+      FROM stores s ORDER BY sort_order, name`),
   ]);
-  return { menu: menus.results[0], variants: variants.results, recipeItems: recipeItems.results, products: products.results };
+  return {
+    menu: menus.results[0], variants: variants.results, recipeItems: recipeItems.results, products: products.results, stores: stores.results,
+  };
 }
 
 async function getMenus(db) {
@@ -89,7 +93,7 @@ function parseStorePicks(values) {
     const split = value.lastIndexOf(':');
     const name = value.slice(0, split);
     const store = value.slice(split + 1);
-    if (split < 1 || name.length > MAX_INGREDIENT_LENGTH || !STORE_ORDER.includes(store)) return null;
+    if (split < 1 || name.length > MAX_INGREDIENT_LENGTH || store === '') return null;
     picks.set(name, store);
   }
   return picks.size > MAX_LISTED_ITEMS ? null : picks;
@@ -129,8 +133,8 @@ async function getShoppingList(url, db) {
     return errorResponse(400, 'INVALID_OWNED', 'รายการของที่มีแล้วไม่ถูกต้อง');
   }
 
-  const stores = parseStorePicks(url.searchParams.getAll('store'));
-  if (stores === null) return errorResponse(400, 'INVALID_STORE', 'ร้านที่เลือกไม่ถูกต้อง');
+  const storePicks = parseStorePicks(url.searchParams.getAll('store'));
+  if (storePicks === null) return errorResponse(400, 'INVALID_STORE', 'ร้านที่เลือกไม่ถูกต้อง');
 
   const mode = url.searchParams.get('mode') ?? 'cheapest';
   if (!MODES.includes(mode)) return errorResponse(400, 'INVALID_MODE', 'รูปแบบการเลือกของไม่ถูกต้อง');
@@ -138,12 +142,17 @@ async function getShoppingList(url, db) {
   const servings = parseServings(url);
   if (servings === null) return invalidServings();
 
-  const { menu, variants, recipeItems, products } = await loadMenu(db, menuId);
+  const { menu, variants, recipeItems, products, stores } = await loadMenu(db, menuId);
   if (!menu) return errorResponse(404, 'MENU_NOT_FOUND', 'ไม่พบเมนู');
+  const storeOrder = stores.map(({ name }) => name);
+  if ([...storePicks.values()].some((store) => !storeOrder.includes(store))) {
+    return errorResponse(400, 'INVALID_STORE', 'ร้านที่เลือกไม่ถูกต้อง');
+  }
+  const choices = { storeOrder, owned, stores: storePicks, servings };
 
   const options = variants.map((variant) => ({
     variant,
-    list: buildShoppingList(recipeItems.filter((item) => item.variant_id === variant.variant_id), products, { owned, stores, servings }),
+    list: buildShoppingList(recipeItems.filter((item) => item.variant_id === variant.variant_id), products, choices),
   }));
   const selected = variantId === null
     ? cheapestOption(options)
@@ -155,7 +164,7 @@ async function getShoppingList(url, db) {
 
   // The variant is chosen by its cheapest total in both modes; best then only improves the items in it.
   const list = mode === 'cheapest' ? selected.list : buildShoppingList(
-    recipeItems.filter((item) => item.variant_id === selected.variant.variant_id), products, { budgetSatang, owned, stores, servings },
+    recipeItems.filter((item) => item.variant_id === selected.variant.variant_id), products, { ...choices, budgetSatang },
   );
   return json({
     menu: { menuId: menu.menu_id, name: menu.name },
@@ -167,6 +176,8 @@ async function getShoppingList(url, db) {
     servings,
     budgetSatang,
     totalSatang: list.totalSatang,
+    // A store without any product yet would only add an empty choice to every item.
+    stores: stores.filter(({ has_products }) => has_products === 1).map(({ name, url }) => ({ store: name, url })),
     items: list.items.map(toResponseItem),
     pantryItems: list.pantryItems,
   });
@@ -182,17 +193,19 @@ async function getRandomMenu(url, db) {
   const servings = parseServings(url);
   if (servings === null) return invalidServings();
 
-  const [menus, recipeItems, products] = await db.batch([
+  const [menus, recipeItems, products, stores] = await db.batch([
     db.prepare('SELECT menu_id, name FROM menus ORDER BY menu_id'),
     db.prepare(`SELECT v.menu_id, r.variant_id, r.ingredient_name, r.quantity, r.unit, r.is_basic_seasoning
       FROM recipe_items r JOIN variants v ON v.variant_id = r.variant_id`),
     db.prepare('SELECT ingredient_name, store, pack_quantity, pack_unit, price_satang, product_url FROM products'),
+    db.prepare('SELECT name FROM stores ORDER BY sort_order, name'),
   ]);
+  const storeOrder = stores.results.map(({ name }) => name);
   const productsByIngredient = Map.groupBy(products.results, (product) => product.ingredient_name);
   const cheapestByMenu = new Map();
   for (const items of Map.groupBy(recipeItems.results, (item) => item.variant_id).values()) {
     const names = new Set(items.map((item) => item.ingredient_name));
-    const { totalSatang } = buildShoppingList(items, [...names].flatMap((name) => productsByIngredient.get(name) ?? []), { servings });
+    const { totalSatang } = buildShoppingList(items, [...names].flatMap((name) => productsByIngredient.get(name) ?? []), { storeOrder, servings });
     const menuId = items[0].menu_id;
     if (totalSatang !== null) cheapestByMenu.set(menuId, Math.min(totalSatang, cheapestByMenu.get(menuId) ?? Infinity));
   }

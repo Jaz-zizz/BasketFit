@@ -43,15 +43,9 @@ export function splitOwned(items, ownedNames) {
   };
 }
 
-// Same store order as the tie-break rule in api/src/shopping-list.js.
-const STORES = [
-  { store: "Lotus's", url: 'https://www.lotuss.com/' },
-  { store: 'Big C', url: 'https://www.bigc.co.th/' },
-  { store: 'Tops', url: 'https://www.tops.co.th/' },
-];
-
-export function groupByStore(items) {
-  return STORES
+// stores is the list from the API, [{ store, url }], in the order the app shows them.
+export function groupByStore(items, stores) {
+  return stores
     .map(({ store, url }) => {
       const storeItems = items.filter((item) => item.store === store);
       return { store, url, items: storeItems, subtotalSatang: storeItems.reduce((sum, item) => sum + item.costSatang, 0) };
@@ -60,9 +54,9 @@ export function groupByStore(items) {
 }
 
 // One row per store (#24). The current row shows what is in the list now; the others show what picking them would cost.
-export function storeChoices(item) {
+export function storeChoices(item, stores) {
   const cheapest = Math.min(...item.storeOptions.map(({ costSatang }) => costSatang));
-  return STORES.map(({ store }) => {
+  return stores.map(({ store }) => {
     const selected = store === item.store;
     const option = selected ? item : item.storeOptions.find((candidate) => candidate.store === store);
     if (!option) return { store, selected, option: null, note: 'ไม่มีข้อมูลราคา' };
@@ -73,30 +67,32 @@ export function storeChoices(item) {
 
 // What the list costs when one store is the main stop (#25). Items it does not have go to as few other stores
 // as possible, then to the cheapest of those. Stores that have nothing on the list are left out.
-export function storePlans(toBuy) {
+export function storePlans(toBuy, stores) {
   const optionAt = (item, store) => item.storeOptions.find((option) => option.store === store);
-  const cheapestIn = (item, stores) => stores.map((store) => optionAt(item, store)).filter(Boolean)
+  const cheapestIn = (item, names) => names.map((store) => optionAt(item, store)).filter(Boolean)
     .reduce((best, option) => (best && best.costSatang <= option.costSatang ? best : option), null);
-  const names = STORES.map(({ store }) => store);
+  const names = stores.map(({ store }) => store).filter((store) => toBuy.some((item) => optionAt(item, store)));
   const cheapestTotal = toBuy.reduce((sum, item) => sum + cheapestIn(item, names).costSatang, 0);
-  return names.flatMap((main) => {
+  return names.map((main) => {
     const missing = toBuy.filter((item) => !optionAt(item, main));
-    if (missing.length === toBuy.length) return [];
     const others = names.filter((store) => store !== main);
-    const costOf = (stores) => missing.reduce((sum, item) => sum + (cheapestIn(item, stores)?.costSatang ?? Infinity), 0);
-    const [first, second] = others;
-    const single = costOf([first]) <= costOf([second]) ? [first] : [second];
-    const extraStores = costOf(single) < Infinity ? single : others;
-    const chosen = toBuy.map((item) => ({ item, option: optionAt(item, main) ?? cheapestIn(item, extraStores) }));
+    const costOf = (extra) => missing.reduce((sum, item) => sum + (cheapestIn(item, extra)?.costSatang ?? Infinity), 0);
+    // Try every set of one extra store, then two, and so on. The first size that has everything wins, then the lowest cost.
+    let sets = [[]];
+    while (costOf(sets[0]) === Infinity) {
+      sets = sets.flatMap((set) => others.slice(others.indexOf(set.at(-1)) + 1).map((store) => [...set, store]))
+        .sort((a, b) => (costOf(a) < costOf(b) ? -1 : Number(costOf(a) > costOf(b))));
+    }
+    const chosen = toBuy.map((item) => ({ item, option: optionAt(item, main) ?? cheapestIn(item, sets[0]) }));
     const totalSatang = chosen.reduce((sum, { option }) => sum + option.costSatang, 0);
-    return [{
+    return {
       store: main,
       picks: new Map(chosen.map(({ item, option }) => [item.ingredientName, option.store])),
       totalSatang,
       extraSatang: totalSatang - cheapestTotal,
       others: others.map((store) => ({ store, count: chosen.filter(({ option }) => option.store === store).length })).filter(({ count }) => count > 0),
       collectedDates: chosen.map(({ option }) => option.collectedDate),
-    }];
+    };
   });
 }
 

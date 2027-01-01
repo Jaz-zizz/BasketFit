@@ -5,7 +5,7 @@ import { createTrip, loadTrip, saveTrip, setPicked, tripNote } from './trip.mjs'
 const item = (ingredientName, store, costSatang) => ({
   ingredientName, store, costSatang, packs: 1, productName: `${ingredientName}สด`, brand: null, collectedDate: '2026-12-16',
 });
-const list = { menu: { menuId: 'T01', name: 'ราดหน้าหมู' }, servings: 2, budgetSatang: 30000, mode: 'best' };
+const list = { menu: { menuId: 'T01', name: 'ราดหน้าหมู' }, servings: 2, budgetSatang: 30000, mode: 'best', stores: ["Lotus's", 'Big C', 'Tops', 'New'].map((store) => ({ store, url: 'https://example.com/' })) };
 const storageWith = (value) => ({ getItem: () => value });
 
 test('TC-50, TC-51: picking items counts up to a finished list and never changes the prices', () => {
@@ -43,4 +43,12 @@ test('a picked item is unticked when more servings need more packs', () => {
   const trip = setPicked(createTrip(list, [item]), 'A', true);
   assert.deepEqual(createTrip({ ...list, servings: 2 }, [item], trip).picked, ['A']);
   assert.deepEqual(createTrip({ ...list, servings: 5 }, [{ ...item, packs: 2 }], trip).picked, []);
+});
+
+test('#24: a trip keeps its own stores, and a trip saved before they existed still opens', () => {
+  const trip = createTrip(list, [item('ไข่ไก่', 'New', 6900)]);
+  assert.deepEqual(loadTrip(storageWith(JSON.stringify(trip))), trip);
+  const { stores, ...old } = createTrip(list, [item('ไข่ไก่', 'Tops', 6900)]);
+  assert.equal(loadTrip(storageWith(JSON.stringify(old))).stores.find(({ store }) => store === 'Tops').url, 'https://www.tops.co.th/');
+  assert.equal(loadTrip(storageWith(JSON.stringify({ ...trip, stores: [{ store: 'New', url: 'javascript:alert(1)' }] }))), null);
 });
