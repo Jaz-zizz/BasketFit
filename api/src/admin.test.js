@@ -181,16 +181,148 @@ test('invalid products save nothing', async () => {
   assert.equal(db.prepare('SELECT count(*) AS n FROM products').get().n, 1);
 });
 
-test('only menus added in admin can be deleted, and new admin routes need a login', async () => {
+const ROUTES = [['products', product()], ['edit-product', {}], ['delete-product', { productId: 1 }], ['edit-menu', {}], ['delete-menu', { menuId: 'T09' }],
+  ['ingredients', { name: 'X', unit: 'ก.' }], ['edit-ingredient', { name: 'Main 1', newName: 'X', unit: 'ก.' }], ['delete-ingredient', { name: 'Main 11' }],
+  ['stores', { name: 'X', url: 'https://x.com' }], ['edit-store', { name: 'Tops', newName: 'X', url: 'https://x.com' }], ['delete-store', { name: 'Big C' }]];
+
+const dump = (db) => JSON.stringify(['menus', 'menu_aliases', 'variants', 'recipe_items', 'ingredients', 'products', 'stores'].map((table) => db.prepare(`SELECT * FROM ${table}`).all()));
+
+test('every route that changes data needs a login and rejects an empty body without changing anything', async () => {
+  const { db, call, login } = setup();
+  const before = dump(db);
+  for (const [path, body] of ROUTES) assert.equal((await call(`/api/admin/${path}`, { body })).status, 401, path);
+  assert.equal((await call('/api/admin/menu?menu_id=T09', { method: 'GET' })).status, 401);
+  const cookie = await login();
+  for (const [path] of ROUTES) for (const body of [{}, null, [], 'x']) assert.equal((await call(`/api/admin/${path}`, { cookie, body })).status, 400, path);
+  assert.equal(dump(db), before);
+});
+
+test('TC-45: any menu can be edited and deleted, and users see it at once', async () => {
   const { db, call, login } = setup();
   const cookie = await login();
   await call('/api/admin/menus', { cookie, body: menu() });
-  for (const [path, body] of [['products', product()], ['delete-product', { productId: 1 }], ['delete-menu', { menuId: 'T10' }]]) {
-    assert.equal((await call(`/api/admin/${path}`, { body })).status, 401);
+  // A second way to cook it must stay untouched.
+  db.exec("INSERT INTO variants VALUES ('T10-R', 'T10', 'ready_made', 'Ready', 1, 5, 'Open', 'reviewed'); INSERT INTO recipe_items VALUES ('T10-R', 1, 'Main 2', 7, 'ก.', 0, 'reviewed'); UPDATE menus SET dish_type = NULL");
+  const loaded = (await call('/api/admin/menu?menu_id=T10', { method: 'GET', cookie })).body;
+  assert.deepEqual([loaded.name, loaded.dishType, loaded.aliases, loaded.variants.map(({ variantId, items }) => [variantId, items])], ['New menu', null, ['Nickname'], [
+    ['T10-H', [{ ingredientName: 'Main 1', quantity: 150 }, { ingredientName: 'Salt', quantity: 1 }]], ['T10-R', [{ ingredientName: 'Main 2', quantity: 7 }]],
+  ]]);
+  const edit = (changes) => call('/api/admin/edit-menu', { cookie, body: { menuId: 'T10', variantId: 'T10-H', ...menu({ dishType: null, ...changes }) } });
+  // Keeping its own name and alias is not a clash.
+  assert.equal((await edit({ aliases: ['Nickname', 'Second'], items: [{ ingredientName: 'Main 1', quantity: 250 }] })).status, 200);
+  const { body } = await call('/api/shopping-list?menu_id=T10&budget=500&variant_id=T10-H', { method: 'GET' });
+  assert.deepEqual([body.items[0].neededQuantity, body.totalSatang, body.pantryItems], [250, 15000, []]);
+  assert.equal(db.prepare("SELECT quantity FROM recipe_items WHERE variant_id = 'T10-R'").get().quantity, 7);
+  const before = dump(db);
+  for (const [changes, status] of [[{ name: 'Old menu' }, 409], [{ aliases: ['Old alias'] }, 409], [{ items: [] }, 400], [{ dishType: 'drink' }, 400],
+    [{ variantId: 'T09-H' }, 404], [{ menuId: 'T09' }, 404], [{ items: [{ ingredientName: 'Unknown', quantity: 1 }] }, 400]]) {
+    assert.equal((await edit(changes)).status, status, JSON.stringify(changes));
   }
-  assert.deepEqual((await call('/api/admin/data', { method: 'GET', cookie })).body.addedMenus, [{ menuId: 'T10', name: 'New menu' }]);
-  assert.equal((await call('/api/admin/delete-menu', { cookie, body: { menuId: 'T09' } })).status, 404);
-  assert.equal((await call('/api/admin/delete-menu', { cookie, body: { menuId: 'T10' } })).status, 200);
-  const left = db.prepare('SELECT (SELECT count(*) FROM menus) AS menus, (SELECT count(*) FROM menu_aliases) AS aliases, (SELECT count(*) FROM recipe_items) AS items, (SELECT count(*) FROM variants) AS variants').get();
-  assert.deepEqual({ ...left }, { menus: 1, aliases: 1, items: 0, variants: 0 });
+  assert.equal(dump(db), before);
+
+  for (const menuId of ['T09', 'T10']) assert.equal((await call('/api/admin/delete-menu', { cookie, body: { menuId } })).status, 200);
+  assert.equal((await call('/api/admin/delete-menu', { cookie, body: { menuId: 'T10' } })).status, 404);
+  assert.deepEqual(['menus', 'menu_aliases', 'variants', 'recipe_items'].map((table) => db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n), [0, 0, 0, 0]);
+});
+
+test('a product can be edited without touching its price or date', async () => {
+  const { db, call, login } = setup();
+  const cookie = await login();
+  const edit = (changes) => call('/api/admin/edit-product', { cookie, body: { productId: 1, productName: 'Renamed', brand: '', packQuantity: 250, qualityTier: 2, productUrl: 'https://www.tops.co.th/2', ...changes } });
+  assert.equal((await edit({})).status, 200);
+  const row = () => ({ ...db.prepare('SELECT product_name, brand, pack_quantity, price_satang, collected_date, product_url, quality_tier FROM products WHERE id = 1').get() });
+  assert.deepEqual(row(), { product_name: 'Renamed', brand: '-', pack_quantity: 250, price_satang: 5000, collected_date: '2026-12-16', product_url: 'https://www.tops.co.th/2', quality_tier: 2 });
+  for (const changes of [{ productName: '' }, { packQuantity: 0 }, { qualityTier: 9 }, { productUrl: 'https://www.bigc.co.th/product/1' }]) assert.equal((await edit(changes)).status, 400);
+  assert.equal((await edit({ productId: 99 })).status, 404);
+  // An old category link may stay while another field is fixed, but cannot be newly entered.
+  db.exec("UPDATE products SET product_url = 'https://www.tops.co.th/category/x'");
+  assert.equal((await edit({ productName: 'Fixed', productUrl: 'https://www.tops.co.th/category/x' })).status, 200);
+  assert.equal((await edit({ productUrl: 'https://www.tops.co.th/category/y' })).status, 400);
+  await call('/api/admin/products', { cookie, body: product({ ingredientName: 'Main 1' }) });
+  assert.equal((await edit({ productId: 2, productUrl: 'https://www.bigc.co.th/product/new' })).status, 200);
+  await call('/api/admin/products', { cookie, body: product({ ingredientName: 'Main 1' }) });
+  assert.equal((await edit({ productId: 2, productUrl: product().productUrl })).status, 409);
+});
+
+test('TC-44: ingredients can be added, renamed, and deleted only while nothing uses them', async () => {
+  const { db, call, login } = setup();
+  const cookie = await login();
+  const post = (path, body) => call(`/api/admin/${path}`, { cookie, body });
+  await post('menus', menu());
+  assert.equal((await post('ingredients', { name: 'Fresh', unit: 'ลูก' })).status, 201);
+  assert.equal((await post('ingredients', { name: 'Fresh', unit: 'ก.' })).status, 409);
+  assert.equal((await post('edit-ingredient', { name: 'Fresh', newName: 'Fresh 2', unit: 'ใบ' })).status, 200);
+  assert.deepEqual({ ...db.prepare("SELECT standard_unit, is_basic_seasoning FROM ingredients WHERE ingredient_name = 'Fresh 2'").get() }, { standard_unit: 'ใบ', is_basic_seasoning: 0 });
+  assert.equal((await post('delete-ingredient', { name: 'Fresh 2' })).status, 200);
+  assert.equal((await post('delete-ingredient', { name: 'Fresh 2' })).status, 404);
+
+  const blocked = await post('delete-ingredient', { name: 'Main 1' });
+  assert.equal(blocked.status, 409);
+  assert.match(blocked.body.error.message, /New menu.*1 รายการ/);
+  assert.equal((await post('edit-ingredient', { name: 'Main 1', newName: 'Main 1', unit: 'ลูก' })).status, 409);
+  assert.equal((await post('edit-ingredient', { name: 'Main 1', newName: 'Main 2', unit: 'ก.' })).status, 409);
+  // A rename follows into recipes and products, so the list costs the same.
+  assert.equal((await post('edit-ingredient', { name: 'Main 1', newName: 'Pork', unit: 'ก.' })).status, 200);
+  const { body } = await call('/api/shopping-list?menu_id=T10&budget=500', { method: 'GET' });
+  assert.deepEqual([body.items[0].ingredientName, body.totalSatang], ['Pork', 10000]);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+});
+
+test('there can be at most 100 ingredients', async () => {
+  const { db, call, login } = setup();
+  const cookie = await login();
+  for (let i = 13; i <= 99; i += 1) db.exec(`INSERT INTO ingredients VALUES ('Extra ${i}', 0, 'ก.', 'x', NULL)`);
+  assert.equal((await call('/api/admin/ingredients', { cookie, body: { name: 'Number 100', unit: 'ก.' } })).status, 201);
+  assert.equal((await call('/api/admin/ingredients', { cookie, body: { name: 'Number 101', unit: 'ก.' } })).body.error.code, 'TOO_MANY_INGREDIENTS');
+});
+
+test('TC-42: stores can be added, edited, and deleted only without products', async () => {
+  const { db, call, login } = setup();
+  const cookie = await login();
+  const post = (path, body) => call(`/api/admin/${path}`, { cookie, body });
+  await post('menus', menu());
+  const list = async (query = '') => (await call(`/api/shopping-list?menu_id=T10&budget=500${query}`, { method: 'GET' })).body;
+  for (const bad of [{ name: 'A:B', url: 'https://a.com' }, { name: '', url: 'https://a.com' }, { name: 'A', url: 'http://a.com' }, { name: 'A', url: 'javascript:alert(1)' }, { name: 'A', url: 'https://u:p@a.com' }]) {
+    assert.equal((await post('stores', bad)).status, 400, JSON.stringify(bad));
+  }
+  assert.equal((await post('stores', { name: 'Makro', url: 'https://www.makro.pro' })).status, 201);
+  assert.equal((await post('stores', { name: 'Makro', url: 'https://www.makro.pro' })).status, 409);
+  assert.deepEqual((await list()).stores, [{ store: 'Tops', url: 'https://www.tops.co.th/' }], 'stores without products are not offered');
+  // Products of a new store must link to that store.
+  const makro = product({ ingredientName: 'Main 1', store: 'Makro', price: '10', productUrl: 'https://www.makro.pro/p/1' });
+  assert.equal((await post('products', { ...makro, productUrl: 'https://www.tops.co.th/p/1' })).status, 400);
+  const { body: { productId } } = await post('products', makro);
+  assert.deepEqual([(await list()).items[0].store, (await list()).totalSatang, (await list('&store=Main%201:Tops')).totalSatang], ['Makro', 2000, 10000]);
+
+  assert.equal((await post('edit-store', { name: 'Makro', newName: 'Tops', url: 'https://www.makro.pro' })).status, 409);
+  assert.equal((await post('edit-store', { name: 'Nowhere', newName: 'X', url: 'https://x.com' })).status, 404);
+  assert.equal((await post('edit-store', { name: 'Makro', newName: 'Makro PRO', url: 'https://www.makro.pro/th' })).status, 200);
+  assert.deepEqual([(await list()).items[0].store, (await list()).stores.at(-1)], ['Makro PRO', { store: 'Makro PRO', url: 'https://www.makro.pro/th' }]);
+
+  const blocked = await post('delete-store', { name: 'Makro PRO' });
+  assert.deepEqual([blocked.status, /1 รายการ/.test(blocked.body.error.message)], [409, true]);
+  await post('delete-product', { productId });
+  assert.equal((await post('delete-store', { name: 'Makro PRO' })).status, 200);
+  assert.equal((await post('delete-store', { name: 'Makro PRO' })).status, 404);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM stores').get().n, 3);
+});
+
+test('the stores migration keeps every row of an older database', async () => {
+  const migration = await readFile(new URL('../migrations/2027-01-stores.sql', import.meta.url), 'utf8');
+  const db = new DatabaseSync(':memory:');
+  // The schema as it was before stores had their own table.
+  db.exec(schema.replace(/CREATE TABLE stores[\s\S]*?;\nINSERT INTO stores[\s\S]*?;/, '')
+    .replace('REFERENCES stores(name) ON UPDATE CASCADE', "CHECK (store IN ('Lotus''s', 'Big C', 'Tops'))"));
+  db.exec(`INSERT INTO ingredients VALUES ('A', 0, 'ก.', 'A', NULL);
+    INSERT INTO products VALUES (7, 'A', 'Lotus''s', 'A pack', 'Brand', 100, 'ก.', 5000, '2026-12-16', 'https://www.lotuss.com/1', 2)`);
+  const before = { ...db.prepare('SELECT * FROM products').get() };
+  db.exec(migration);
+  assert.deepEqual({ ...db.prepare('SELECT * FROM products').get() }, before);
+  const fresh = new DatabaseSync(':memory:');
+  fresh.exec(schema);
+  const shape = (base) => ['products', 'stores'].flatMap((table) => [
+    ...base.prepare(`SELECT * FROM pragma_table_info('${table}')`).all(), ...base.prepare(`SELECT * FROM pragma_foreign_key_list('${table}')`).all(),
+  ]).map((row) => ({ ...row }));
+  assert.deepEqual(shape(db), shape(fresh));
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
 });

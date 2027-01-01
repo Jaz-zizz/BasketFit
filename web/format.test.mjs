@@ -9,6 +9,8 @@ const menus = [
 ];
 const names = (options) => filterMenus(menus, options).map(({ name }) => name);
 
+const STORES = ["Lotus's", 'Big C', 'Tops'].map((store) => ({ store, url: `https://${store}` }));
+
 test('shows satang only when present', () => {
   assert.equal(formatBaht(14500), '145 บาท');
   assert.equal(formatBaht(9975), '99.75 บาท');
@@ -38,10 +40,10 @@ test('groups items by store in a fixed order with subtotals and skips unused sto
     { ingredientName: 'b', store: "Lotus's", costSatang: 3550 },
     { ingredientName: 'c', store: 'Tops', costSatang: 1025 },
   ];
-  const groups = groupByStore(items);
+  const groups = groupByStore(items, STORES);
   assert.deepEqual(groups.map(({ store, subtotalSatang }) => [store, subtotalSatang]), [["Lotus's", 3550], ['Tops', 5125]]);
   assert.deepEqual(groups[1].items.map(({ ingredientName }) => ingredientName), ['a', 'c']);
-  assert.deepEqual(groupByStore([...items].reverse()).map(({ store }) => store), ["Lotus's", 'Tops']);
+  assert.deepEqual(groupByStore([...items].reverse(), STORES).map(({ store }) => store), ["Lotus's", 'Tops']);
 });
 
 test('removes owned items from the list and total, and restores them (TC-26, TC-307, TC-309)', () => {
@@ -108,11 +110,11 @@ test('the random note names the menu or says how much budget is needed', () => {
 test('TC-45: store choices show the extra cost, the current item, and stores without a price', () => {
   const option = (store, costSatang) => ({ store, costSatang });
   const item = { store: "Lotus's", costSatang: 6700, storeOptions: [option("Lotus's", 6700), option('Tops', 6900)] };
-  assert.deepEqual(storeChoices(item).map(({ store, selected, note }) => [store, selected, note]), [
+  assert.deepEqual(storeChoices(item, STORES).map(({ store, selected, note }) => [store, selected, note]), [
     ["Lotus's", true, 'ถูกสุด'], ['Big C', false, 'ไม่มีข้อมูลราคา'], ['Tops', false, '+2 บาท'],
   ]);
   // An upgraded item shows what it really costs, not the cheapest product at that store.
-  assert.deepEqual(storeChoices({ ...item, costSatang: 8000 }).map(({ note }) => note), ['+13 บาท', 'ไม่มีข้อมูลราคา', '+2 บาท']);
+  assert.deepEqual(storeChoices({ ...item, costSatang: 8000 }, STORES).map(({ note }) => note), ['+13 บาท', 'ไม่มีข้อมูลราคา', '+2 บาท']);
 });
 
 test('the mode note says how many stores the shopper picked', () => {
@@ -127,7 +129,7 @@ const priced = (ingredientName, prices) => ({
 });
 
 test('TC-48: a store plan totals everything at one store and shows the extra cost', () => {
-  const plans = storePlans([priced('A', { "Lotus's": 10, Tops: 12 }), priced('B', { "Lotus's": 20, 'Big C': 15, Tops: 18 })]);
+  const plans = storePlans([priced('A', { "Lotus's": 10, Tops: 12 }), priced('B', { "Lotus's": 20, 'Big C': 15, Tops: 18 })], STORES);
   assert.deepEqual(plans.map(({ store, totalSatang, extraSatang, others }) => [store, totalSatang, extraSatang, others]), [
     ["Lotus's", 3000, 500, []], ['Big C', 2500, 0, [{ store: "Lotus's", count: 1 }]], ['Tops', 3000, 500, []],
   ]);
@@ -136,11 +138,19 @@ test('TC-48: a store plan totals everything at one store and shows the extra cos
 });
 
 test('TC-49: missing items use as few other stores as possible, and stores with nothing are left out', () => {
-  const [lotus] = storePlans([priced('A', { "Lotus's": 10 }), priced('B', { 'Big C': 5, Tops: 9 }), priced('C', { 'Big C': 20, Tops: 8 })]);
+  const [lotus] = storePlans([priced('A', { "Lotus's": 10 }), priced('B', { 'Big C': 5, Tops: 9 }), priced('C', { 'Big C': 20, Tops: 8 })], STORES);
   // Splitting B and C would cost 13, but one extra stop at Tops costs 17.
   assert.deepEqual([lotus.totalSatang, lotus.others], [2700, [{ store: 'Tops', count: 2 }]]);
-  const [split] = storePlans([priced('A', { "Lotus's": 10 }), priced('B', { 'Big C': 5 }), priced('C', { Tops: 8 })]);
+  const [split] = storePlans([priced('A', { "Lotus's": 10 }), priced('B', { 'Big C': 5 }), priced('C', { Tops: 8 })], STORES);
   assert.deepEqual(split.others, [{ store: 'Big C', count: 1 }, { store: 'Tops', count: 1 }]);
-  assert.deepEqual(storePlans([priced('A', { Tops: 8 })]).map(({ store }) => store), ['Tops']);
-  assert.deepEqual(storePlans([]), []);
+  assert.deepEqual(storePlans([priced('A', { Tops: 8 })], STORES).map(({ store }) => store), ['Tops']);
+  assert.deepEqual(storePlans([], STORES), [], STORES);
+});
+
+test('#24: a store plan works with more than 3 stores and still uses as few stops as possible', () => {
+  const stores = ['A', 'B', 'C', 'D'].map((store) => ({ store, url: `https://${store}` }));
+  const toBuy = [priced('1', { A: 10 }), priced('2', { B: 1, D: 9 }), priced('3', { C: 1, D: 9 }), priced('4', { B: 1, C: 1 })];
+  const [plan] = storePlans(toBuy, stores);
+  // B + C (3 baht), B + D (11), and C + D (11) all have everything, so the cheapest pair wins.
+  assert.deepEqual([plan.store, plan.totalSatang, plan.others], ['A', 1300, [{ store: 'B', count: 2 }, { store: 'C', count: 1 }]]);
 });

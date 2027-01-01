@@ -259,7 +259,7 @@ function storeRow(item, { store, selected, option, note }) {
 function compareStores(item) {
   if (item.storeOptions.length < 2) return [element('span', { text: `มีราคาแค่ที่ ${item.store}`, className: 'detail' })];
   const name = item.ingredientName;
-  const panel = element('div', { className: 'store-options', role: 'radiogroup', 'aria-label': `เลือกร้านที่จะซื้อ${name}` }, storeChoices(item).map((row) => storeRow(item, row)));
+  const panel = element('div', { className: 'store-options', role: 'radiogroup', 'aria-label': `เลือกร้านที่จะซื้อ${name}` }, storeChoices(item, state.list.stores).map((row) => storeRow(item, row)));
   if (item.storePicked) {
     const reset = element('button', { type: 'button', text: 'ให้แอปเลือกให้', className: 'secondary' });
     reset.addEventListener('click', () => pickStore(name, null));
@@ -410,11 +410,11 @@ function renderList(list) {
   const variant = list.variants.find(({ variantId }) => variantId === list.variantId);
   const { toBuy, owned, totalSatang } = splitOwned(list.items, state.owned);
   renderTotal(totalSatang, list.budgetSatang, toBuy);
-  const plans = storePlans(toBuy);
+  const plans = storePlans(toBuy, list.stores);
   const activePlan = plans.find(({ picks }) => toBuy.every((item) => item.storePicked && item.store === picks.get(item.ingredientName)));
   $('mode-note').textContent = activePlan ? planNote(activePlan) : modeNote(list.mode, toBuy, totalSatang > list.budgetSatang);
   renderPlans(list, toBuy, plans, activePlan);
-  const groups = groupByStore(toBuy);
+  const groups = groupByStore(toBuy, list.stores);
   const nodes = groups.map((group) => storeGroup(group, shoppingItem));
   if (list.variants.length > 1) nodes.unshift(element('p', { text: `วิธีทำ: ${variant.name}`, className: 'status' }));
   const leftovers = notableLeftovers(toBuy);
@@ -566,7 +566,7 @@ function tripItem(item) {
 
 // Only what is needed in the store: no choices that would change the list (#26).
 function showTrip() {
-  const { menuName, items, budgetSatang, servings } = state.trip;
+  const { menuName, items, budgetSatang, servings, stores } = state.trip;
   const totalSatang = items.reduce((sum, { costSatang }) => sum + costSatang, 0);
   const today = todayInThailand();
   const staleCount = items.filter(({ collectedDate }) => isStalePrice(collectedDate, today)).length;
@@ -580,7 +580,7 @@ function showTrip() {
     element('p', { text: 'ราคาจากเว็บไซต์ร้าน อาจต่างจากราคาหน้าร้าน', className: 'price-note' }),
     ...(staleCount > 0 ? [element('span', { text: `${STALE_PRICE_TEXT} ${staleCount} อย่าง`, className: 'stale' })] : []),
   );
-  $('trip-items').replaceChildren(...groupByStore(items).map((group) => storeGroup(group, tripItem)));
+  $('trip-items').replaceChildren(...groupByStore(items, stores).map((group) => storeGroup(group, tripItem)));
   $('plan-view').hidden = true;
   $('trip-view').hidden = false;
 }

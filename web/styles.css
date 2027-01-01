@@ -658,6 +658,24 @@ button {
   gap: 8px;
 }
 
+.admin h2:focus {
+  outline: none;
+}
+
+.admin-list li {
+  align-items: center;
+}
+
+.row-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.admin .cancel {
+  width: 100%;
+  margin-top: 8px;
+}
+
 #product-list .price-note,
 #product-list .error-text,
 #product-list a {
