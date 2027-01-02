@@ -139,3 +139,8 @@ test('matches an exhaustive search and does not depend on product order', () => 
     assert.deepEqual(buildShoppingList(need(...names), [...products].reverse(), { budgetSatang }), list);
   }
 });
+
+test('a weighed item is charged for every started 100 g', () => {
+  const cost = (needed) => buildShoppingList([recipe('A', needed)], [product('A', 100, 1250, { sold_by_weight: 1 })]).items[0].costSatang;
+  assert.deepEqual([5, 100, 101, 250].map(cost), [1250, 1250, 2500, 3750]);
+});

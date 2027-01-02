@@ -63,12 +63,12 @@ test('returns the list with pack, store, date, and link for every priced item', 
   assert.equal(body.totalSatang, 6000);
   assert.deepEqual(body.items, [{
     ingredientName: 'Pork', neededQuantity: 250, unit: 'ก.', packs: 1, costSatang: 6000, leftoverQuantity: 250,
-    productName: 'Pork Tops', brand: 'Brand', store: 'Tops', packQuantity: 500, packPriceSatang: 6000,
+    productName: 'Pork Tops', brand: 'Brand', store: 'Tops', packQuantity: 500, soldByWeight: false, packPriceSatang: 6000,
     collectedDate: '2026-12-16', productUrl: 'https://www.tops.co.th/500', qualityTier: null, upgraded: false,
     storePicked: false,
     storeOptions: [
-      { store: "Lotus's", costSatang: 7000, packs: 2, productName: "Pork Lotus's", brand: 'Brand', packQuantity: 200, collectedDate: '2026-12-16' },
-      { store: 'Tops', costSatang: 6000, packs: 1, productName: 'Pork Tops', brand: 'Brand', packQuantity: 500, collectedDate: '2026-12-16' },
+      { store: "Lotus's", costSatang: 7000, packs: 2, productName: "Pork Lotus's", brand: 'Brand', packQuantity: 200, soldByWeight: false, collectedDate: '2026-12-16' },
+      { store: 'Tops', costSatang: 6000, packs: 1, productName: 'Pork Tops', brand: 'Brand', packQuantity: 500, soldByWeight: false, collectedDate: '2026-12-16' },
     ],
   }]);
   assert.deepEqual(body.pantryItems, [{ ingredientName: 'Salt', neededQuantity: 5, unit: 'ก.' }]);

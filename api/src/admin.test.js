@@ -14,7 +14,7 @@ function setup() {
   const ingredient = db.prepare("INSERT INTO ingredients VALUES (?, ?, 'ก.', ?, NULL)");
   for (let i = 1; i <= 11; i += 1) ingredient.run(`Main ${i}`, 0, `Main ${i}`);
   ingredient.run('Salt', 1, 'Salt');
-  db.exec(`INSERT INTO products VALUES (1, 'Main 1', 'Tops', 'Main 1 pack', 'Brand', 100, 'ก.', 5000, '2026-12-16', 'https://www.tops.co.th/1', NULL)`);
+  db.exec(`INSERT INTO products VALUES (1, 'Main 1', 'Tops', 'Main 1 pack', 'Brand', 100, 'ก.', 5000, '2026-12-16', 'https://www.tops.co.th/1', NULL, 0)`);
   // D1 runs a batch as one transaction.
   const DB = {
     prepare: (sql) => ({ sql, values: [], bind: (...values) => ({ sql, values }) }),
@@ -307,17 +307,19 @@ test('TC-42: stores can be added, edited, and deleted only without products', as
   assert.equal(db.prepare('SELECT count(*) AS n FROM stores').get().n, 3);
 });
 
-test('the stores migration keeps every row of an older database', async () => {
-  const migration = await readFile(new URL('../migrations/2027-01-stores.sql', import.meta.url), 'utf8');
+test('the migrations keep every row of an older database', async () => {
+  const [stores, soldByWeight] = await Promise.all(['stores', 'sold-by-weight'].map((name) => readFile(new URL(`../migrations/2027-01-${name}.sql`, import.meta.url), 'utf8')));
   const db = new DatabaseSync(':memory:');
   // The schema as it was before stores had their own table.
   db.exec(schema.replace(/CREATE TABLE stores[\s\S]*?;\nINSERT INTO stores[\s\S]*?;/, '')
-    .replace('REFERENCES stores(name) ON UPDATE CASCADE', "CHECK (store IN ('Lotus''s', 'Big C', 'Tops'))"));
+    .replace('REFERENCES stores(name) ON UPDATE CASCADE', "CHECK (store IN ('Lotus''s', 'Big C', 'Tops'))")
+    .replace(/ {4}sold_by_weight .*\n/, ''));
   db.exec(`INSERT INTO ingredients VALUES ('A', 0, 'ก.', 'A', NULL);
     INSERT INTO products VALUES (7, 'A', 'Lotus''s', 'A pack', 'Brand', 100, 'ก.', 5000, '2026-12-16', 'https://www.lotuss.com/1', 2)`);
   const before = { ...db.prepare('SELECT * FROM products').get() };
-  db.exec(migration);
-  assert.deepEqual({ ...db.prepare('SELECT * FROM products').get() }, before);
+  db.exec(stores);
+  db.exec(soldByWeight);
+  assert.deepEqual({ ...db.prepare('SELECT * FROM products').get() }, { ...before, sold_by_weight: 0 });
   const fresh = new DatabaseSync(':memory:');
   fresh.exec(schema);
   const shape = (base) => ['products', 'stores'].flatMap((table) => [

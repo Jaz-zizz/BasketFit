@@ -3,6 +3,11 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // The single price source for all three stores. Update this name when a new collection round replaces the file.
+// Vegetables that stores sell by weight and price per kilogram. They are bought in steps of 100 g, rounded up.
+// Other sold_by_weight rows stay out: some are really per pack or per piece, such as eggs and limes at Big C.
+const WEIGHED_INGREDIENTS = new Set(['ต้นหอม', 'กะหล่ำปลี', 'ผักกาดขาว', 'แครอท', 'มะละกอดิบ']);
+const WEIGHED_STEP_GRAMS = 100;
+
 export const PRICE_FILE = 'prices-all-2026-12-22.csv';
 const TABLES = {
   'menus.csv': {
@@ -248,7 +253,11 @@ function validateProduct(product, ingredientsByName, eligibleByIngredient, eligi
 
   const soldByWeight = product.sold_by_weight.trim();
   let parsedPack;
-  if (soldByWeight === '1') {
+  const weighed = soldByWeight === '1' && WEIGHED_INGREDIENTS.has(product.ingredient_name);
+  if (weighed) {
+    // The price of these rows is per kilogram, whatever pack_qty says.
+    parsedPack = { amount: WEIGHED_STEP_GRAMS, dimension: 'mass', unit: 'g' };
+  } else if (soldByWeight === '1') {
     addProductIssue(incomplete, product, 'Sold by weight; the price is not a fixed full-pack price');
     eligible = false;
   } else if (soldByWeight !== '' && soldByWeight !== '0') {
@@ -343,7 +352,8 @@ function validateProduct(product, ingredientsByName, eligibleByIngredient, eligi
     ...product,
     packQuantity: parsedPack.amount / normalizeUnit(ingredient.units_used).factor,
     packUnit: ingredient.units_used,
-    priceSatang: Math.round(Number(price) * 100),
+    priceSatang: Math.round(Number(price) * 100 * (weighed ? WEIGHED_STEP_GRAMS / 1000 : 1)),
+    soldByWeight: weighed ? 1 : 0,
   };
 }
 

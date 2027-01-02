@@ -52,3 +52,10 @@ test('#24: a trip keeps its own stores, and a trip saved before they existed sti
   assert.equal(loadTrip(storageWith(JSON.stringify(old))).stores.find(({ store }) => store === 'Tops').url, 'https://www.tops.co.th/');
   assert.equal(loadTrip(storageWith(JSON.stringify({ ...trip, stores: [{ store: 'New', url: 'javascript:alert(1)' }] }))), null);
 });
+
+test('a trip saved before weighed items existed shows packs', () => {
+  const trip = createTrip(list, [{ ...item('ต้นหอม', 'Tops', 1250), packQuantity: 100, unit: 'ก.', soldByWeight: true }]);
+  assert.equal(trip.items[0].amount, 'ชั่งประมาณ 100 ก.');
+  const old = { ...trip, items: trip.items.map(({ amount, ...rest }) => rest) };
+  assert.equal(loadTrip(storageWith(JSON.stringify(old))).items[0].amount, '1 แพ็ก');
+});
