@@ -1,6 +1,6 @@
 # API และฐานข้อมูล
 
-API ใช้ Cloudflare Workers กับ D1 ตาม Sprint Plan v4 ไม่มี dependency ตอนรัน
+API ใช้ Cloudflare Workers กับ D1 ตาม Sprint Plan v6.1 ไม่มี dependency ตอนรัน
 
 ตอนนี้มี schema และตัวตรวจ CSV แบบอ่านอย่างเดียวแล้ว ไฟล์ข้อมูลต้นฉบับอยู่ที่ `../data/` มี endpoint ลิสต์ซื้อที่รันในเครื่องได้ (ดู `src/README.md`) ยังไม่ deploy และยังไม่มีการเขียนฐานข้อมูลบน Cloudflare
 
