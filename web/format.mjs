@@ -19,9 +19,15 @@ export function formatQuantity(quantity, unit) {
   return `${quantity.toLocaleString('th-TH', { maximumFractionDigits: 3 })} ${unit}`;
 }
 
+// How much to take: whole packs, or a weight for vegetables weighed at the store.
+export function formatAmount({ packs, packQuantity, soldByWeight }, unit) {
+  return soldByWeight ? `ชั่งประมาณ ${formatQuantity(packs * packQuantity, unit)}` : `${packs} แพ็ก`;
+}
+
 // Some source rows only repeat the ingredient as the product name; add the brand so shoppers can find the item.
-export function formatProduct({ productName, ingredientName, brand }) {
-  return productName === ingredientName ? `${productName} ยี่ห้อ ${brand}` : productName;
+// Weighed vegetables have no real brand.
+export function formatProduct({ productName, ingredientName, brand, soldByWeight }) {
+  return productName === ingredientName && !soldByWeight ? `${productName} ยี่ห้อ ${brand}` : productName;
 }
 
 // PO decision, 22 Dec 2026: show leftovers from 10% of a pack upwards.

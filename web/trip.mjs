@@ -1,6 +1,6 @@
 // The list being shopped from (#26). It is a copy kept on this device, so prices and stores stay as they were
 // when the shopper pressed "ใช้ลิสต์นี้", even with no signal in the store. Nothing here is sent.
-import { formatProduct } from './format.mjs';
+import { formatAmount, formatProduct } from './format.mjs';
 import { isServings, MIN_SERVINGS } from './servings.mjs';
 
 const TRIP_KEY = 'basketfit:shopping-trip';
@@ -18,7 +18,7 @@ const isAmount = (value) => Number.isFinite(value) && value >= 0;
 // Items picked earlier stay picked after editing, unless they moved to another store or now need more packs.
 export function createTrip({ menu, budgetSatang, mode, servings, stores }, toBuy, previous = null) {
   const items = toBuy.map((item) => ({
-    ingredientName: item.ingredientName, store: item.store, costSatang: item.costSatang, packs: item.packs,
+    ingredientName: item.ingredientName, store: item.store, costSatang: item.costSatang, packs: item.packs, amount: formatAmount(item, item.unit),
     product: formatProduct(item), collectedDate: item.collectedDate,
   }));
   const wasPicked = (item) => previous?.menuId === menu.menuId && previous.picked.includes(item.ingredientName)
@@ -53,12 +53,14 @@ export function loadTrip(storage) {
   const stores = trip?.stores ?? OLD_STORES;
   const storesAreValid = Array.isArray(stores) && stores.every((row) => isText(row?.store) && isText(row.url) && row.url.startsWith('https://'));
   const itemIsValid = (item) => isText(item?.ingredientName) && stores.some(({ store }) => store === item.store) && isAmount(item.costSatang)
-    && isAmount(item.packs) && isText(item.product) && /^\d{4}-\d{2}-\d{2}$/.test(item.collectedDate);
+    && isAmount(item.packs) && isText(item.product) && (item.amount === undefined || isText(item.amount)) && /^\d{4}-\d{2}-\d{2}$/.test(item.collectedDate);
   const valid = storesAreValid && isText(trip?.menuId) && isText(trip.menuName) && MODES.includes(trip.mode) && isAmount(trip.budgetSatang)
     && Array.isArray(trip.items) && trip.items.length > 0 && trip.items.every(itemIsValid) && Array.isArray(trip.picked);
   if (!valid) return null;
   const names = new Set(trip.items.map(({ ingredientName }) => ingredientName));
+  // Trips saved before weighed items existed only had packs.
+  const items = trip.items.map((item) => ({ ...item, amount: item.amount ?? `${item.packs} แพ็ก` }));
   // Trips saved before servings existed were for one.
   const servings = isServings(trip.servings) ? trip.servings : MIN_SERVINGS;
-  return { ...trip, stores, servings, active: trip.active === true, picked: [...new Set(trip.picked)].filter((name) => names.has(name)) };
+  return { ...trip, stores, servings, items, active: trip.active === true, picked: [...new Set(trip.picked)].filter((name) => names.has(name)) };
 }

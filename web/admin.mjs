@@ -258,7 +258,7 @@ function productRow(product) {
   });
   return element('li', {}, [
     element('strong', { text: product.ingredientName }), price,
-    element('span', { className: 'detail', text: `${product.store} · ${product.productName} · ${product.packQuantity.toLocaleString('th-TH')} ${product.packUnit}` }),
+    element('span', { className: 'detail', text: `${product.store} · ${product.productName} · ${product.soldByWeight ? 'ของชั่ง ราคาต่อ ' : ''}${product.packQuantity.toLocaleString('th-TH')} ${product.packUnit}` }),
     date,
     element('a', { href: product.productUrl, target: '_blank', rel: 'noopener noreferrer', text: `เปิดดูที่ ${product.store}` }),
     form, status, element('span', { className: 'row-actions' }, [editButton(`แก้ ${product.productName}`, () => editProduct(product)), deleteButton(`ลบ ${product.productName}`, `ลบ "${product.productName}" ที่ ${product.store}? ถ้าเป็นราคาเดียวของ${product.ingredientName} เมนูที่ใช้จะเลือกไม่ได้`,

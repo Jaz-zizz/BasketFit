@@ -34,7 +34,7 @@ async function loadMenu(db, menuId) {
     db.prepare(`SELECT r.variant_id, r.ingredient_name, r.quantity, r.unit, r.is_basic_seasoning
       FROM recipe_items r JOIN variants v ON v.variant_id = r.variant_id
       WHERE v.menu_id = ? ORDER BY r.variant_id, r.line_no`).bind(menuId),
-    db.prepare(`SELECT ingredient_name, store, product_name, brand, pack_quantity, pack_unit, price_satang, collected_date, product_url, quality_tier
+    db.prepare(`SELECT ingredient_name, store, product_name, brand, pack_quantity, pack_unit, price_satang, collected_date, product_url, quality_tier, sold_by_weight
       FROM products WHERE ingredient_name IN (
         SELECT r.ingredient_name FROM recipe_items r JOIN variants v ON v.variant_id = r.variant_id WHERE v.menu_id = ?
       )`).bind(menuId),
@@ -82,6 +82,7 @@ function toStoreOption({ product, packs, costSatang }) {
     productName: product.product_name,
     brand: product.brand,
     packQuantity: product.pack_quantity,
+    soldByWeight: product.sold_by_weight === 1,
     collectedDate: product.collected_date,
   };
 }
@@ -106,6 +107,7 @@ function toResponseItem({ product, storeOptions, ...item }) {
     brand: product.brand,
     store: product.store,
     packQuantity: product.pack_quantity,
+    soldByWeight: product.sold_by_weight === 1,
     packPriceSatang: product.price_satang,
     collectedDate: product.collected_date,
     productUrl: product.product_url,

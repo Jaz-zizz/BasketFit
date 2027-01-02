@@ -312,3 +312,14 @@ test('rejects invalid prices, dates, URLs, and inconsistent recipe units', () =>
   assert.ok(result.errors.some(({ message }) => message.includes('valid https URL')));
   assert.ok(result.errors.some(({ message }) => message.includes('must match units_used')));
 });
+
+test('vegetables priced per kilogram are bought in steps of 100 g, and other weighed rows stay out', () => {
+  const files = makeDataset();
+  addProduct(files, { ingredient_name: 'ต้นหอม', product_name: 'ต้นหอม', pack_qty: '1', sold_by_weight: '1', price: '125.00', quality_tier: '', tier_review_status: '' });
+  addProduct(files, { ingredient_name: 'Synthetic ingredient 1', pack_qty: '1', sold_by_weight: '1', price: '55' });
+  files['ingredients.csv'] += '\nต้นหอม,0,ก.,ต้นหอม,';
+  const result = validateData(files);
+  assert.deepEqual(result.errors, []);
+  const weighed = result.data.products.filter(({ soldByWeight }) => soldByWeight === 1);
+  assert.deepEqual(weighed.map((row) => [row.ingredient_name, row.packQuantity, row.packUnit, row.priceSatang]), [['ต้นหอม', 100, 'ก.', 1250]]);
+});

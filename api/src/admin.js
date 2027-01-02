@@ -93,7 +93,7 @@ async function getData(url, db) {
         (SELECT count(DISTINCT v.menu_id) FROM recipe_items r JOIN variants v ON v.variant_id = r.variant_id
           WHERE r.ingredient_name = i.ingredient_name) AS menu_count
       FROM ingredients i ORDER BY ingredient_name`),
-    db.prepare(`SELECT id, ingredient_name, store, product_name, brand, pack_quantity, pack_unit, price_satang, collected_date, product_url, quality_tier
+    db.prepare(`SELECT id, ingredient_name, store, product_name, brand, pack_quantity, pack_unit, price_satang, collected_date, product_url, quality_tier, sold_by_weight
       FROM products ORDER BY ingredient_name, store, id`),
     db.prepare('SELECT menu_id, name FROM menus ORDER BY menu_id'),
     db.prepare('SELECT name, url, (SELECT count(*) FROM products p WHERE p.store = s.name) AS product_count FROM stores s ORDER BY sort_order, name'),
@@ -107,6 +107,7 @@ async function getData(url, db) {
       id: row.id, ingredientName: row.ingredient_name, store: row.store, productName: row.product_name, brand: row.brand,
       packQuantity: row.pack_quantity, packUnit: row.pack_unit, priceSatang: row.price_satang,
       collectedDate: row.collected_date, productUrl: row.product_url, qualityTier: row.quality_tier,
+      soldByWeight: row.sold_by_weight === 1,
     })),
     menus: menus.results.map((row) => ({ menuId: row.menu_id, name: row.name })),
     stores: stores.results.map((row) => ({ name: row.name, url: row.url, productCount: row.product_count })),

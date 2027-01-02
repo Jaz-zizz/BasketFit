@@ -81,6 +81,8 @@ CREATE TABLE products (
         quality_tier IS NULL
         OR (typeof(quality_tier) = 'integer' AND quality_tier >= 1)
     ),
+    -- 1 = weighed at the store. pack_quantity is then the step it is bought in and price_satang the price of one step.
+    sold_by_weight INTEGER NOT NULL DEFAULT 0 CHECK (sold_by_weight IN (0, 1)),
     FOREIGN KEY (ingredient_name, pack_unit)
         REFERENCES ingredients(ingredient_name, standard_unit)
 );

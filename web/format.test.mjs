@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned, storeChoices, storePlans, planNote, modeNote, isStalePrice, todayInThailand, randomNote } from './format.mjs';
+import { formatAmount, compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, notableLeftovers, splitOwned, storeChoices, storePlans, planNote, modeNote, isStalePrice, todayInThailand, randomNote } from './format.mjs';
 
 const menus = [
   { name: 'ลาบหมู', cuisine: 'thai', aliases: [], priceComplete: false },
@@ -153,4 +153,10 @@ test('#24: a store plan works with more than 3 stores and still uses as few stop
   const [plan] = storePlans(toBuy, stores);
   // B + C (3 baht), B + D (11), and C + D (11) all have everything, so the cheapest pair wins.
   assert.deepEqual([plan.store, plan.totalSatang, plan.others], ['A', 1300, [{ store: 'B', count: 2 }, { store: 'C', count: 1 }]]);
+});
+
+test('weighed items show a weight instead of packs', () => {
+  assert.equal(formatAmount({ packs: 2, packQuantity: 100, soldByWeight: true }, 'ก.'), 'ชั่งประมาณ 200 ก.');
+  assert.equal(formatAmount({ packs: 2, packQuantity: 100, soldByWeight: false }, 'ก.'), '2 แพ็ก');
+  assert.equal(formatProduct({ productName: 'แครอท', ingredientName: 'แครอท', brand: '-', soldByWeight: true }), 'แครอท');
 });

@@ -1,5 +1,5 @@
 import { withoutCommas } from './budget.mjs';
-import { compareWithBudget, filterMenus, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, planNote, randomNote, splitOwned, storeChoices, storePlans, todayInThailand } from './format.mjs';
+import { compareWithBudget, filterMenus, formatAmount, formatBaht, formatDate, formatProduct, formatQuantity, groupByStore, isStalePrice, modeNote, notableLeftovers, planNote, randomNote, splitOwned, storeChoices, storePlans, todayInThailand } from './format.mjs';
 import { clearSavedData, loadChoice, saveChoice } from './last-choice.mjs';
 import { MAX_SERVINGS, MIN_SERVINGS, stepServings } from './servings.mjs';
 import { createTrip, loadTrip, saveTrip, setPicked, tripNote } from './trip.mjs';
@@ -248,7 +248,7 @@ function storeRow(item, { store, selected, option, note }) {
   if (option) {
     const stale = isStalePrice(option.collectedDate, todayInThailand()) ? ` · ${STALE_PRICE_TEXT}` : '';
     text.push(element('span', {
-      text: `${formatProduct({ ...option, ingredientName: item.ingredientName })} · ${option.packs} แพ็ก · ราคา ณ วันที่ ${formatDate(option.collectedDate)}${stale}`,
+      text: `${formatProduct({ ...option, ingredientName: item.ingredientName })} · ${formatAmount(option, item.unit)} · ราคา ณ วันที่ ${formatDate(option.collectedDate)}${stale}`,
       className: 'detail',
     }));
   }
@@ -365,7 +365,9 @@ function shoppingItem(item) {
     element('span', { text: formatProduct(item), className: 'detail' }),
     ...(item.upgraded ? [element('span', { text: 'อัปเกรดเป็นของที่ดีกว่าในงบ', className: 'upgraded' })] : []),
     element('span', {
-      text: `ซื้อ ${item.packs} แพ็ก (แพ็กละ ${formatQuantity(item.packQuantity, item.unit)} ราคา ${formatBaht(item.packPriceSatang)})`,
+      text: item.soldByWeight
+        ? `${formatAmount(item, item.unit)} (${formatQuantity(item.packQuantity, item.unit)} ละ ${formatBaht(item.packPriceSatang)})`
+        : `ซื้อ ${formatAmount(item, item.unit)} (แพ็กละ ${formatQuantity(item.packQuantity, item.unit)} ราคา ${formatBaht(item.packPriceSatang)})`,
       className: 'detail',
     }),
     element('span', { className: 'detail' }, [
@@ -421,7 +423,7 @@ function renderList(list) {
   if (leftovers.length > 0) {
     nodes.push(
       element('h3', { text: 'ของที่จะเหลือ (โดยประมาณ)' }),
-      element('p', { text: 'จ่ายเต็มแพ็กในยอดรวมแล้ว เก็บไว้ใช้มื้อต่อไปได้', className: 'price-note' }),
+      element('p', { text: 'รวมในยอดที่จ่ายแล้ว เก็บไว้ใช้มื้อต่อไปได้', className: 'price-note' }),
       element('ul', { className: 'leftovers' }, leftovers.map((item) => element('li', {
         text: `${item.ingredientName}เหลือ ${formatQuantity(item.leftoverQuantity, item.unit)}`,
       }))),
@@ -556,7 +558,7 @@ function tripItem(item) {
     input,
     element('span', {}, [
       element('strong', { text: item.ingredientName }),
-      element('span', { text: `${item.packs} แพ็ก · ${item.product}`, className: 'detail' }),
+      element('span', { text: `${item.amount} · ${item.product}`, className: 'detail' }),
       element('span', { text: `ราคา ณ วันที่ ${formatDate(item.collectedDate)}`, className: 'detail' }),
       ...(isStalePrice(item.collectedDate, todayInThailand()) ? [element('span', { text: STALE_PRICE_TEXT, className: 'stale' })] : []),
     ]),
