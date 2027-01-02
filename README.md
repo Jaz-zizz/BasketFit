@@ -13,15 +13,14 @@ BasketFit ช่วยตอบคำถาม “อยากกินเมน
 
 ## สถานะ
 
-Backlog หลักคือ `docs/BasketFit_Sprint_Plan_v4.xlsx`. ข้อมูลเมนู, variants, สูตร และราคาจาก QA อยู่ใน `data/`; บางสูตรและ product rows ยังมีจุดรอ QA ตรวจ `check-data` จะรายงาน gap โดยไม่แก้ CSV มี seed สำหรับทดสอบใน D1 ในเครื่องเท่านั้น และมี endpoint ลิสต์ซื้อที่รันในเครื่องได้ (ยังไม่ deploy)
+Backlog หลักคือ `docs/BasketFit_Sprint_Plan_v6.1.xlsx`. ข้อมูลเมนู, variants, สูตร และราคาจาก QA อยู่ใน `data/`; บางสูตรและ product rows ยังมีจุดรอ QA ตรวจ `check-data` จะรายงาน gap โดยไม่แก้ CSV เว็บ dev ขึ้นแล้ว รวมหน้าแอดมิน ส่วน production ยังไม่ deploy
 
 ## ลำดับงาน
 
-- Sprint 1: D1, check-data, Spike ราคา, เลือกเมนู, งบ, จำนวนจาน และคำนวณจำนวนแพ็ก
-- Sprint 2: เลือกร้านที่ถูกที่สุด, tier ตามงบ, ยอดรวม, รายการที่มีแล้ว และของเหลือ
-- Sprint 3: อัปเดตราคาด้วยมือทุก 2 สัปดาห์, เตือนราคาเก่า, มือถือ และ UAT
+- Sprint 1 (22 ธ.ค. – 5 ม.ค.): D1, check-data, หน้าแอดมิน, เลือกเมนู, งบ, จำนวนจาน, คำนวณแพ็ก, ร้านที่ถูกที่สุด, tier ตามงบ, สุ่มในงบ, เลือกร้านเอง และโหมดไปซื้อของ
+- Sprint 2 (6 ม.ค. – 31 มี.ค.): ตกแต่งหน้าเว็บตาม Figma, ของที่มีแล้ว, ของเหลือ, เตือนราคาเก่า, มือถือ และ UAT
 
-ให้ดู `docs/BasketFit_Sprint_Plan_v4.xlsx` สำหรับ backlog และ test cases ฉบับเต็ม และดู `AGENTS.md` สำหรับกติกา repo
+ให้ดู `docs/BasketFit_Sprint_Plan_v6.1.xlsx` สำหรับ backlog และ test cases ฉบับเต็ม และดู `AGENTS.md` สำหรับกติกา repo
 
 ## โครงสร้าง
 
